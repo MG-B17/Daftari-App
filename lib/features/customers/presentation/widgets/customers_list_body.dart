@@ -48,61 +48,88 @@ class CustomersListBody extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: AppSpacing.pagePadding,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                customers.isEmpty ? 0 : AppSpacing.sm,
+              ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _SearchTrigger(
                     onTap: () => context.pushNamed(AppRoutes.searchName),
                   ),
-                  SizedBox(height: AppSpacing.md),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final filter in CustomerFilter.values) ...[
-                          ChoiceChip(
-                            key: ValueKey('customers-filter-${filter.name}'),
-                            label: Text(switch (filter) {
-                              CustomerFilter.all =>
-                                '${l10n.customersAll} ${customers.length}',
-                              CustomerFilter.owes =>
-                                '${l10n.customersOwes} $owing',
-                              CustomerFilter.settled =>
-                                '${l10n.customersSettled} ${state.settled}',
-                            }),
-                            selected: state.filter == filter,
-                            onSelected: (_) => context
-                                .read<CustomersListCubit>()
-                                .setFilter(filter),
+                  SizedBox(height: AppSpacing.compact),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: const ValueKey('customers-filter-scroll'),
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < CustomerFilter.values.length;
+                                i++
+                              ) ...[
+                                if (i > 0) SizedBox(width: AppSpacing.sm),
+                                ChoiceChip(
+                                  key: ValueKey(
+                                    'customers-filter-${CustomerFilter.values[i].name}',
+                                  ),
+                                  label: Text(switch (CustomerFilter
+                                      .values[i]) {
+                                    CustomerFilter.all =>
+                                      '${l10n.customersAll} ${customers.length}',
+                                    CustomerFilter.owes =>
+                                      '${l10n.customersOwes} $owing',
+                                    CustomerFilter.settled =>
+                                      '${l10n.customersSettled} ${state.settled}',
+                                  }),
+                                  selected:
+                                      state.filter == CustomerFilter.values[i],
+                                  onSelected: (_) => context
+                                      .read<CustomersListCubit>()
+                                      .setFilter(CustomerFilter.values[i]),
+                                ),
+                              ],
+                            ],
                           ),
-                          SizedBox(width: AppSpacing.sm),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                      PopupMenuButton<CustomerSort>(
+                        key: const ValueKey('customers-sort'),
+                        tooltip: l10n.customersSort,
+                        icon: const Icon(Icons.sort),
+                        onSelected: context.read<CustomersListCubit>().setSort,
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: CustomerSort.nameAsc,
+                            child: Text(l10n.customersSortName),
+                          ),
+                          PopupMenuItem(
+                            value: CustomerSort.balanceDesc,
+                            child: Text(l10n.customersSortBalance),
+                          ),
+                          PopupMenuItem(
+                            value: CustomerSort.recent,
+                            child: Text(l10n.customersSortRecent),
+                          ),
                         ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: PopupMenuButton<CustomerSort>(
-                      key: const ValueKey('customers-sort'),
-                      tooltip: l10n.customersSort,
-                      icon: const Icon(Icons.sort),
-                      onSelected: context.read<CustomersListCubit>().setSort,
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: CustomerSort.nameAsc,
-                          child: Text(l10n.customersSortName),
-                        ),
-                        PopupMenuItem(
-                          value: CustomerSort.balanceDesc,
-                          child: Text(l10n.customersSortBalance),
-                        ),
-                        PopupMenuItem(
-                          value: CustomerSort.recent,
-                          child: Text(l10n.customersSortRecent),
-                        ),
-                      ],
+                  if (customers.isNotEmpty) ...[
+                    SizedBox(height: AppSpacing.compact),
+                    _CustomersSummary(
+                      countText: l10n.customersCount(customers.length, owing),
+                      debtText:
+                          '${l10n.customersTotalDebt}: ${_money(context, total)}',
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -114,34 +141,26 @@ class CustomersListBody extends StatelessWidget {
               ),
             )
           else ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: AppSpacing.pagePadding,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(l10n.customersCount(customers.length, owing)),
-                    ),
-                    Flexible(
-                      child: Text(
-                        '${l10n.customersTotalDebt}: ${_money(context, total)}',
-                        textAlign: TextAlign.end,
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: context.colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             if (visible.isEmpty)
               SliverToBoxAdapter(
-                child: Center(child: Text(l10n.customersNoResults)),
+                child: Padding(
+                  padding: AppSpacing.pagePadding,
+                  child: Center(
+                    child: Text(
+                      l10n.customersNoResults,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
               )
             else
               SliverPadding(
-                padding: AppSpacing.pagePadding,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 sliver: SliverList.separated(
                   itemCount: visible.length,
                   separatorBuilder: (_, _) => SizedBox(height: AppSpacing.sm),
@@ -166,6 +185,96 @@ String _money(BuildContext context, int value) => MoneyUtils.formatPiasters(
   value,
   locale: Localizations.localeOf(context).languageCode,
 );
+
+class _CustomersSummary extends StatelessWidget {
+  const _CustomersSummary({required this.countText, required this.debtText});
+
+  final String countText;
+  final String debtText;
+
+  @override
+  Widget build(BuildContext context) {
+    final countStyle = DefaultTextStyle.of(context).style;
+    final debtStyle = context.textTheme.labelMedium?.copyWith(
+      color: context.colorScheme.error,
+    );
+    final gap = AppSpacing.compact;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final countWidth = _measureSingleLineWidth(
+          context,
+          countText,
+          style: countStyle,
+        );
+        final debtWidth = _measureSingleLineWidth(
+          context,
+          debtText,
+          style: debtStyle,
+        );
+        final fitsInline = countWidth + gap + debtWidth <= constraints.maxWidth;
+
+        if (fitsInline) {
+          return Row(
+            children: [
+              Text(
+                countText,
+                key: const ValueKey('customers-summary-count'),
+                style: countStyle,
+              ),
+              SizedBox(width: gap),
+              Expanded(
+                child: Text(
+                  debtText,
+                  key: const ValueKey('customers-summary-debt'),
+                  textAlign: TextAlign.end,
+                  style: debtStyle,
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              countText,
+              key: const ValueKey('customers-summary-count'),
+              textAlign: TextAlign.start,
+              style: countStyle,
+            ),
+            SizedBox(height: AppSpacing.xs),
+            Text(
+              debtText,
+              key: const ValueKey('customers-summary-debt'),
+              textAlign: TextAlign.start,
+              style: debtStyle,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+double _measureSingleLineWidth(
+  BuildContext context,
+  String text, {
+  TextStyle? style,
+}) {
+  if (text.isEmpty) return 0;
+  final resolvedStyle = DefaultTextStyle.of(context).style.merge(style);
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: resolvedStyle),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
+}
 
 class _SearchTrigger extends StatelessWidget {
   const _SearchTrigger({required this.onTap});

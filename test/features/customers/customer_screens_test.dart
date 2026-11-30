@@ -842,4 +842,218 @@ void main() {
       );
     }
   }
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets(
+      '${locale.languageCode} contact row aligns international number to start with LTR text and call clearance',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        Uri? received;
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: CustomerDetailsBody(
+                    customer: CustomerEntity(
+                      id: '1',
+                      name: 'International Customer',
+                      phone: '+201012345678',
+                      notes: null,
+                      balancePiasters: 0,
+                      createdAt: DateTime(2026),
+                      updatedAt: DateTime(2026),
+                    ),
+                    launchPhone: (uri) async {
+                      received = uri;
+                      return false;
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+        await tester.pumpAndSettle();
+
+        final phoneFinder = find.byKey(
+          const ValueKey('customer-details-phone'),
+        );
+        final callFinder = find.byKey(const ValueKey('customer-call'));
+        final cardFinder = find.byKey(const ValueKey('customer-details-card'));
+        final phoneText = tester.widget<Text>(phoneFinder);
+        expect(phoneText.data, '+201012345678');
+        expect(phoneText.textDirection, TextDirection.ltr);
+
+        final phoneRect = tester.getRect(phoneFinder);
+        final callRect = tester.getRect(callFinder);
+        final cardRect = tester.getRect(cardFinder);
+        expect(phoneRect.overlaps(callRect), isFalse);
+
+        if (locale.languageCode == 'ar') {
+          expect(
+            cardRect.right - phoneRect.right,
+            closeTo(callRect.left - cardRect.left, 1.0),
+          );
+          expect(phoneRect.left - callRect.right, greaterThanOrEqualTo(8));
+        } else {
+          expect(
+            phoneRect.left - cardRect.left,
+            closeTo(cardRect.right - callRect.right, 1.0),
+          );
+          expect(callRect.left - phoneRect.right, greaterThanOrEqualTo(8));
+        }
+
+        await tester.tap(callFinder);
+        await tester.pumpAndSettle();
+        expect(received, Uri(scheme: 'tel', path: '+201012345678'));
+        expect(
+          find.text(
+            locale.languageCode == 'ar'
+                ? 'تعذر فتح تطبيق الهاتف.'
+                : 'Could not open the phone app.',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+        router.dispose();
+      },
+    );
+  }
+
+  testWidgets('contact row disables call when phone is missing or deleting', (
+    tester,
+  ) async {
+    var calls = 0;
+    for (final scenario in const [
+      (phone: null, deleting: false),
+      (phone: '', deleting: false),
+      (phone: '+201012345678', deleting: true),
+    ]) {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: CustomerDetailsBody(
+                customer: CustomerEntity(
+                  id: '1',
+                  name: 'Disabled Call',
+                  phone: scenario.phone,
+                  notes: null,
+                  balancePiasters: 0,
+                  createdAt: DateTime(2026),
+                  updatedAt: DateTime(2026),
+                ),
+                deleting: scenario.deleting,
+                launchPhone: (_) async {
+                  calls++;
+                  return true;
+                },
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: DaftariApp(router: router, locale: const Locale('ar')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final button = tester.widget<ButtonStyleButton>(
+        find.byKey(const ValueKey('customer-call')),
+      );
+      expect(button.onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('customer-call')));
+      await tester.pumpAndSettle();
+      expect(calls, 0);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      router.dispose();
+    }
+  });
+
+  for (final size in const [Size(320, 640), Size(390, 844)]) {
+    for (final scale in const [1.0, 2.0]) {
+      for (final locale in const [Locale('ar'), Locale('en')]) {
+        testWidgets(
+          'contact row ${size.width.toInt()}px ${scale}x ${locale.languageCode} avoids overlap and overflow',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+
+            final router = GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => Scaffold(
+                    body: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: CustomerDetailsBody(
+                        customer: CustomerEntity(
+                          id: '1',
+                          name: 'Responsive Customer',
+                          phone: '+201012345678',
+                          notes: null,
+                          balancePiasters: 0,
+                          createdAt: DateTime(2026),
+                          updatedAt: DateTime(2026),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+            await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+            await tester.pumpAndSettle();
+
+            final phoneRect = tester.getRect(
+              find.byKey(const ValueKey('customer-details-phone')),
+            );
+            final callRect = tester.getRect(
+              find.byKey(const ValueKey('customer-call')),
+            );
+            final cardRect = tester.getRect(
+              find.byKey(const ValueKey('customer-details-card')),
+            );
+            expect(phoneRect.overlaps(callRect), isFalse);
+            expect(phoneRect.left, greaterThanOrEqualTo(cardRect.left));
+            expect(phoneRect.right, lessThanOrEqualTo(cardRect.right));
+            expect(callRect.left, greaterThanOrEqualTo(cardRect.left));
+            expect(callRect.right, lessThanOrEqualTo(cardRect.right));
+            if (scale >= 2.0) {
+              expect(callRect.top, greaterThanOrEqualTo(phoneRect.bottom));
+            }
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(milliseconds: 1));
+            router.dispose();
+          },
+        );
+      }
+    }
+  }
 }

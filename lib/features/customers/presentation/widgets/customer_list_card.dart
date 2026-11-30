@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +22,28 @@ class CustomerListCard extends StatelessWidget {
       customer.balancePiasters,
       locale: Localizations.localeOf(context).languageCode,
     );
+    final statusLabel = owes
+        ? context.l10n.customersOwes
+        : context.l10n.customersSettled;
+    final balanceStyle = context.textTheme.titleSmall?.copyWith(
+      color: owes ? context.colorScheme.error : context.appColors.paymentColor,
+    );
+
+    final avatar = CircleAvatar(
+      radius: AppSpacing.customersAvatarRadius,
+      backgroundColor: context.appColors.customersAccentSurface,
+      child: Text(customer.name.characters.first),
+    );
+    final identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(customer.name, style: context.textTheme.titleSmall),
+        Text(customer.phone ?? '', textDirection: TextDirection.ltr),
+      ],
+    );
+    final balanceText = Text(formattedBalance, style: balanceStyle);
+    final statusText = Text(statusLabel);
+
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -32,49 +56,78 @@ class CustomerListCard extends StatelessWidget {
             ),
         child: Padding(
           padding: AppSpacing.customersCardPadding,
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: AppSpacing.customersAvatarRadius,
-                backgroundColor: context.appColors.customersAccentSurface,
-                child: Text(customer.name.characters.first),
-              ),
-              SizedBox(width: AppSpacing.compact),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final trailingWidth = math.max(
+                _measureSingleLineWidth(
+                  context,
+                  formattedBalance,
+                  style: balanceStyle,
+                ),
+                _measureSingleLineWidth(context, statusLabel),
+              );
+              final inlineMinWidth =
+                  AppSpacing.customersAvatarRadius * 2 +
+                  AppSpacing.compact +
+                  AppSpacing.xxl * 2 +
+                  AppSpacing.sm +
+                  trailingWidth;
+              if (inlineMinWidth <= constraints.maxWidth) {
+                return Row(
                   children: [
-                    Text(customer.name, style: context.textTheme.titleSmall),
-                    Text(
-                      customer.phone ?? '',
-                      textDirection: TextDirection.ltr,
+                    avatar,
+                    SizedBox(width: AppSpacing.compact),
+                    Expanded(child: identity),
+                    SizedBox(width: AppSpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [balanceText, statusText],
                     ),
                   ],
-                ),
-              ),
-              SizedBox(width: AppSpacing.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    formattedBalance,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      color: owes
-                          ? context.colorScheme.error
-                          : context.appColors.paymentColor,
-                    ),
+                  Row(
+                    children: [
+                      avatar,
+                      SizedBox(width: AppSpacing.compact),
+                      Expanded(child: identity),
+                    ],
                   ),
-                  Text(
-                    owes
-                        ? context.l10n.customersOwes
-                        : context.l10n.customersSettled,
+                  SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [balanceText, statusText],
                   ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+}
+
+double _measureSingleLineWidth(
+  BuildContext context,
+  String text, {
+  TextStyle? style,
+}) {
+  if (text.isEmpty) return 0;
+  final resolvedStyle = DefaultTextStyle.of(context).style.merge(style);
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: resolvedStyle),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
 }

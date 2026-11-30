@@ -136,26 +136,10 @@ class CustomerDetailsBody extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: AppSpacing.lg),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          customer.phone ?? '',
-                          textDirection: TextDirection.ltr,
-                        ),
-                      ),
-                      FilledButton.icon(
-                        key: const ValueKey('customer-call'),
-                        onPressed:
-                            deleting ||
-                                customer.phone == null ||
-                                customer.phone!.isEmpty
-                            ? null
-                            : () => _call(context),
-                        icon: const Icon(Icons.phone_outlined),
-                        label: Text(l10n.customerCall),
-                      ),
-                    ],
+                  _CustomerContactRow(
+                    phone: customer.phone,
+                    deleting: deleting,
+                    onCall: () => _call(context),
                   ),
                   SizedBox(height: AppSpacing.lg),
                   FilledButton.tonalIcon(
@@ -188,4 +172,106 @@ class CustomerDetailsBody extends StatelessWidget {
       ],
     );
   }
+}
+
+class _CustomerContactRow extends StatelessWidget {
+  const _CustomerContactRow({
+    required this.phone,
+    required this.deleting,
+    required this.onCall,
+  });
+
+  final String? phone;
+  final bool deleting;
+  final VoidCallback onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final phoneText = phone ?? '';
+    final hasPhone = phoneText.isNotEmpty;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final phoneStyle = DefaultTextStyle.of(context).style;
+    final callLabelStyle = context.textTheme.labelLarge ?? phoneStyle;
+    final gap = AppSpacing.compact;
+
+    final phoneWidget = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        phoneText,
+        key: const ValueKey('customer-details-phone'),
+        textDirection: TextDirection.ltr,
+        textAlign: isRtl ? TextAlign.right : TextAlign.left,
+      ),
+    );
+
+    final callButton = FilledButton.icon(
+      key: const ValueKey('customer-call'),
+      onPressed: deleting || !hasPhone ? null : onCall,
+      icon: const Icon(Icons.phone_outlined),
+      label: Text(l10n.customerCall),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final phoneWidth = _measureSingleLineWidth(
+          context,
+          phoneText,
+          style: phoneStyle,
+          textDirection: TextDirection.ltr,
+        );
+        final callLabelWidth = _measureSingleLineWidth(
+          context,
+          l10n.customerCall,
+          style: callLabelStyle,
+        );
+        final callButtonWidth =
+            callLabelWidth +
+            AppSpacing.icon +
+            AppSpacing.sm +
+            AppSpacing.md * 2;
+        final fitsInline =
+            !hasPhone ||
+            phoneWidth + gap + callButtonWidth <= constraints.maxWidth;
+
+        if (fitsInline) {
+          return Row(
+            children: [
+              Expanded(child: phoneWidget),
+              SizedBox(width: gap),
+              callButton,
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            phoneWidget,
+            SizedBox(height: AppSpacing.sm),
+            Align(alignment: AlignmentDirectional.centerEnd, child: callButton),
+          ],
+        );
+      },
+    );
+  }
+}
+
+double _measureSingleLineWidth(
+  BuildContext context,
+  String text, {
+  TextStyle? style,
+  TextDirection? textDirection,
+}) {
+  if (text.isEmpty) return 0;
+  final resolvedStyle = DefaultTextStyle.of(context).style.merge(style);
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: resolvedStyle),
+    textDirection: textDirection ?? Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
 }
