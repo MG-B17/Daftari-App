@@ -7,6 +7,7 @@ import 'package:daftariapp/core/errors/app_exception.dart';
 import 'package:daftariapp/core/errors/app_failure.dart';
 import 'package:daftariapp/core/routing/app_router.dart';
 import 'package:daftariapp/core/routing/app_routes.dart';
+import 'package:daftariapp/core/theme/colors/app_color_scheme.dart';
 import 'package:daftariapp/core/utils/money_utils.dart';
 import 'package:daftariapp/core/widgets/app_confirmation_dialog.dart';
 import 'package:daftariapp/core/widgets/app_error_dialog.dart';
@@ -33,6 +34,7 @@ import 'package:daftariapp/features/transactions/presentation/widgets/transactio
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../customer_test_setup.dart';
@@ -845,4 +847,469 @@ void main() {
       router.dispose();
     },
   );
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets(
+      '${locale.languageCode} history cards keep stable menu and amount edges across dissimilar notes and delete state',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final isAr = locale.languageCode == 'ar';
+        final longNote = isAr
+            ? 'اشترى سكر وزيت وشاي ومكرونة وصلصة وجبنة وكرتونة عصير وطلبات للبيت كاملة على الحساب'
+            : 'Bought sugar, oil, tea, pasta, tomato paste, cheese, a juice carton, and full household groceries on credit.';
+        final entries = [
+          (
+            entry: TransactionEntity(
+              id: 'tx-none',
+              customerId: 'c1',
+              type: TransactionType.payment,
+              amountPiasters: 50000,
+              transactionDate: DateTime(2026, 11, 25, 18, 8),
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+            balance: MoneyUtils.formatPiasters(
+              100000,
+              locale: locale.languageCode,
+            ),
+            deleting: false,
+            isDeletingEntry: false,
+          ),
+          (
+            entry: TransactionEntity(
+              id: 'tx-short',
+              customerId: 'c1',
+              type: TransactionType.credit,
+              amountPiasters: 125000050,
+              transactionDate: DateTime(2026, 11, 25, 18, 5),
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+              note: isAr ? 'مشتريات بقالة' : 'Groceries',
+            ),
+            balance: MoneyUtils.formatPiasters(
+              125100050,
+              locale: locale.languageCode,
+            ),
+            deleting: false,
+            isDeletingEntry: false,
+          ),
+          (
+            entry: TransactionEntity(
+              id: 'tx-long',
+              customerId: 'c1',
+              type: TransactionType.credit,
+              amountPiasters: 50000,
+              transactionDate: DateTime(2026, 11, 15, 0, 0),
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+              note: longNote,
+            ),
+            balance: MoneyUtils.formatPiasters(
+              50000,
+              locale: locale.languageCode,
+            ),
+            deleting: false,
+            isDeletingEntry: false,
+          ),
+          (
+            entry: TransactionEntity(
+              id: 'tx-deleting',
+              customerId: 'c1',
+              type: TransactionType.payment,
+              amountPiasters: 10000,
+              transactionDate: DateTime(2026, 11, 14, 9, 15),
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+            balance: MoneyUtils.formatPiasters(0, locale: locale.languageCode),
+            deleting: true,
+            isDeletingEntry: true,
+          ),
+        ];
+
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    for (final item in entries)
+                      TransactionHistoryCard(
+                        entry: item.entry,
+                        balance: item.balance,
+                        deleting: item.deleting,
+                        isDeletingEntry: item.isDeletingEntry,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: DaftariApp(router: router, locale: locale),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final trailingRects = [
+          for (final item in entries)
+            tester.getRect(
+              find.byKey(ValueKey('transaction-trailing-${item.entry.id}')),
+            ),
+        ];
+        final amountRects = [
+          for (final item in entries)
+            tester.getRect(
+              find.byKey(ValueKey('transaction-amount-${item.entry.id}')),
+            ),
+        ];
+        final badgeRects = [
+          for (final item in entries)
+            tester.getRect(
+              find.byKey(ValueKey('transaction-badge-${item.entry.id}')),
+            ),
+        ];
+
+        for (var i = 1; i < entries.length; i++) {
+          expect(trailingRects[i].left, closeTo(trailingRects.first.left, 0.5));
+          expect(
+            trailingRects[i].right,
+            closeTo(trailingRects.first.right, 0.5),
+          );
+          if (isAr) {
+            expect(amountRects[i].left, closeTo(amountRects.first.left, 0.5));
+            expect(badgeRects[i].right, closeTo(badgeRects.first.right, 0.5));
+          } else {
+            expect(amountRects[i].right, closeTo(amountRects.first.right, 0.5));
+            expect(badgeRects[i].left, closeTo(badgeRects.first.left, 0.5));
+          }
+        }
+
+        // Long multiline note renders in full and increases card height without displacing menu/amount.
+        final noneCard = find.byWidgetPredicate(
+          (w) => w is TransactionHistoryCard && w.entry.id == 'tx-none',
+        );
+        final longCard = find.byWidgetPredicate(
+          (w) => w is TransactionHistoryCard && w.entry.id == 'tx-long',
+        );
+        expect(
+          tester.getRect(longCard).height,
+          greaterThan(tester.getRect(noneCard).height),
+        );
+        final noteFinder = find.byKey(
+          const ValueKey('transaction-note-tx-long'),
+        );
+        final noteWidget = tester.widget<Text>(noteFinder);
+        expect(noteWidget.data, longNote);
+        expect(noteWidget.maxLines, isNull);
+        expect(noteWidget.overflow, isNull);
+
+        // Credit and payment remain color-distinguishable.
+        final appColors = Theme.of(
+          tester.element(find.byType(TransactionHistoryCard).first),
+        ).extension<AppColorScheme>()!;
+        final paymentAmountStyle = tester
+            .widget<Text>(
+              find.byKey(const ValueKey('transaction-amount-tx-none')),
+            )
+            .style;
+        final creditAmountStyle = tester
+            .widget<Text>(
+              find.byKey(const ValueKey('transaction-amount-tx-short')),
+            )
+            .style;
+        expect(paymentAmountStyle?.color, appColors.paymentColor);
+        expect(creditAmountStyle?.color, appColors.creditColor);
+
+        // Time stays with its clock icon and separate from running balance.
+        final timeGroupFinder = find.byKey(
+          const ValueKey('transaction-time-tx-none'),
+        );
+        final iconRect = tester.getRect(
+          find.descendant(
+            of: timeGroupFinder,
+            matching: find.byIcon(Icons.access_time),
+          ),
+        );
+        final timeTextRect = tester.getRect(
+          find.descendant(of: timeGroupFinder, matching: find.byType(Text)),
+        );
+        final balanceRect = tester.getRect(
+          find.byKey(const ValueKey('transaction-balance-tx-none')),
+        );
+        expect(iconRect.center.dy, closeTo(timeTextRect.center.dy, 4.0));
+        expect(tester.getRect(timeGroupFinder).overlaps(balanceRect), isFalse);
+
+        // Deleting entry reserves menu position for DaftariLoading.inline().
+        final deletingSlot = find.byKey(
+          const ValueKey('transaction-trailing-tx-deleting'),
+        );
+        expect(
+          find.descendant(
+            of: deletingSlot,
+            matching: find.byType(DaftariLoading),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: deletingSlot,
+            matching: find.byType(PopupMenuButton<String>),
+          ),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+        router.dispose();
+      },
+    );
+  }
+
+  for (final size in const [Size(320, 640), Size(390, 844)]) {
+    for (final scale in const [1.0, 2.0]) {
+      for (final locale in const [Locale('ar'), Locale('en')]) {
+        testWidgets(
+          'history cards ${size.width.toInt()}px ${scale}x ${locale.languageCode} reflow cleanly without layout exceptions',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+
+            final isAr = locale.languageCode == 'ar';
+            final router = GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => Scaffold(
+                    body: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        TransactionHistoryCard(
+                          entry: TransactionEntity(
+                            id: 'r1',
+                            customerId: 'c1',
+                            type: TransactionType.credit,
+                            amountPiasters: 99999995,
+                            transactionDate: DateTime(2026, 11, 25, 18, 8),
+                            createdAt: DateTime.utc(2026),
+                            updatedAt: DateTime.utc(2026),
+                            note: isAr
+                                ? 'ملاحظة طويلة على أكثر من سطر للتحقق من عدم تداخل العناصر على الشاشات الضيقة'
+                                : 'A long multi-line transaction note to verify reflow at narrow widths and enlarged text.',
+                          ),
+                          balance: MoneyUtils.formatPiasters(
+                            125000050,
+                            locale: locale.languageCode,
+                          ),
+                          deleting: false,
+                        ),
+                        TransactionHistoryCard(
+                          entry: TransactionEntity(
+                            id: 'r2',
+                            customerId: 'c1',
+                            type: TransactionType.payment,
+                            amountPiasters: 50000,
+                            transactionDate: DateTime(2026, 11, 25, 10, 30),
+                            createdAt: DateTime.utc(2026),
+                            updatedAt: DateTime.utc(2026),
+                          ),
+                          balance: MoneyUtils.formatPiasters(
+                            25000055,
+                            locale: locale.languageCode,
+                          ),
+                          deleting: true,
+                          isDeletingEntry: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+
+            await tester.pumpWidget(
+              MediaQuery(
+                data: const MediaQueryData(disableAnimations: true),
+                child: DaftariApp(router: router, locale: locale),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            final r1Trailing = tester.getRect(
+              find.byKey(const ValueKey('transaction-trailing-r1')),
+            );
+            final r2Trailing = tester.getRect(
+              find.byKey(const ValueKey('transaction-trailing-r2')),
+            );
+            expect(r1Trailing.left, closeTo(r2Trailing.left, 0.5));
+            expect(r1Trailing.right, closeTo(r2Trailing.right, 0.5));
+            expect(r1Trailing.left, greaterThanOrEqualTo(0));
+            expect(r1Trailing.right, lessThanOrEqualTo(size.width));
+            expect(
+              tester
+                  .getRect(find.byKey(const ValueKey('transaction-time-r1')))
+                  .overlaps(
+                    tester.getRect(
+                      find.byKey(const ValueKey('transaction-balance-r1')),
+                    ),
+                  ),
+              isFalse,
+            );
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(milliseconds: 1));
+            router.dispose();
+          },
+        );
+      }
+    }
+  }
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets(
+      '${locale.languageCode} 320x640 history menu keeps at least 48x48 hit target, responds near edge, and aligns across note and deletion states',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final isAr = locale.languageCode == 'ar';
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    TransactionHistoryCard(
+                      entry: TransactionEntity(
+                        id: 'hit-none',
+                        customerId: 'c1',
+                        type: TransactionType.payment,
+                        amountPiasters: 50000,
+                        transactionDate: DateTime(2026, 11, 25, 18, 8),
+                        createdAt: DateTime.utc(2026),
+                        updatedAt: DateTime.utc(2026),
+                      ),
+                      balance: MoneyUtils.formatPiasters(
+                        50000,
+                        locale: locale.languageCode,
+                      ),
+                      deleting: false,
+                    ),
+                    TransactionHistoryCard(
+                      entry: TransactionEntity(
+                        id: 'hit-note',
+                        customerId: 'c1',
+                        type: TransactionType.credit,
+                        amountPiasters: 75000,
+                        transactionDate: DateTime(2026, 11, 25, 17, 0),
+                        createdAt: DateTime.utc(2026),
+                        updatedAt: DateTime.utc(2026),
+                        note: isAr
+                            ? 'ملاحظة متعددة الأسطر للتحقق من محاذاة القائمة'
+                            : 'Multiline note to verify menu alignment on 320px screens',
+                      ),
+                      balance: MoneyUtils.formatPiasters(
+                        125000,
+                        locale: locale.languageCode,
+                      ),
+                      deleting: false,
+                    ),
+                    TransactionHistoryCard(
+                      entry: TransactionEntity(
+                        id: 'hit-del',
+                        customerId: 'c1',
+                        type: TransactionType.payment,
+                        amountPiasters: 10000,
+                        transactionDate: DateTime(2026, 11, 25, 16, 0),
+                        createdAt: DateTime.utc(2026),
+                        updatedAt: DateTime.utc(2026),
+                      ),
+                      balance: MoneyUtils.formatPiasters(
+                        115000,
+                        locale: locale.languageCode,
+                      ),
+                      deleting: true,
+                      isDeletingEntry: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: DaftariApp(router: router, locale: locale),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final noneMenu = find.descendant(
+          of: find.byKey(const ValueKey('transaction-trailing-hit-none')),
+          matching: find.byType(PopupMenuButton<String>),
+        );
+        final noteMenu = find.descendant(
+          of: find.byKey(const ValueKey('transaction-trailing-hit-note')),
+          matching: find.byType(PopupMenuButton<String>),
+        );
+        final delSlot = find.byKey(
+          const ValueKey('transaction-trailing-hit-del'),
+        );
+
+        final noneMenuSize = tester.getSize(noneMenu);
+        final noteMenuSize = tester.getSize(noteMenu);
+        final delSlotSize = tester.getSize(delSlot);
+        final noneMenuRect = tester.getRect(noneMenu);
+        final noteMenuRect = tester.getRect(noteMenu);
+        final delSlotRect = tester.getRect(delSlot);
+
+        // Actual menu hit box and reserved spinner footprint are at least 48x48 and aligned.
+        expect(noneMenuSize.width, greaterThanOrEqualTo(48));
+        expect(noneMenuSize.height, greaterThanOrEqualTo(48));
+        expect(noteMenuSize.width, greaterThanOrEqualTo(48));
+        expect(noteMenuSize.height, greaterThanOrEqualTo(48));
+        expect(delSlotSize.width, greaterThanOrEqualTo(48));
+        expect(delSlotSize.height, greaterThanOrEqualTo(48));
+        expect(noteMenuRect.left, closeTo(noneMenuRect.left, 0.5));
+        expect(noteMenuRect.right, closeTo(noneMenuRect.right, 0.5));
+        expect(delSlotRect.left, closeTo(noneMenuRect.left, 0.5));
+        expect(delSlotRect.right, closeTo(noneMenuRect.right, 0.5));
+
+        // Tapping near the corner edge of the 48x48 hit target opens the popup menu.
+        await tester.tapAt(noneMenuRect.topLeft + const Offset(2, 2));
+        await tester.pumpAndSettle();
+        expect(find.text(isAr ? 'تعديل' : 'Edit'), findsOneWidget);
+        expect(find.text(isAr ? 'حذف' : 'Delete'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+        router.dispose();
+      },
+    );
+  }
 }

@@ -6,12 +6,21 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/services/greeting/greeting_service.dart';
+import '../../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../widgets/dashboard_body.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({
+    super.key,
+    this.greetingService,
+    this.ledgerNameService,
+  });
+
+  final GreetingService? greetingService;
+  final LedgerNameService? ledgerNameService;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -72,8 +81,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
     ],
     body: BlocBuilder<DashboardCubit, DashboardState>(
-      builder: (context, state) =>
-          DashboardBody(state: state, onRefresh: _refresh),
+      builder: (context, state) => DashboardBody(
+        state: state,
+        onRefresh: _refresh,
+        greetingService: widget.greetingService,
+        ledgerNameService: widget.ledgerNameService,
+      ),
     ),
   );
 }

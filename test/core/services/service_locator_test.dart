@@ -7,6 +7,8 @@ import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/services/connectivity/connectivity_service.dart';
 import 'package:daftariapp/core/services/date/date_service.dart';
+import 'package:daftariapp/core/services/greeting/greeting_service.dart';
+import 'package:daftariapp/core/services/ledger_name/ledger_name_service.dart';
 import 'package:daftariapp/core/services/loacl_storage/local_storage_service.dart';
 import 'package:daftariapp/core/services/session_commit_gate/session_commit_gate.dart';
 import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart';
@@ -129,6 +131,9 @@ void main() {
         sl<LocalStorageService>(),
         sl<ConnectivityService>(),
         sl<DateService>(),
+        sl<GreetingService>(),
+        sl<LedgerNameDao>(),
+        sl<LedgerNameService>(),
         sl<AppLogger>(),
         sl<ErrorHandler>(),
         sl<GoRouter>(),
@@ -184,6 +189,9 @@ void main() {
         sl<LocalStorageService>(),
         sl<ConnectivityService>(),
         sl<DateService>(),
+        sl<GreetingService>(),
+        sl<LedgerNameDao>(),
+        sl<LedgerNameService>(),
         sl<AppLogger>(),
         sl<ErrorHandler>(),
         sl<GoRouter>(),
@@ -365,6 +373,7 @@ void main() {
       expect(sl<CustomerDao>(), same(database.customerDao));
       expect(sl<TransactionDao>(), same(database.transactionDao));
       expect(sl<BackupDao>(), same(database.backupDao));
+      expect(sl<LedgerNameDao>(), same(database.ledgerNameDao));
     },
   );
 

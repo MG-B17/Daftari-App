@@ -519,4 +519,163 @@ void main() {
       reducedRouter.dispose();
     },
   );
+
+  for (final size in const [Size(320, 640), Size(390, 844)]) {
+    for (final scale in const [1.0, 2.0]) {
+      for (final locale in const [Locale('ar'), Locale('en')]) {
+        testWidgets(
+          'list header ${size.width.toInt()}px ${scale}x ${locale.languageCode} keeps sort on filter row, scrolls chips, and renders full summary',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+
+            final router = GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => BlocProvider(
+                    create: (_) => sl<CustomersListCubit>()..load(),
+                    child: const CustomersListScreen(),
+                  ),
+                ),
+              ],
+            );
+            await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+            await tester.pumpAndSettle();
+
+            final searchRect = tester.getRect(
+              find.byKey(const ValueKey('customers-search')),
+            );
+            final filterScrollFinder = find.byKey(
+              const ValueKey('customers-filter-scroll'),
+            );
+            final filterScrollRect = tester.getRect(filterScrollFinder);
+            final sortFinder = find.byKey(const ValueKey('customers-sort'));
+            final sortRectBefore = tester.getRect(sortFinder);
+
+            // Sort shares the filter row, stays inside viewport, and never overlaps chips.
+            expect(sortRectBefore.top, lessThan(filterScrollRect.bottom));
+            expect(sortRectBefore.bottom, greaterThan(filterScrollRect.top));
+            expect(sortRectBefore.overlaps(filterScrollRect), isFalse);
+            expect(sortRectBefore.left, greaterThanOrEqualTo(0));
+            expect(sortRectBefore.right, lessThanOrEqualTo(size.width));
+
+            // Scroll the filter strip and verify Sort stays in place and chips stay reachable.
+            final isAr = locale.languageCode == 'ar';
+            await tester.drag(filterScrollFinder, Offset(isAr ? 200 : -200, 0));
+            await tester.pumpAndSettle();
+            final sortRectAfter = tester.getRect(sortFinder);
+            expect(sortRectAfter.left, closeTo(sortRectBefore.left, 0.5));
+            expect(sortRectAfter.right, closeTo(sortRectBefore.right, 0.5));
+            expect(sortRectAfter.top, closeTo(sortRectBefore.top, 0.5));
+
+            // Whole-ledger summary stays unchanged across filter switches and reads in full.
+            final countFinder = find.byKey(
+              const ValueKey('customers-summary-count'),
+            );
+            final debtFinder = find.byKey(
+              const ValueKey('customers-summary-debt'),
+            );
+            final initialCountText = tester.widget<Text>(countFinder).data;
+            final initialDebtText = tester.widget<Text>(debtFinder).data;
+            expect(tester.widget<Text>(countFinder).overflow, isNull);
+            expect(tester.widget<Text>(debtFinder).overflow, isNull);
+
+            final countRect = tester.getRect(countFinder);
+            final debtRect = tester.getRect(debtFinder);
+            expect(countRect.overlaps(debtRect), isFalse);
+            expect(countRect.left, greaterThanOrEqualTo(searchRect.left - 0.5));
+            expect(countRect.right, lessThanOrEqualTo(searchRect.right + 0.5));
+            expect(debtRect.left, greaterThanOrEqualTo(searchRect.left - 0.5));
+            expect(debtRect.right, lessThanOrEqualTo(searchRect.right + 0.5));
+            if (size.width <= 320 || scale >= 2.0) {
+              expect(debtRect.top, greaterThanOrEqualTo(countRect.bottom));
+            }
+
+            for (final filter in [
+              CustomerFilter.settled,
+              CustomerFilter.owes,
+              CustomerFilter.all,
+            ]) {
+              final chipFinder = find.byKey(
+                ValueKey('customers-filter-${filter.name}'),
+              );
+              await tester.ensureVisible(chipFinder);
+              await tester.pumpAndSettle();
+              await tester.tap(chipFinder);
+              await tester.pumpAndSettle();
+              expect(tester.widget<Text>(countFinder).data, initialCountText);
+              expect(tester.widget<Text>(debtFinder).data, initialDebtText);
+            }
+
+            // Sort menu remains tappable after scrolling chips.
+            await tester.tap(sortFinder);
+            await tester.pumpAndSettle();
+            expect(
+              find.text(isAr ? 'أعلى رصيد' : 'Highest balance'),
+              findsOneWidget,
+            );
+            await tester.tap(find.text(isAr ? 'أعلى رصيد' : 'Highest balance'));
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(milliseconds: 1));
+            router.dispose();
+          },
+        );
+      }
+    }
+  }
+
+  testWidgets(
+    'filtered-empty state keeps ledger summary while showing no-results feedback',
+    (tester) async {
+      await tester.runAsync(() async {
+        final db = sl<AppDatabase>();
+        final customers = await db.customerDao.watchActiveCustomers().first;
+        for (final customer in customers) {
+          if (customer.phone != '01012345678') {
+            await db.customerDao.softDeleteCustomer(customer.id);
+          }
+        }
+      });
+
+      final router = AppRouter.create();
+      await tester.pumpWidget(
+        DaftariApp(router: router, locale: const Locale('en')),
+      );
+      await tester.pumpAndSettle();
+      router.go(AppRoutes.customers);
+      await tester.pumpAndSettle();
+
+      final countFinder = find.byKey(const ValueKey('customers-summary-count'));
+      final debtFinder = find.byKey(const ValueKey('customers-summary-debt'));
+      final beforeCount = tester.widget<Text>(countFinder).data;
+      final beforeDebt = tester.widget<Text>(debtFinder).data;
+
+      final settledChip = find.byKey(
+        const ValueKey('customers-filter-settled'),
+      );
+      await tester.ensureVisible(settledChip);
+      await tester.pumpAndSettle();
+      await tester.tap(settledChip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No customers match your search.'), findsOneWidget);
+      expect(tester.widget<Text>(countFinder).data, beforeCount);
+      expect(tester.widget<Text>(debtFinder).data, beforeDebt);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      router.dispose();
+    },
+  );
 }

@@ -38,6 +38,8 @@ import '../services/logger/app_logger.dart';
 import '../services/connectivity/connectivity_service.dart';
 import '../services/contact_picker/contact_picker_service.dart';
 import '../services/date/date_service.dart';
+import '../services/greeting/greeting_service.dart';
+import '../services/ledger_name/ledger_name_service.dart';
 import '../services/loacl_storage/local_storage_service.dart';
 import '../services/session_commit_gate/session_commit_gate.dart';
 import '../services/image_exporter/widget_image_exporter.dart';
@@ -62,6 +64,11 @@ Future<void> configureDependencies() async {
   await AppDateUtils.initialize();
   if (!sl.isRegistered<DateService>()) {
     sl.registerLazySingleton<DateService>(SystemDateService.new);
+  }
+  if (!sl.isRegistered<GreetingService>()) {
+    sl.registerLazySingleton<GreetingService>(
+      () => GreetingService(sl<DateService>()),
+    );
   }
   if (!sl.isRegistered<LocalStorageService>()) {
     sl.registerLazySingleton<LocalStorageService>(
@@ -101,6 +108,20 @@ Future<void> configureDependencies() async {
   }
   if (!sl.isRegistered<CustomerDao>()) {
     sl.registerLazySingleton<CustomerDao>(() => sl<AppDatabase>().customerDao);
+  }
+  if (!sl.isRegistered<LedgerNameDao>()) {
+    sl.registerLazySingleton<LedgerNameDao>(
+      () => sl<AppDatabase>().ledgerNameDao,
+    );
+  }
+  if (!sl.isRegistered<LedgerNameService>()) {
+    sl.registerLazySingleton<LedgerNameService>(
+      () => LedgerNameService(
+        _LazyLedgerNameStore(() => sl<LedgerNameDao>()),
+        errorHandler: sl<ErrorHandler>(),
+      ),
+      dispose: (service) => service.dispose(),
+    );
   }
   if (!sl.isRegistered<SessionCommitGate>()) {
     sl.registerLazySingleton<SessionCommitGate>(
@@ -163,4 +184,25 @@ Future<void> configureDependencies() async {
       dispose: (router) => router.dispose(),
     );
   }
+}
+
+final class _LazyLedgerNameStore implements LedgerNameStore {
+  const _LazyLedgerNameStore(this._resolve);
+
+  final LedgerNameStore Function() _resolve;
+
+  @override
+  Future<String?> readNameForAccount(String accountId) =>
+      _resolve().readNameForAccount(accountId);
+
+  @override
+  Future<void> upsertName({required String accountId, required String name}) =>
+      _resolve().upsertName(accountId: accountId, name: name);
+
+  @override
+  Future<void> deleteForeignAccount(String accountId) =>
+      _resolve().deleteForeignAccount(accountId);
+
+  @override
+  Future<void> clear() => _resolve().clear();
 }

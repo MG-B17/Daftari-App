@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -34,92 +36,247 @@ class TransactionHistoryCard extends StatelessWidget {
     final color = credit
         ? context.appColors.creditColor
         : context.appColors.paymentColor;
+    final badgeLabel = credit
+        ? l10n.transactionCreditBadge
+        : l10n.transactionPaymentBadge;
+    final amountText =
+        '${credit ? '-' : '+'}${MoneyUtils.formatPiasters(entry.amountPiasters, locale: locale)}';
+    final timeText = AppDateUtils.formatTime(
+      entry.transactionDate,
+      locale: locale,
+    );
+    final balanceText = '${l10n.transactionBalance}: $balance';
+    final hasNote = entry.note != null && entry.note!.isNotEmpty;
+
+    final badgeStyle =
+        context.textTheme.labelMedium?.copyWith(color: color) ??
+        TextStyle(color: color);
+    final amountStyle =
+        context.textTheme.labelLarge?.copyWith(color: color) ??
+        TextStyle(color: color);
+    final metaColor = context.colorScheme.onSurfaceVariant;
+    final metaStyle = context.textTheme.bodySmall?.copyWith(color: metaColor);
+
+    final badge = Container(
+      key: ValueKey('transaction-badge-${entry.id}'),
+      padding: AppSpacing.badgePadding,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+      ),
+      child: Text(badgeLabel, style: badgeStyle),
+    );
+
+    final amountWidget = Text(
+      amountText,
+      key: ValueKey('transaction-amount-${entry.id}'),
+      textAlign: TextAlign.end,
+      style: amountStyle,
+    );
+
+    final actionSize = math.max(
+      kMinInteractiveDimension,
+      AppSpacing.controlHeight,
+    );
+
+    final trailingSlot = SizedBox.square(
+      key: ValueKey('transaction-trailing-${entry.id}'),
+      dimension: actionSize,
+      child: isDeletingEntry
+          ? const Center(child: DaftariLoading.inline())
+          : PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              enabled: !deleting,
+              onSelected: (action) async {
+                if (action == 'edit') {
+                  context.pushNamed(
+                    AppRoutes.transactionEditName,
+                    pathParameters: {'id': entry.id},
+                  );
+                } else {
+                  final cubit = context.read<CustomerTransactionsCubit>();
+                  final confirmed = await AppConfirmationDialog.show(
+                    context,
+                    title: l10n.transactionDeleteAction,
+                    message: l10n.transactionDeleteMessage,
+                    confirmLabel: l10n.transactionDeleteAction,
+                    isDestructive: true,
+                  );
+                  if (confirmed && context.mounted) {
+                    await cubit.delete(entry.id);
+                  }
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Text(l10n.transactionEditAction),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.transactionDeleteAction),
+                ),
+              ],
+            ),
+    );
+
+    final timeGroup = Row(
+      key: ValueKey('transaction-time-${entry.id}'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.access_time, size: AppSpacing.iconSmall, color: metaColor),
+        SizedBox(width: AppSpacing.xs),
+        Flexible(child: Text(timeText, style: metaStyle)),
+      ],
+    );
+
     return Card(
       child: Padding(
         padding: AppSpacing.customersCardPadding,
-        child: Column(
-          children: [
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.sm,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final badgeWidth =
+                _measureSingleLineWidth(
+                  context,
+                  badgeLabel,
+                  style: badgeStyle,
+                ) +
+                AppSpacing.badgePadding.horizontal;
+            final amountWidth = _measureSingleLineWidth(
+              context,
+              amountText,
+              style: amountStyle,
+            );
+            final headerFitsInline =
+                badgeWidth +
+                    AppSpacing.sm +
+                    amountWidth +
+                    AppSpacing.xs +
+                    actionSize <=
+                constraints.maxWidth;
+            final secondLineInset =
+                amountWidth + AppSpacing.xs + actionSize <= constraints.maxWidth
+                ? actionSize + AppSpacing.xs
+                : 0.0;
+
+            final timeWidth =
+                AppSpacing.iconSmall +
+                AppSpacing.xs +
+                _measureSingleLineWidth(context, timeText, style: metaStyle);
+            final balanceWidth = _measureSingleLineWidth(
+              context,
+              balanceText,
+              style: metaStyle,
+            );
+            final metaFitsInline =
+                timeWidth + AppSpacing.sm + balanceWidth <=
+                constraints.maxWidth;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: AppSpacing.badgePadding,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: .16),
-                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                if (headerFitsInline)
+                  Row(
+                    children: [
+                      badge,
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: amountWidget,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                      trailingSlot,
+                    ],
+                  )
+                else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: badge,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                      trailingSlot,
+                    ],
                   ),
-                  child: Text(
-                    credit
-                        ? l10n.transactionCreditBadge
-                        : l10n.transactionPaymentBadge,
-                    style: TextStyle(color: color),
+                  SizedBox(height: AppSpacing.xs),
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(end: secondLineInset),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: amountWidget,
+                    ),
                   ),
-                ),
-                if (entry.note != null && entry.note!.isNotEmpty)
-                  Text(entry.note!),
-                Text(
-                  '${credit ? '-' : '+'}${MoneyUtils.formatPiasters(entry.amountPiasters, locale: locale)}',
-                  style: TextStyle(color: color),
-                ),
-                if (isDeletingEntry)
-                  SizedBox.square(
-                    dimension: AppSpacing.controlHeight,
-                    child: const Center(child: DaftariLoading.inline()),
+                ],
+                if (hasNote) ...[
+                  SizedBox(height: AppSpacing.sm),
+                  Text(
+                    entry.note!,
+                    key: ValueKey('transaction-note-${entry.id}'),
+                    textAlign: TextAlign.start,
+                    style: context.textTheme.bodyMedium,
+                  ),
+                ],
+                SizedBox(height: AppSpacing.sm),
+                if (metaFitsInline)
+                  Row(
+                    children: [
+                      timeGroup,
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          balanceText,
+                          key: ValueKey('transaction-balance-${entry.id}'),
+                          textAlign: TextAlign.end,
+                          style: metaStyle,
+                        ),
+                      ),
+                    ],
                   )
                 else
-                  PopupMenuButton<String>(
-                    enabled: !deleting,
-                    onSelected: (action) async {
-                      if (action == 'edit') {
-                        context.pushNamed(
-                          AppRoutes.transactionEditName,
-                          pathParameters: {'id': entry.id},
-                        );
-                      } else {
-                        final cubit = context.read<CustomerTransactionsCubit>();
-                        final confirmed = await AppConfirmationDialog.show(
-                          context,
-                          title: l10n.transactionDeleteAction,
-                          message: l10n.transactionDeleteMessage,
-                          confirmLabel: l10n.transactionDeleteAction,
-                          isDestructive: true,
-                        );
-                        if (confirmed && context.mounted) {
-                          await cubit.delete(entry.id);
-                        }
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text(l10n.transactionEditAction),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: timeGroup,
                       ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(l10n.transactionDeleteAction),
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        balanceText,
+                        key: ValueKey('transaction-balance-${entry.id}'),
+                        textAlign: TextAlign.start,
+                        style: metaStyle,
                       ),
                     ],
                   ),
               ],
-            ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(Icons.access_time, size: AppSpacing.iconSmall),
-                Text(
-                  AppDateUtils.formatTime(
-                    entry.transactionDate,
-                    locale: locale,
-                  ),
-                ),
-                Text('${l10n.transactionBalance}: $balance'),
-              ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+double _measureSingleLineWidth(
+  BuildContext context,
+  String text, {
+  TextStyle? style,
+}) {
+  if (text.isEmpty) return 0;
+  final resolvedStyle = DefaultTextStyle.of(context).style.merge(style);
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: resolvedStyle),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
 }

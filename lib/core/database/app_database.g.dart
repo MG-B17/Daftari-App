@@ -3069,6 +3069,252 @@ class BackupDeviceIdentitiesCompanion
   }
 }
 
+class $LedgerNamesTable extends LedgerNames
+    with TableInfo<$LedgerNamesTable, LedgerNameRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LedgerNamesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, accountId, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ledger_names';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LedgerNameRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LedgerNameRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LedgerNameRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $LedgerNamesTable createAlias(String alias) {
+    return $LedgerNamesTable(attachedDatabase, alias);
+  }
+}
+
+class LedgerNameRow extends DataClass implements Insertable<LedgerNameRow> {
+  final int id;
+  final String accountId;
+  final String name;
+  const LedgerNameRow({
+    required this.id,
+    required this.accountId,
+    required this.name,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['account_id'] = Variable<String>(accountId);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  LedgerNamesCompanion toCompanion(bool nullToAbsent) {
+    return LedgerNamesCompanion(
+      id: Value(id),
+      accountId: Value(accountId),
+      name: Value(name),
+    );
+  }
+
+  factory LedgerNameRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LedgerNameRow(
+      id: serializer.fromJson<int>(json['id']),
+      accountId: serializer.fromJson<String>(json['accountId']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'accountId': serializer.toJson<String>(accountId),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  LedgerNameRow copyWith({int? id, String? accountId, String? name}) =>
+      LedgerNameRow(
+        id: id ?? this.id,
+        accountId: accountId ?? this.accountId,
+        name: name ?? this.name,
+      );
+  LedgerNameRow copyWithCompanion(LedgerNamesCompanion data) {
+    return LedgerNameRow(
+      id: data.id.present ? data.id.value : this.id,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LedgerNameRow(')
+          ..write('id: $id, ')
+          ..write('accountId: $accountId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, accountId, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LedgerNameRow &&
+          other.id == this.id &&
+          other.accountId == this.accountId &&
+          other.name == this.name);
+}
+
+class LedgerNamesCompanion extends UpdateCompanion<LedgerNameRow> {
+  final Value<int> id;
+  final Value<String> accountId;
+  final Value<String> name;
+  const LedgerNamesCompanion({
+    this.id = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  LedgerNamesCompanion.insert({
+    this.id = const Value.absent(),
+    required String accountId,
+    required String name,
+  }) : accountId = Value(accountId),
+       name = Value(name);
+  static Insertable<LedgerNameRow> custom({
+    Expression<int>? id,
+    Expression<String>? accountId,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (accountId != null) 'account_id': accountId,
+      if (name != null) 'name': name,
+    });
+  }
+
+  LedgerNamesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? accountId,
+    Value<String>? name,
+  }) {
+    return LedgerNamesCompanion(
+      id: id ?? this.id,
+      accountId: accountId ?? this.accountId,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LedgerNamesCompanion(')
+          ..write('id: $id, ')
+          ..write('accountId: $accountId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3081,6 +3327,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $BackupInFlightBatchesTable(this);
   late final $BackupDeviceIdentitiesTable backupDeviceIdentities =
       $BackupDeviceIdentitiesTable(this);
+  late final $LedgerNamesTable ledgerNames = $LedgerNamesTable(this);
   late final Index idxCustomersDeletedAt = Index(
     'idx_customers_deleted_at',
     'CREATE INDEX idx_customers_deleted_at ON customers (deleted_at)',
@@ -3114,6 +3361,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final BackupDao backupDao = BackupDao(this as AppDatabase);
+  late final LedgerNameDao ledgerNameDao = LedgerNameDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3125,6 +3373,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     backupMetadata,
     backupInFlightBatches,
     backupDeviceIdentities,
+    ledgerNames,
     idxCustomersDeletedAt,
     idxCustomersName,
     idxTransactionsCustomerId,
@@ -5184,6 +5433,166 @@ typedef $$BackupDeviceIdentitiesTableProcessedTableManager =
       BackupDeviceIdentityRow,
       PrefetchHooks Function()
     >;
+typedef $$LedgerNamesTableCreateCompanionBuilder =
+    LedgerNamesCompanion Function({
+      Value<int> id,
+      required String accountId,
+      required String name,
+    });
+typedef $$LedgerNamesTableUpdateCompanionBuilder =
+    LedgerNamesCompanion Function({
+      Value<int> id,
+      Value<String> accountId,
+      Value<String> name,
+    });
+
+class $$LedgerNamesTableFilterComposer
+    extends Composer<_$AppDatabase, $LedgerNamesTable> {
+  $$LedgerNamesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LedgerNamesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LedgerNamesTable> {
+  $$LedgerNamesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LedgerNamesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LedgerNamesTable> {
+  $$LedgerNamesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+}
+
+class $$LedgerNamesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LedgerNamesTable,
+          LedgerNameRow,
+          $$LedgerNamesTableFilterComposer,
+          $$LedgerNamesTableOrderingComposer,
+          $$LedgerNamesTableAnnotationComposer,
+          $$LedgerNamesTableCreateCompanionBuilder,
+          $$LedgerNamesTableUpdateCompanionBuilder,
+          (
+            LedgerNameRow,
+            BaseReferences<_$AppDatabase, $LedgerNamesTable, LedgerNameRow>,
+          ),
+          LedgerNameRow,
+          PrefetchHooks Function()
+        > {
+  $$LedgerNamesTableTableManager(_$AppDatabase db, $LedgerNamesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LedgerNamesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LedgerNamesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LedgerNamesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> accountId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+          }) => LedgerNamesCompanion(id: id, accountId: accountId, name: name),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String accountId,
+                required String name,
+              }) => LedgerNamesCompanion.insert(
+                id: id,
+                accountId: accountId,
+                name: name,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LedgerNamesTable, LedgerNameRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LedgerNamesTable,
+                    LedgerNameRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LedgerNamesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LedgerNamesTable,
+      LedgerNameRow,
+      $$LedgerNamesTableFilterComposer,
+      $$LedgerNamesTableOrderingComposer,
+      $$LedgerNamesTableAnnotationComposer,
+      $$LedgerNamesTableCreateCompanionBuilder,
+      $$LedgerNamesTableUpdateCompanionBuilder,
+      (
+        LedgerNameRow,
+        BaseReferences<_$AppDatabase, $LedgerNamesTable, LedgerNameRow>,
+      ),
+      LedgerNameRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5203,4 +5612,6 @@ class $AppDatabaseManager {
         _db,
         _db.backupDeviceIdentities,
       );
+  $$LedgerNamesTableTableManager get ledgerNames =>
+      $$LedgerNamesTableTableManager(_db, _db.ledgerNames);
 }

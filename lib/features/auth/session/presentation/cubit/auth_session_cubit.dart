@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/errors/app_failure.dart';
+import '../../../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../domain/entities/auth_outcome.dart';
 import '../../domain/entities/auth_session_event.dart';
 import '../../domain/entities/auth_user.dart';
@@ -17,14 +18,29 @@ import 'auth_session_state.dart';
 
 class AuthSessionCubit extends Cubit<AuthSessionState>
     implements AuthSessionCoordinator, Listenable {
-  AuthSessionCubit(this._repository, this._signOut, this._confirmLedgerLink)
-    : super(AuthSessionState(isConfigured: _repository.isConfigured));
+  AuthSessionCubit(
+    AuthSessionRepository repository,
+    SignOutUseCase signOut,
+    ConfirmLedgerLinkUseCase confirmLedgerLink, {
+    LedgerNameService? ledgerNameService,
+  }) : this._(repository, signOut, confirmLedgerLink, ledgerNameService);
+
+  AuthSessionCubit._(
+    this._repository,
+    this._signOut,
+    this._confirmLedgerLink,
+    this._ledgerNameService,
+  ) : super(AuthSessionState(isConfigured: _repository.isConfigured)) {
+    _syncLedgerName(state);
+  }
 
   final AuthSessionRepository _repository;
   final SignOutUseCase _signOut;
   final ConfirmLedgerLinkUseCase _confirmLedgerLink;
+  final LedgerNameService? _ledgerNameService;
 
   final ValueNotifier<int> _routing = ValueNotifier<int>(0);
+  bool _routingDisposed = false;
   StreamSubscription<AuthSessionEvent>? _authSubscription;
   Future<void>? _initializing;
   int _sessionEpoch = 0;
@@ -149,13 +165,71 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
       _routing.removeListener(listener);
 
   @override
-  void emit(AuthSessionState state) {
+  void emit(AuthSessionState state) => _emit(state);
+
+  void _emit(AuthSessionState state, {bool clearCachedLedgerName = false}) {
     final previous = this.state;
     super.emit(state);
+    _syncLedgerName(state, clearCachedLedgerName: clearCachedLedgerName);
     if (previous.passwordRecoveryPending != state.passwordRecoveryPending) {
       _routing.value++;
     }
   }
+
+  void _syncLedgerName(
+    AuthSessionState sessionState, {
+    bool clearCachedLedgerName = false,
+  }) {
+    final service = _ledgerNameService;
+    if (service == null) return;
+    if (!sessionState.initialized) {
+      unawaited(
+        service.syncSession(status: LedgerNameSessionStatus.unresolved),
+      );
+      return;
+    }
+    if (!sessionState.isConfigured) {
+      unawaited(service.syncSession(status: LedgerNameSessionStatus.hidden));
+      return;
+    }
+    switch (sessionState.status) {
+      case AuthStatus.authenticated:
+        final user = sessionState.user;
+        if (user == null) {
+          unawaited(
+            service.syncSession(
+              status: clearCachedLedgerName
+                  ? LedgerNameSessionStatus.cleared
+                  : LedgerNameSessionStatus.hidden,
+            ),
+          );
+        } else {
+          unawaited(
+            service.syncSession(
+              status: LedgerNameSessionStatus.authenticated,
+              accountId: user.id,
+              suppliedName: user.shopName,
+            ),
+          );
+        }
+      case AuthStatus.passwordRecovery:
+        unawaited(service.syncSession(status: LedgerNameSessionStatus.hidden));
+      case AuthStatus.unauthenticated:
+        unawaited(
+          service.syncSession(
+            status: clearCachedLedgerName
+                ? LedgerNameSessionStatus.cleared
+                : LedgerNameSessionStatus.hidden,
+          ),
+        );
+      case AuthStatus.emailVerificationRequired:
+      case AuthStatus.linkConfirmationRequired:
+        unawaited(service.syncSession(status: LedgerNameSessionStatus.cleared));
+    }
+  }
+
+  Future<void> _awaitLedgerNameSync() =>
+      _ledgerNameService?.pendingWork ?? Future<void>.value();
 
   Future<void> initialize() => _initializing ??= _initialize();
 
@@ -174,6 +248,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
         if (!state.initialized) {
           emit(state.copyWith(initialized: true, isConfigured: configured));
         }
+        await _awaitLedgerNameSync();
         return;
       }
       await currentResult.fold(
@@ -189,13 +264,14 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
         },
         (user) async {
           if (user == null) {
-            emit(
+            _emit(
               state.copyWith(
                 initialized: true,
                 isConfigured: configured,
                 status: AuthStatus.unauthenticated,
                 clearUser: true,
               ),
+              clearCachedLedgerName: true,
             );
             return;
           }
@@ -207,6 +283,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
           );
         },
       );
+      await _awaitLedgerNameSync();
       return;
     }
 
@@ -219,6 +296,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
           clearUser: true,
         ),
       );
+      await _awaitLedgerNameSync();
     }
   }
 
@@ -264,13 +342,14 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
         (outcome) {
           if (outcome == null) {
             if (nonSignOutEpoch != _nonSignOutEpoch) return;
-            emit(
+            _emit(
               state.copyWith(
                 busy: false,
                 status: AuthStatus.unauthenticated,
                 clearUser: true,
                 pendingHasLocalData: false,
               ),
+              clearCachedLedgerName: true,
             );
             return;
           }
@@ -287,6 +366,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
     } finally {
       _clearActiveAction(epoch);
     }
+    await _awaitLedgerNameSync();
   }
 
   Future<void> signOut() async {
@@ -299,7 +379,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
     if (isClosed || nonSignOutEpoch != _nonSignOutEpoch) return;
     result.fold(
       _emitFailure,
-      (_) => emit(
+      (_) => _emit(
         state.copyWith(
           busy: false,
           status: AuthStatus.unauthenticated,
@@ -310,8 +390,10 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
           feedback: AuthFeedback.signedOut,
           feedbackId: state.feedbackId + 1,
         ),
+        clearCachedLedgerName: true,
       ),
     );
+    await _awaitLedgerNameSync();
   }
 
   @override
@@ -332,7 +414,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
       ),
       (user) async {
         if (user == null) {
-          emit(
+          _emit(
             state.copyWith(
               busy: false,
               status: AuthStatus.unauthenticated,
@@ -341,6 +423,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
               feedback: AuthFeedback.passwordUpdated,
               feedbackId: state.feedbackId + 1,
             ),
+            clearCachedLedgerName: true,
           );
           return;
         }
@@ -353,6 +436,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
         );
       },
     );
+    await _awaitLedgerNameSync();
     return true;
   }
 
@@ -372,13 +456,13 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
         ? await _repository.signOut(expectedUserId: recoveryUserId)
         : await _signOut();
     if (isClosed || nonSignOutEpoch != _nonSignOutEpoch) return false;
-    return result.fold<bool>(
+    final cancelled = result.fold<bool>(
       (failure) {
         _emitFailure(failure);
         return false;
       },
       (_) {
-        emit(
+        _emit(
           state.copyWith(
             busy: false,
             status: AuthStatus.unauthenticated,
@@ -387,10 +471,13 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
             passwordRecoveryPending: false,
             feedback: AuthFeedback.none,
           ),
+          clearCachedLedgerName: true,
         );
         return true;
       },
     );
+    await _awaitLedgerNameSync();
+    return cancelled;
   }
 
   Future<void> _onAuthEvent(AuthSessionEvent event) async {
@@ -408,7 +495,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
       case AuthSessionSignedOut():
         _clearActiveAction();
         _sessionEpoch++;
-        emit(
+        _emit(
           state.copyWith(
             busy: false,
             status: AuthStatus.unauthenticated,
@@ -416,6 +503,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
             pendingHasLocalData: false,
             passwordRecoveryPending: false,
           ),
+          clearCachedLedgerName: true,
         );
       case AuthSessionSignedIn(:final user):
         if (_isExpectedActiveActionSignIn(user)) return;
@@ -480,7 +568,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
                 feedbackId: state.feedbackId + 1,
               ),
             ),
-            (_) => emit(
+            (_) => _emit(
               state.copyWith(
                 busy: false,
                 status: AuthStatus.unauthenticated,
@@ -491,6 +579,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
                 feedback: AuthFeedback.accountMismatchBlocked,
                 feedbackId: state.feedbackId + 1,
               ),
+              clearCachedLedgerName: true,
             ),
           );
           return;
@@ -623,7 +712,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
           ),
         );
       case AuthAccountMismatchBlocked():
-        emit(
+        _emit(
           state.copyWith(
             initialized: initialized,
             busy: false,
@@ -635,6 +724,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
             feedback: AuthFeedback.accountMismatchBlocked,
             feedbackId: state.feedbackId + 1,
           ),
+          clearCachedLedgerName: true,
         );
     }
   }
@@ -652,7 +742,10 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
   @override
   Future<void> close() async {
     await _authSubscription?.cancel();
-    _routing.dispose();
+    if (!_routingDisposed) {
+      _routingDisposed = true;
+      _routing.dispose();
+    }
     return super.close();
   }
 }

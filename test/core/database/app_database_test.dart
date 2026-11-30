@@ -20,8 +20,8 @@ void main() {
     return rows.map((row) => row.data['name']).toSet();
   }
 
-  test('onCreate creates every table and index at schema version 2', () async {
-    expect(database.schemaVersion, 2);
+  test('onCreate creates every table and index at schema version 3', () async {
+    expect(database.schemaVersion, 3);
     expect(
       await schemaNames('table'),
       containsAll([
@@ -31,6 +31,7 @@ void main() {
         'backup_metadata',
         'backup_in_flight_batches',
         'backup_device_identities',
+        'ledger_names',
       ]),
     );
     expect(
@@ -48,7 +49,7 @@ void main() {
     final version = await database
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data['user_version'], 2);
+    expect(version.data['user_version'], 3);
   });
 
   test(
@@ -213,6 +214,45 @@ void main() {
             const BackupDeviceIdentitiesCompanion(
               id: Value(1),
               deviceId: Value('   '),
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
+
+    await expectLater(
+      database
+          .into(database.ledgerNames)
+          .insert(
+            const LedgerNamesCompanion(
+              id: Value(2),
+              accountId: Value('user-a'),
+              name: Value('Shop A'),
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
+
+    await expectLater(
+      database
+          .into(database.ledgerNames)
+          .insert(
+            const LedgerNamesCompanion(
+              id: Value(1),
+              accountId: Value('   '),
+              name: Value('Shop A'),
+            ),
+          ),
+      throwsA(isA<SqliteException>()),
+    );
+
+    await expectLater(
+      database
+          .into(database.ledgerNames)
+          .insert(
+            const LedgerNamesCompanion(
+              id: Value(1),
+              accountId: Value('user-a'),
+              name: Value('   '),
             ),
           ),
       throwsA(isA<SqliteException>()),

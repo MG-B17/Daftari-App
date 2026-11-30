@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/services/greeting/greeting_service.dart';
+import '../../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../../../core/widgets/daftari_loading.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -17,10 +19,14 @@ class DashboardBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onRefresh,
+    this.greetingService,
+    this.ledgerNameService,
   });
 
   final DashboardState state;
   final Future<void> Function() onRefresh;
+  final GreetingService? greetingService;
+  final LedgerNameService? ledgerNameService;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +56,10 @@ class DashboardBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const DashboardHeader(),
+                    DashboardHeader(
+                      greetingService: greetingService,
+                      ledgerNameService: ledgerNameService,
+                    ),
                     SizedBox(height: AppSpacing.md),
                     if (state.loading) ...[
                       const Center(child: DaftariLoading.inline()),
