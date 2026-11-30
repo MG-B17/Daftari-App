@@ -1388,17 +1388,23 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get dashboardSubtitle;
 
-  /// No description provided for @dashboardGreetingCaption.
+  /// No description provided for @dashboardGreetingMorning.
   ///
   /// In en, this message translates to:
   /// **'Good morning, boss,'**
-  String get dashboardGreetingCaption;
+  String get dashboardGreetingMorning;
 
-  /// No description provided for @dashboardWelcome.
+  /// No description provided for @dashboardGreetingAfternoon.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to your shop'**
-  String get dashboardWelcome;
+  /// **'Good afternoon, boss,'**
+  String get dashboardGreetingAfternoon;
+
+  /// No description provided for @dashboardGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, boss,'**
+  String get dashboardGreetingEvening;
 
   /// No description provided for @dashboardTotalOwed.
   ///

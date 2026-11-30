@@ -4,7 +4,7 @@ import '../app_database.dart';
 
 /// Single source of truth for the schema version and migration strategy.
 abstract final class AppMigrations {
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
 
   static MigrationStrategy strategy(AppDatabase database) {
     return MigrationStrategy(
@@ -49,6 +49,9 @@ abstract final class AppMigrations {
       await migrator.createTable(database.backupMetadata);
       await migrator.createTable(database.backupInFlightBatches);
       await migrator.createTable(database.backupDeviceIdentities);
+    }
+    if (from < 3 && to >= 3) {
+      await migrator.createTable(database.ledgerNames);
     }
   }
 }

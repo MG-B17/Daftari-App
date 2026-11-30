@@ -698,10 +698,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardSubtitle => 'الرئيسية';
 
   @override
-  String get dashboardGreetingCaption => 'صباح الخير يا معلم،';
+  String get dashboardGreetingMorning => 'صباح الخير يا معلم،';
 
   @override
-  String get dashboardWelcome => 'أهلاً، محلك';
+  String get dashboardGreetingAfternoon => 'مساء الخير يا معلم،';
+
+  @override
+  String get dashboardGreetingEvening => 'مساء الخير يا معلم،';
 
   @override
   String get dashboardTotalOwed => 'إجمالي اللي على العملاء';

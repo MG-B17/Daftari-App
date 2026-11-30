@@ -712,10 +712,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardSubtitle => 'Home';
 
   @override
-  String get dashboardGreetingCaption => 'Good morning, boss,';
+  String get dashboardGreetingMorning => 'Good morning, boss,';
 
   @override
-  String get dashboardWelcome => 'Welcome to your shop';
+  String get dashboardGreetingAfternoon => 'Good afternoon, boss,';
+
+  @override
+  String get dashboardGreetingEvening => 'Good evening, boss,';
 
   @override
   String get dashboardTotalOwed => 'Total owed by customers';

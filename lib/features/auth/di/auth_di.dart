@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/errors/error_handler.dart';
+import '../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../../core/services/session_commit_gate/session_commit_gate.dart';
 import '../forgot_password/data/repositories/forgot_password_repository_impl.dart';
 import '../forgot_password/domain/repositories/forgot_password_repository.dart';
@@ -89,6 +90,9 @@ void registerAuthDependencies(GetIt sl) {
         sl<AuthSessionRepository>(),
         sl<SignOutUseCase>(),
         sl<ConfirmLedgerLinkUseCase>(),
+        ledgerNameService: sl.isRegistered<LedgerNameService>()
+            ? sl<LedgerNameService>()
+            : null,
       ),
       dispose: (cubit) => cubit.close(),
     );
