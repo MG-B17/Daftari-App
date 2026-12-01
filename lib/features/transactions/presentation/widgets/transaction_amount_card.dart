@@ -25,6 +25,7 @@ class TransactionAmountCard extends StatelessWidget {
         ? context.appColors.paymentColor
         : context.appColors.creditColor;
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: AppSpacing.pagePadding,
         child: Column(

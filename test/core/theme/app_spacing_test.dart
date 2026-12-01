@@ -17,7 +17,7 @@ void main() {
     configure(AppConstants.designSize);
     expect(
       AppSpacing.introPagePadding,
-      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      const EdgeInsets.symmetric(vertical: 16),
     );
     expect(AppSpacing.onboardingCardWidth, 280);
     expect(AppSpacing.onboardingCardHeight, 240);
@@ -31,7 +31,7 @@ void main() {
       configure(const Size(320, 599));
       expect(AppSpacing.hasCompactHeight, isTrue);
       expect(AppSpacing.introNextButtonPadding.top, AppSpacing.md);
-      expect(AppSpacing.introPagePadding.horizontal, lessThan(48));
+      expect(AppSpacing.introPagePadding.vertical, lessThan(32));
       expect(AppSpacing.splashLogoSize, lessThan(112));
       expect(AppSpacing.onboardingCardWidth, 240);
       expect(AppSpacing.onboardingCardHeight, 240);
@@ -40,9 +40,8 @@ void main() {
     },
   );
 
-  test('large surfaces keep content and sample card bounded', () {
+  test('large surfaces keep sample card bounded without outer width cap', () {
     configure(const Size(1440, 1280));
-    expect(AppSpacing.introMaxWidth, 520);
     expect(AppSpacing.onboardingCardWidth, 360);
     expect(AppSpacing.onboardingCardHeight, 320);
     expect(AppSpacing.splashLogoSize, greaterThan(112));

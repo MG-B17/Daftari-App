@@ -10,6 +10,7 @@ import 'package:daftariapp/core/widgets/app_error_dialog.dart';
 import 'package:daftariapp/core/widgets/app_scaffold.dart';
 import 'package:daftariapp/core/widgets/app_success_dialog.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
 import 'package:daftariapp/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -686,6 +687,184 @@ void main() {
           disableAnimations: true,
         );
         await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    for (final size in const [Size(800, 1280), Size(1280, 800)]) {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        testWidgets(
+          'tablet ${size.width.toInt()}x${size.height.toInt()} ${locale.languageCode}: success and error dialogs match Settings width with content height',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            tester.view.padding = const FakeViewPadding(
+              top: 24,
+              left: 16,
+              right: 16,
+              bottom: 16,
+            );
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(tester.view.resetPadding);
+
+            bool? errorResult;
+            var successCompleted = false;
+
+            await _pumpFeedbackApp(
+              tester,
+              Builder(
+                builder: (context) => ListView(
+                  children: [
+                    SettingsSectionCard(
+                      title: 'Reference',
+                      child: Column(
+                        children: [
+                          AppButton(
+                            key: const ValueKey('open-success'),
+                            label: 'Open success',
+                            fullWidth: true,
+                            onPressed: () async {
+                              await AppSuccessDialog.show(
+                                context,
+                                title: locale.languageCode == 'ar'
+                                    ? 'تم الحفظ'
+                                    : 'Saved',
+                                message: locale.languageCode == 'ar'
+                                    ? 'تم حفظ البيانات بنجاح.'
+                                    : 'Changes have been saved.',
+                              );
+                              successCompleted = true;
+                            },
+                          ),
+                          SizedBox(height: AppSpacing.sm),
+                          AppButton(
+                            key: const ValueKey('open-error'),
+                            label: 'Open error',
+                            fullWidth: true,
+                            onPressed: () async {
+                              errorResult = await AppErrorDialog.show(
+                                context,
+                                message: locale.languageCode == 'ar'
+                                    ? 'تعذر حفظ البيانات.'
+                                    : 'Could not save changes.',
+                                showRetry: true,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              locale: locale,
+              disableAnimations: true,
+            );
+            await tester.pumpAndSettle();
+
+            final settingsRect = tester.getRect(
+              find.byType(SettingsSectionCard),
+            );
+            expect(settingsRect.width, greaterThan(520));
+
+            // Success dialog painted surface matches Settings horizontal edges.
+            await tester.tap(find.byKey(const ValueKey('open-success')));
+            await tester.pumpAndSettle();
+            final successSurface = find
+                .descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(Material),
+                )
+                .first;
+            final successRect = tester.getRect(successSurface);
+            expect(successRect.left, closeTo(settingsRect.left, 1.0));
+            expect(successRect.right, closeTo(settingsRect.right, 1.0));
+            expect(successRect.width, closeTo(settingsRect.width, 1.0));
+            expect(successRect.height, lessThan(size.height * 0.75));
+            final okLabel = locale.languageCode == 'ar' ? 'حسناً' : 'OK';
+            await tester.tap(find.text(okLabel));
+            await tester.pumpAndSettle();
+            expect(successCompleted, isTrue);
+
+            // Error dialog painted surface matches Settings horizontal edges and returns retry result.
+            await tester.tap(find.byKey(const ValueKey('open-error')));
+            await tester.pumpAndSettle();
+            final errorSurface = find
+                .descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(Material),
+                )
+                .first;
+            final errorRect = tester.getRect(errorSurface);
+            expect(errorRect.left, closeTo(settingsRect.left, 1.0));
+            expect(errorRect.right, closeTo(settingsRect.right, 1.0));
+            expect(errorRect.width, closeTo(settingsRect.width, 1.0));
+            expect(errorRect.height, lessThan(size.height * 0.85));
+            final retryLabel = locale.languageCode == 'ar'
+                ? 'إعادة المحاولة'
+                : 'Retry';
+            await tester.tap(find.text(retryLabel));
+            await tester.pumpAndSettle();
+            expect(errorResult, isTrue);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+
+    testWidgets(
+      'short landscape window with long message and enlarged text scrolls and remains dismissible',
+      (tester) async {
+        tester.view.physicalSize = const Size(840, 400);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        bool? result;
+        final longMessage = List.filled(
+          16,
+          'Could not complete the operation. Please check your connection and try again.',
+        ).join(' ');
+
+        await _pumpFeedbackApp(
+          tester,
+          Builder(
+            builder: (context) => AppButton(
+              key: const ValueKey('open-long-error'),
+              label: 'Open',
+              onPressed: () async {
+                result = await AppErrorDialog.show(
+                  context,
+                  title: 'Operation failed',
+                  message: longMessage,
+                  showRetry: true,
+                );
+              },
+            ),
+          ),
+          disableAnimations: true,
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('open-long-error')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppErrorDialog), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.scrollUntilVisible(
+          find.text('OK'),
+          150,
+          scrollable: find.descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(result, isFalse);
         expect(tester.takeException(), isNull);
       },
     );

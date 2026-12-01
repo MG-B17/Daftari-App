@@ -54,14 +54,12 @@ class AppFeedbackDialog extends StatelessWidget {
 
     return Dialog(
       backgroundColor: theme.colorScheme.surface,
-      insetPadding: EdgeInsets.all(AppSpacing.lg),
+      insetPadding: EdgeInsets.all(AppSpacing.md),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: AppSpacing.feedbackDialogMaxWidth,
-        ),
+      child: SizedBox(
+        width: double.infinity,
         child: SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.lg),
           child: Column(

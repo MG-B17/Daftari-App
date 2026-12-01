@@ -38,18 +38,17 @@ class OnboardingScreen extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: context.appColors.paperBackground,
+        appBar: OnboardingAppBar.forContext(context),
         body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: AppSpacing.introMaxWidth),
-              child: const Column(
-                children: [
-                  OnboardingAppBar(),
-                  Expanded(child: OnboardingPageView()),
-                  OnboardingPageIndicator(),
-                  OnboardingNextButton(),
-                ],
-              ),
+          top: false,
+          child: Padding(
+            padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.md),
+            child: const Column(
+              children: [
+                Expanded(child: OnboardingPageView()),
+                OnboardingPageIndicator(),
+                OnboardingNextButton(),
+              ],
             ),
           ),
         ),

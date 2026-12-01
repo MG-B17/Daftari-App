@@ -8,21 +8,33 @@ import 'package:daftariapp/core/errors/app_failure.dart';
 import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/routing/app_router.dart';
 import 'package:daftariapp/core/routing/app_routes.dart';
+import 'package:daftariapp/core/services/loacl_storage/local_storage_service.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/services/date/date_service.dart';
 import 'package:daftariapp/core/theme/colors/app_color_scheme.dart';
+import 'package:daftariapp/core/theme/spacing/app_spacing.dart';
+import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart';
 import 'package:daftariapp/core/utils/app_date_utils.dart';
 import 'package:daftariapp/core/widgets/app_error_dialog.dart';
 import 'package:daftariapp/core/widgets/app_success_dialog.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
+import 'package:daftariapp/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:daftariapp/features/settings/domain/usecases/change_language_usecase.dart';
+import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
 import 'package:daftariapp/features/statements/data/repositories/statement_repository_impl.dart';
 import 'package:daftariapp/features/statements/domain/entities/customer_statement_entity.dart';
 import 'package:daftariapp/features/statements/domain/entities/statement_date_range.dart';
+import 'package:daftariapp/features/statements/domain/entities/statement_image_page.dart';
 import 'package:daftariapp/features/statements/domain/formatters/statement_formatter.dart';
 import 'package:daftariapp/features/statements/domain/repositories/statement_repository.dart';
 import 'package:daftariapp/features/statements/domain/usecases/get_customer_statement_usecase.dart';
 import 'package:daftariapp/features/statements/presentation/cubit/statement_cubit.dart';
 import 'package:daftariapp/features/statements/presentation/screens/statement_screen.dart';
+import 'package:daftariapp/features/statements/presentation/widgets/export/statement_image_page_widget.dart';
+import 'package:daftariapp/features/statements/presentation/widgets/statement_preview_card.dart';
 import 'package:daftariapp/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:daftariapp/l10n/generated/app_localizations.dart';
 import 'package:drift/native.dart';
@@ -31,7 +43,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../security_test_setup.dart';
 import '../domain/statement_fixtures.dart';
 import '../statement_image_fakes.dart';
 
@@ -534,4 +548,114 @@ void main() {
       );
     }
   });
+
+  for (final size in const [Size(800, 1280), Size(1280, 800)]) {
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      testWidgets(
+        'tablet ${size.width.toInt()}x${size.height.toInt()} ${locale.languageCode}: matches Settings width while keeping export sizing independent',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          SharedPreferences.setMockInitialValues({
+            'localeCode': locale.languageCode,
+            'themeMode': ThemeMode.light.name,
+            'onboardingCompleted': true,
+          });
+          final storage = LocalStorageService(
+            await SharedPreferences.getInstance(),
+          );
+          final settingsCubit = SettingsCubit(
+            GetSettingsUseCase(SettingsRepositoryImpl(storage)),
+            ChangeLanguageUseCase(SettingsRepositoryImpl(storage)),
+            errors,
+          );
+          final themeSwitcher = ThemeSwitcherCubit(storage, errors);
+          final security = await testAppLock();
+          final router = AppRouter.create(
+            localStorage: storage,
+            appLock: security,
+          )..go(AppRoutes.settings);
+
+          await tester.pumpWidget(
+            DaftariApp(
+              router: router,
+              locale: locale,
+              settingsCubit: settingsCubit,
+              themeSwitcherCubit: themeSwitcher,
+              appLockCubit: security,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(SettingsScreen), findsOneWidget);
+          final settingsRect = tester.getRect(
+            find.byType(SettingsSectionCard).first,
+          );
+          expect(settingsRect.width, greaterThan(520));
+
+          router.goNamed(
+            AppRoutes.customerStatementName,
+            pathParameters: {'id': 'c1'},
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(StatementScreen), findsOneWidget);
+
+          final previewRect = tester.getRect(find.byType(StatementPreviewCard));
+          expect(previewRect.left, closeTo(settingsRect.left, 1.0));
+          expect(previewRect.right, closeTo(settingsRect.right, 1.0));
+          expect(previewRect.width, closeTo(settingsRect.width, 1.0));
+
+          await tester.ensureVisible(
+            find.byKey(const ValueKey('statement-whatsapp')),
+          );
+          await tester.pumpAndSettle();
+          final shareRect = tester.getRect(
+            find.byKey(const ValueKey('statement-whatsapp')),
+          );
+          final copyRect = tester.getRect(
+            find.byKey(const ValueKey('statement-copy')),
+          );
+          for (final rect in [shareRect, copyRect]) {
+            expect(rect.left, closeTo(settingsRect.left, 1.0));
+            expect(rect.right, closeTo(settingsRect.right, 1.0));
+            expect(rect.width, closeTo(settingsRect.width, 1.0));
+          }
+
+          await tapAction(tester, 'statement-copy');
+          expect(copied, isNotNull);
+
+          // Export widget width remains fixed at AppSpacing.exportWidth independent of tablet preview.
+          final labels = l10n(tester);
+          final statement = cubit.state.statement!;
+          await tester.pumpWidget(
+            Center(
+              child: StatementImagePageWidget(
+                statement: statement,
+                page: StatementImagePage(
+                  entries: statement.entries,
+                  number: 1,
+                  total: 1,
+                ),
+                labels: labels,
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(
+            tester.getSize(find.byType(StatementImagePageWidget)).width,
+            AppSpacing.exportWidth,
+          );
+          expect(tester.takeException(), isNull);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          router.dispose();
+          await settingsCubit.close();
+          await themeSwitcher.close();
+          await security.close();
+        },
+      );
+    }
+  }
 }

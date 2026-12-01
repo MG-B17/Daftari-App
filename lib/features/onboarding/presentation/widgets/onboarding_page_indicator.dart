@@ -11,16 +11,15 @@ class OnboardingPageIndicator extends StatelessWidget {
   const OnboardingPageIndicator({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-    child: BlocBuilder<OnboardingCubit, OnboardingState>(
-      buildWhen: (previous, current) => previous.pageIndex != current.pageIndex,
-      builder: (context, state) => _PageIndicator(
-        pageIndex: state.pageIndex,
-        title: context.l10n.onboardingTitles[state.pageIndex],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BlocBuilder<OnboardingCubit, OnboardingState>(
+        buildWhen: (previous, current) =>
+            previous.pageIndex != current.pageIndex,
+        builder: (context, state) => _PageIndicator(
+          pageIndex: state.pageIndex,
+          title: context.l10n.onboardingTitles[state.pageIndex],
+        ),
+      );
 }
 
 class _PageIndicator extends StatelessWidget {

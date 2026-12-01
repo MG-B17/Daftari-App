@@ -509,10 +509,13 @@ void main() {
       expect(find.byType(CustomerDetailsScreen), findsOneWidget);
       expect(find.text('Umm Karim Updated'), findsOneWidget);
 
-      // Delete from Search -> Details -> Back to Search after success dialog.
+      // Delete from Search (opened via Customers) -> Details -> Back to Search after success dialog.
       router.go(AppRoutes.root);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('dashboard-search')));
+      expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
+      router.go(AppRoutes.customers);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('customers-search')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       await tester.enterText(

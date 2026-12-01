@@ -172,6 +172,9 @@ void main() {
           );
           expect(find.text(l10n.dashboardUpdatedLive), findsOneWidget);
           expect(find.byIcon(Icons.notifications_outlined), findsNothing);
+          expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
+          expect(find.byTooltip(l10n.searchTitle), findsNothing);
+          expect(tester.widget<AppBar>(find.byType(AppBar)).actions, isNull);
           cubit.show(
             const DashboardState(
               loading: false,
@@ -431,6 +434,15 @@ void main() {
           await tester.pumpAndSettle();
           dashboardCubit.show(DashboardState(loading: false, summary: summary));
           await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
+          expect(
+            find.byTooltip(
+              AppLocalizations.of(tester.element(find.byType(DashboardScreen)))!
+                  .searchTitle,
+            ),
+            findsNothing,
+          );
+          expect(tester.widget<AppBar>(find.byType(AppBar)).actions, isNull);
 
           final summaryRect = tester.getRect(find.byType(DashboardSummaryCard));
           final debtorsRect = tester.getRect(find.byType(TopDebtorsSection));

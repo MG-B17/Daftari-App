@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/routing/app_routes.dart';
 import '../../../../core/services/greeting/greeting_service.dart';
 import '../../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../../../core/widgets/app_scaffold.dart';
@@ -72,14 +70,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     title: context.l10n.dashboardTitle,
     subtitle: context.l10n.dashboardSubtitle,
     padding: EdgeInsets.zero,
-    actions: [
-      IconButton(
-        key: const ValueKey('dashboard-search'),
-        tooltip: context.l10n.searchTitle,
-        onPressed: () => context.pushNamed(AppRoutes.searchName),
-        icon: const Icon(Icons.search),
-      ),
-    ],
     body: BlocBuilder<DashboardCubit, DashboardState>(
       builder: (context, state) => DashboardBody(
         state: state,

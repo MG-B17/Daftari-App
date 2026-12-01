@@ -214,102 +214,92 @@ class _TransactionFormBodyState extends State<TransactionFormBody> {
           }
           final matches = state.customers.where((c) => c.id == customerId);
           final selectedCustomer = matches.isEmpty ? null : matches.first;
-          return Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: AppSpacing.customersMaxWidth,
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      children: [
-                        TransactionTypeToggle(
-                          payment: payment,
-                          enabled: !state.saving,
-                          onChanged: (value) => setState(() => payment = value),
-                        ),
-                        SizedBox(height: AppSpacing.md),
-                        TransactionCustomerCard(
-                          customers: state.customers,
-                          selected: selectedCustomer,
-                          enabled: !widget.isEdit && !state.saving,
-                          onChanged: (id) => setState(() {
-                            customerId = id;
-                            customerError = null;
-                          }),
-                        ),
-                        if (customerError != null)
-                          Padding(
-                            key: const ValueKey('transaction-customer-error'),
-                            padding: EdgeInsetsDirectional.only(
-                              start: AppSpacing.md,
-                              top: AppSpacing.xs,
-                            ),
-                            child: Text(
-                              customerError!,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                color: context.colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        SizedBox(height: AppSpacing.sm),
-                        TransactionAmountCard(
-                          amount: amount,
-                          payment: payment,
-                          enabled: !state.saving,
-                          onAdd: add,
-                        ),
-                        if (amountError != null)
-                          Padding(
-                            key: const ValueKey('transaction-amount-error'),
-                            padding: EdgeInsetsDirectional.only(
-                              start: AppSpacing.md,
-                              top: AppSpacing.xs,
-                            ),
-                            child: Text(
-                              amountError!,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                color: context.colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        SizedBox(height: AppSpacing.sm),
-                        TransactionDateCard(
-                          date: date,
-                          enabled: !state.saving,
-                          onChanged: (value) => setState(() => date = value),
-                        ),
-                        SizedBox(height: AppSpacing.sm),
-                        TextField(
-                          controller: note,
-                          enabled: !state.saving,
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.edit_note),
-                            hintText: l10n.transactionNote,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.md),
-                        TransactionKeypad(
-                          onInput: input,
-                          enabled: !state.saving,
-                        ),
-                        SizedBox(height: AppSpacing.md),
-                      ],
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  children: [
+                    TransactionTypeToggle(
+                      payment: payment,
+                      enabled: !state.saving,
+                      onChanged: (value) => setState(() => payment = value),
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.sm),
-                  AppButton(
-                    key: const ValueKey('transaction-save'),
-                    label: l10n.transactionSave,
-                    icon: Icons.check_circle_outline,
-                    fullWidth: true,
-                    isLoading: state.saving,
-                    onPressed: () => _submit(state),
-                  ),
-                ],
+                    SizedBox(height: AppSpacing.md),
+                    TransactionCustomerCard(
+                      customers: state.customers,
+                      selected: selectedCustomer,
+                      enabled: !widget.isEdit && !state.saving,
+                      onChanged: (id) => setState(() {
+                        customerId = id;
+                        customerError = null;
+                      }),
+                    ),
+                    if (customerError != null)
+                      Padding(
+                        key: const ValueKey('transaction-customer-error'),
+                        padding: EdgeInsetsDirectional.only(
+                          start: AppSpacing.md,
+                          top: AppSpacing.xs,
+                        ),
+                        child: Text(
+                          customerError!,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    SizedBox(height: AppSpacing.sm),
+                    TransactionAmountCard(
+                      amount: amount,
+                      payment: payment,
+                      enabled: !state.saving,
+                      onAdd: add,
+                    ),
+                    if (amountError != null)
+                      Padding(
+                        key: const ValueKey('transaction-amount-error'),
+                        padding: EdgeInsetsDirectional.only(
+                          start: AppSpacing.md,
+                          top: AppSpacing.xs,
+                        ),
+                        child: Text(
+                          amountError!,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    SizedBox(height: AppSpacing.sm),
+                    TransactionDateCard(
+                      date: date,
+                      enabled: !state.saving,
+                      onChanged: (value) => setState(() => date = value),
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    TextField(
+                      controller: note,
+                      enabled: !state.saving,
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.edit_note),
+                        hintText: l10n.transactionNote,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    TransactionKeypad(onInput: input, enabled: !state.saving),
+                    SizedBox(height: AppSpacing.md),
+                  ],
+                ),
               ),
-            ),
+              SizedBox(height: AppSpacing.sm),
+              AppButton(
+                key: const ValueKey('transaction-save'),
+                label: l10n.transactionSave,
+                icon: Icons.check_circle_outline,
+                fullWidth: true,
+                isLoading: state.saving,
+                onPressed: () => _submit(state),
+              ),
+            ],
           );
         },
       ),

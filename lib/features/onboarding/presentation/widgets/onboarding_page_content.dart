@@ -26,8 +26,9 @@ class OnboardingPageContent extends StatelessWidget {
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _EntryCard(),
+            const Center(child: _EntryCard()),
             SizedBox(height: AppSpacing.xl),
             Semantics(
               header: true,

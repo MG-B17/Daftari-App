@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/spacing/app_spacing.dart';
+import 'app_bar.dart';
 
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
@@ -33,24 +34,19 @@ class AppScaffold extends StatelessWidget {
     backgroundColor: backgroundColor,
     appBar: title == null
         ? null
-        : AppBar(
-            title: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title!),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+        : DaftariAppBar(
+            title: title!,
+            subtitle: subtitle,
             actions: actions,
             leading: leading,
+            toolbarHeight: DaftariAppBar.preferredHeightOf(
+              context,
+              title: title!,
+              subtitle: subtitle,
+            ),
           ),
     body: SafeArea(
+      top: title == null,
       child: Padding(padding: padding ?? AppSpacing.pagePadding, child: body),
     ),
     floatingActionButton: floatingActionButton,
