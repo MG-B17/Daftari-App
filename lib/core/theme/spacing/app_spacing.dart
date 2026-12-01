@@ -23,7 +23,6 @@ abstract final class AppSpacing {
   static const exportTitleFont = 22.0;
   static const exportAmountFont = 28.0;
   static const exportRadius = 16.0;
-  static double get statementMaxWidth => 520.w.clamp(0, 520).toDouble();
   static double get statementBrandBar => 6.r;
   static double get statementActionHeight => 56.r;
   static double get xs => 4.r;
@@ -38,7 +37,6 @@ abstract final class AppSpacing {
   static double get feedbackDialogVisualSize => 120.r;
   static double get feedbackDialogBadgeSize => 80.r;
   static double get feedbackDialogIconSize => 44.r;
-  static double get feedbackDialogMaxWidth => 360.w.clamp(280, 400).toDouble();
   static double get controlHeight => 48.r;
   static double get radius => 12.r;
   static BorderRadius get borderRadius => BorderRadius.circular(radius);
@@ -62,14 +60,10 @@ abstract final class AppSpacing {
   static double get indicatorDot => 10.r;
   static double get indicatorActiveWidth => 28.r;
 
-  static double get introMaxWidth => 520.w.clamp(0, 520).toDouble();
   static bool get hasCompactHeight => ScreenUtil().screenHeight < 600;
-  static EdgeInsets get introPagePadding =>
-      EdgeInsets.symmetric(horizontal: lg, vertical: md);
-  static EdgeInsets get introAppBarPadding =>
-      EdgeInsets.fromLTRB(lg, compact, lg, 0);
+  static EdgeInsets get introPagePadding => EdgeInsets.symmetric(vertical: md);
   static EdgeInsets get introNextButtonPadding =>
-      EdgeInsets.fromLTRB(lg, hasCompactHeight ? md : 64.h, lg, xl);
+      EdgeInsets.only(top: hasCompactHeight ? md : 64.h, bottom: xl);
 
   static double get onboardingCardWidth => 280.w.clamp(240, 360).toDouble();
   static double get onboardingCardHeight => 240.h.clamp(240, 320).toDouble();
@@ -106,14 +100,12 @@ abstract final class AppSpacing {
       BorderRadius.circular(compact);
   static BorderRadius get settingsSheetRadius =>
       BorderRadius.vertical(top: Radius.circular(largeRadius));
-  static double get authMaxWidth => 520.w.clamp(0, 520).toDouble();
   static double get authHeroSize => 96.r;
   static double get authHeroIcon => 44.r;
   static double get authBadgeIcon => 16.r;
   static double get authNoteIcon => 22.r;
   static EdgeInsets get authCardPadding => EdgeInsets.all(md);
   static EdgeInsets get authNotePadding => EdgeInsets.all(compact);
-  static double get customersMaxWidth => 520.w.clamp(0, 520).toDouble();
   static double get customersAvatarRadius => 24.r;
   static double get customersIllustrationSize => 144.r;
   static double get customersListBottomInset => 80.r;

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/widgets/app_error_dialog.dart';
 import '../../../../core/widgets/app_success_dialog.dart';
 import '../../domain/entities/pin_flow_mode.dart';
@@ -111,9 +112,13 @@ class _PinLockViewState extends State<_PinLockView> {
                 backgroundColor: context.appColors.paperBackground,
                 appBar: widget.mode == PinFlowMode.unlock
                     ? null
-                    : AppBar(
-                        title: Text(context.l10n.appTitle),
+                    : DaftariAppBar(
+                        title: context.l10n.appTitle,
                         automaticallyImplyLeading: !busy,
+                        toolbarHeight: DaftariAppBar.preferredHeightOf(
+                          context,
+                          title: context.l10n.appTitle,
+                        ),
                       ),
                 body: PinLockBody(mode: widget.mode),
               ),

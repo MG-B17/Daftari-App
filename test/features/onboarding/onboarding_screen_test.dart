@@ -3,16 +3,27 @@ import 'dart:async';
 import 'package:daftariapp/app.dart';
 import 'package:daftariapp/core/animation/screen_transition_animation/fade_transition_page.dart';
 import 'package:daftariapp/core/di/service_locator.dart';
+import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/routing/app_router.dart';
+import 'package:daftariapp/core/routing/app_routes.dart';
 import 'package:daftariapp/core/services/loacl_storage/local_storage_service.dart';
+import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/theme/colors/app_colors.dart';
 import 'package:daftariapp/core/theme/colors/app_color_scheme.dart';
+import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart';
 import 'package:daftariapp/core/extensions/context_extensions.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
 import 'package:daftariapp/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:daftariapp/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:daftariapp/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
+import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_page_view.dart';
+import 'package:daftariapp/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:daftariapp/features/settings/domain/usecases/change_language_usecase.dart';
+import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
 import 'package:daftariapp/features/splash/presentation/screens/splash_screen.dart';
 import 'package:daftariapp/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +32,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../dashboard_test_setup.dart';
+import '../../security_test_setup.dart';
 
 class _Storage extends Mock implements LocalStorageService {}
 
@@ -442,4 +454,97 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  for (final size in const [Size(800, 1280), Size(1280, 800)]) {
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      testWidgets(
+        'tablet ${size.width.toInt()}x${size.height.toInt()} ${locale.languageCode}: matches Settings outer edges, keeps sample card bounded, and reaches last page',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          SharedPreferences.setMockInitialValues({
+            'localeCode': locale.languageCode,
+            'themeMode': ThemeMode.light.name,
+            'onboardingCompleted': false,
+          });
+          final storage = LocalStorageService(
+            await SharedPreferences.getInstance(),
+          );
+          final errorHandler = ErrorHandler(
+            AppLogger(output: (_) {}, enableCrashReporting: false),
+          );
+          final settingsCubit = SettingsCubit(
+            GetSettingsUseCase(SettingsRepositoryImpl(storage)),
+            ChangeLanguageUseCase(SettingsRepositoryImpl(storage)),
+            errorHandler,
+          );
+          final themeSwitcher = ThemeSwitcherCubit(storage, errorHandler);
+          final security = await testAppLock();
+          final router = AppRouter.create(
+            localStorage: storage,
+            appLock: security,
+          );
+
+          await tester.pumpWidget(
+            DaftariApp(
+              router: router,
+              locale: locale,
+              settingsCubit: settingsCubit,
+              themeSwitcherCubit: themeSwitcher,
+              appLockCubit: security,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(OnboardingScreen), findsOneWidget);
+          final pageViewRect = tester.getRect(find.byType(OnboardingPageView));
+          final nextButtonRect = tester.getRect(
+            find.byKey(const ValueKey('onboarding-next')),
+          );
+          final sampleCard = find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).gradient is LinearGradient,
+          );
+          final sampleCardRect = tester.getRect(sampleCard.first);
+          expect(sampleCardRect.width, lessThanOrEqualTo(360.1));
+
+          // Reach last page and finish onboarding.
+          await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+          await tester.pumpAndSettle();
+          expect(storage.onboardingCompleted, isTrue);
+
+          // Compare against Settings in the exact same window.
+          router.go(AppRoutes.settings);
+          await tester.pumpAndSettle();
+          expect(find.byType(SettingsScreen), findsOneWidget);
+          final settingsRect = tester.getRect(
+            find.byType(SettingsSectionCard).first,
+          );
+          expect(settingsRect.width, greaterThan(520));
+
+          for (final rect in [pageViewRect, nextButtonRect]) {
+            expect(rect.left, closeTo(settingsRect.left, 1.0));
+            expect(rect.right, closeTo(settingsRect.right, 1.0));
+            expect(rect.width, closeTo(settingsRect.width, 1.0));
+          }
+          expect(tester.takeException(), isNull);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          router.dispose();
+          await settingsCubit.close();
+          await themeSwitcher.close();
+          await security.close();
+        },
+      );
+    }
+  }
 }

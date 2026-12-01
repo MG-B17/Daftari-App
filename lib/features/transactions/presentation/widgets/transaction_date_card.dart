@@ -19,6 +19,7 @@ class TransactionDateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
     child: ListTile(
       enabled: enabled,
       leading: const Icon(Icons.calendar_today_outlined),

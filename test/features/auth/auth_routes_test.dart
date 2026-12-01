@@ -34,6 +34,7 @@ import 'package:daftariapp/features/auth/verify_email/domain/usecases/resend_ver
 import 'package:daftariapp/features/auth/verify_email/presentation/cubit/verify_email_cubit.dart';
 import 'package:daftariapp/features/auth/verify_email/presentation/screens/verify_email_screen.dart';
 import 'package:daftariapp/features/auth/widgets/account_settings_section.dart';
+import 'package:daftariapp/features/auth/widgets/auth_card.dart';
 import 'package:daftariapp/features/security/presentation/cubit/app_lock_cubit.dart';
 import 'package:daftariapp/features/security/presentation/screens/pin_lock_screen.dart';
 import 'package:daftariapp/features/settings/domain/repositories/settings_repository.dart';
@@ -41,6 +42,7 @@ import 'package:daftariapp/features/settings/domain/usecases/change_language_use
 import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
 import 'package:daftariapp/features/splash/presentation/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1619,6 +1621,163 @@ void main() {
           await tester.pump(const Duration(milliseconds: 1));
         },
       );
+    }
+  });
+
+  group('tablet auth width alignment and keyboard scrollability', () {
+    for (final size in const [Size(800, 1280), Size(1280, 800)]) {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        testWidgets(
+          'tablet ${size.width.toInt()}x${size.height.toInt()} ${locale.languageCode}: all 5 auth routes match Settings outer edges, verify email actions are reachable, and all 4 input forms scroll to primary action with keyboard open',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(tester.view.resetViewInsets);
+
+            final backend = FakeAuthBackend();
+            final session = await createInitializedSessionCubit(backend);
+            addTearDown(() async {
+              await session.close();
+              await backend.dispose();
+            });
+            final settingsCubit = _createRouteSettingsCubit();
+            await settingsCubit.setLocaleCode(locale.languageCode);
+            addTearDown(settingsCubit.close);
+            final themeSwitcherCubit = _createRouteThemeSwitcherCubit();
+            addTearDown(themeSwitcherCubit.close);
+            final lock = await testAppLock();
+            addTearDown(lock.close);
+            final router = _createAuthRouter(backend, session, appLock: lock);
+            addTearDown(router.dispose);
+
+            await tester.pumpWidget(
+              DaftariApp(
+                router: router,
+                locale: locale,
+                appLockCubit: lock,
+                authSessionCubit: session,
+                settingsCubit: settingsCubit,
+                themeSwitcherCubit: themeSwitcherCubit,
+              ),
+            );
+            await tester.pump(SplashScreen.displayDuration);
+            await tester.pumpAndSettle();
+
+            router.go(AppRoutes.settings);
+            await tester.pumpAndSettle();
+            expect(find.byType(SettingsScreen), findsOneWidget);
+            final settingsRect = tester.getRect(
+              find.byType(SettingsSectionCard).first,
+            );
+            expect(settingsRect.width, greaterThan(520));
+            final l10n = tester.element(find.byType(SettingsScreen)).l10n;
+
+            // Width checks across all 5 auth routes.
+            const verifyRoute =
+                '${AppRoutes.authVerifyEmail}?email=owner@shop.com';
+            for (final route in [
+              AppRoutes.authLogin,
+              AppRoutes.authRegister,
+              AppRoutes.authForgotPassword,
+              AppRoutes.authUpdatePassword,
+              verifyRoute,
+            ]) {
+              router.go(route);
+              await tester.pumpAndSettle();
+              final cardRect = tester.getRect(find.byType(AuthCard));
+              expect(
+                cardRect.left,
+                closeTo(settingsRect.left, 1.0),
+                reason: 'Route $route left edge',
+              );
+              expect(
+                cardRect.right,
+                closeTo(settingsRect.right, 1.0),
+                reason: 'Route $route right edge',
+              );
+              expect(
+                cardRect.width,
+                closeTo(settingsRect.width, 1.0),
+                reason: 'Route $route width',
+              );
+              expect(tester.takeException(), isNull);
+            }
+
+            // Verify email actions remain reachable without text entry.
+            for (final label in [
+              l10n.authResendVerification,
+              l10n.authVerifiedAction,
+            ]) {
+              final actionButton = find.widgetWithText(AppButton, label);
+              await tester.ensureVisible(actionButton);
+              await tester.pumpAndSettle();
+              expect(actionButton.hitTestable(), findsOneWidget);
+            }
+
+            // Keyboard-open scrollability across all 4 input forms.
+            final inputForms = [
+              (
+                route: AppRoutes.authLogin,
+                fieldKey: 'auth-login-email',
+                actionLabel: l10n.authSignIn,
+              ),
+              (
+                route: AppRoutes.authRegister,
+                fieldKey: 'auth-register-shop',
+                actionLabel: l10n.authRegisterAction,
+              ),
+              (
+                route: AppRoutes.authForgotPassword,
+                fieldKey: 'auth-forgot-email',
+                actionLabel: l10n.authSendResetLink,
+              ),
+              (
+                route: AppRoutes.authUpdatePassword,
+                fieldKey: 'auth-update-password',
+                actionLabel: l10n.authUpdatePasswordAction,
+              ),
+            ];
+
+            for (final form in inputForms) {
+              tester.view.resetViewInsets();
+              router.go(form.route);
+              await tester.pumpAndSettle();
+
+              final field = _routeFormField(form.fieldKey);
+              await tester.ensureVisible(field);
+              await tester.pumpAndSettle();
+              await tester.tap(field);
+              await tester.pumpAndSettle();
+
+              tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+              await tester.pumpAndSettle();
+
+              final submitButton = find.widgetWithText(
+                AppButton,
+                form.actionLabel,
+              );
+              await tester.ensureVisible(submitButton);
+              await tester.pumpAndSettle();
+              expect(
+                submitButton.hitTestable(),
+                findsOneWidget,
+                reason: 'Route ${form.route} primary action with keyboard open',
+              );
+              expect(
+                tester.getRect(submitButton).bottom,
+                lessThanOrEqualTo(size.height - 320),
+                reason: 'Route ${form.route} primary action above keyboard',
+              );
+              expect(tester.takeException(), isNull);
+            }
+
+            await tester.pumpWidget(const SizedBox());
+            await tester.pump(const Duration(milliseconds: 1));
+          },
+        );
+      }
     }
   });
 }

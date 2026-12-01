@@ -187,47 +187,53 @@ void main() {
     router.dispose();
   });
 
-  testWidgets('root search action opens the search route and pops back', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({'onboardingCompleted': true});
-    final storage = LocalStorageService(await SharedPreferences.getInstance());
-    final cubit = SettingsCubit(
-      GetSettingsUseCase(SettingsRepositoryImpl(storage)),
-      ChangeLanguageUseCase(SettingsRepositoryImpl(storage)),
-      ErrorHandler(AppLogger(output: (_) {}, enableCrashReporting: false)),
-    );
-    final router = AppRouter.create(localStorage: storage);
-    await tester.pumpWidget(DaftariApp(router: router, settingsCubit: cubit));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, AppRoutes.root);
-    expect(find.byType(DashboardScreen), findsOneWidget);
-    expect(find.byType(SearchScreen), findsNothing);
+  testWidgets(
+    'dashboard has no search action and Customers search opens and pops back',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'onboardingCompleted': true});
+      final storage = LocalStorageService(
+        await SharedPreferences.getInstance(),
+      );
+      final cubit = SettingsCubit(
+        GetSettingsUseCase(SettingsRepositoryImpl(storage)),
+        ChangeLanguageUseCase(SettingsRepositoryImpl(storage)),
+        ErrorHandler(AppLogger(output: (_) {}, enableCrashReporting: false)),
+      );
+      final router = AppRouter.create(localStorage: storage);
+      await tester.pumpWidget(DaftariApp(router: router, settingsCubit: cubit));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.root);
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(SearchScreen), findsNothing);
+      expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
+      expect(tester.widget<AppBar>(find.byType(AppBar)).actions, isNull);
 
-    await tester.tap(find.byKey(const ValueKey('dashboard-search')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(SearchScreen), findsOneWidget);
-    expect(
-      router.routerDelegate.currentConfiguration.last.matchedLocation,
-      AppRoutes.search,
-    );
-    expect(find.byKey(const ValueKey('navigation-0')), findsNothing);
+      router.go(AppRoutes.customers);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('customers-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(SearchScreen), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        AppRoutes.search,
+      );
+      expect(find.byKey(const ValueKey('navigation-0')), findsNothing);
 
-    router.pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(SearchScreen), findsNothing);
-    expect(find.byType(DashboardScreen), findsOneWidget);
-    expect(
-      router.routerDelegate.currentConfiguration.last.matchedLocation,
-      AppRoutes.root,
-    );
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen), findsNothing);
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        AppRoutes.customers,
+      );
 
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 1));
-    router.dispose();
-    await cubit.close();
-  });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 1));
+      router.dispose();
+      await cubit.close();
+    },
+  );
 
   testWidgets('returning-user startup fades from splash into the shell route', (
     tester,

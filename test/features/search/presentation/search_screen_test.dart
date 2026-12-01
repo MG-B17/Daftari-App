@@ -180,7 +180,7 @@ void main() {
   });
 
   testWidgets(
-    'Home -> Search -> Details -> Back preserves results -> Back returns to Home',
+    'Customers -> Search -> Details -> Back preserves results -> Back returns to Customers',
     (tester) async {
       final router = AppRouter.create();
       await tester.pumpWidget(
@@ -189,8 +189,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('navigation-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('dashboard-search')));
+      router.go(AppRoutes.customers);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('customers-search')));
       await _pumpUntilSettled(tester);
       expect(find.byType(SearchScreen), findsOneWidget);
       expect(
@@ -220,13 +223,13 @@ void main() {
       );
       expect(find.text('Mohamed Abdel Fattah'), findsOneWidget);
 
-      // Back from Search -> Home.
+      // Back from Search -> Customers.
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byType(CustomersListScreen), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.last.matchedLocation,
-        AppRoutes.root,
+        AppRoutes.customers,
       );
       expect(find.byKey(const ValueKey('navigation-0')), findsOneWidget);
 

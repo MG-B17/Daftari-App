@@ -114,7 +114,10 @@ void main() {
     await tester.pumpAndSettle();
     router.go(AppRoutes.root);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('dashboard-search')));
+    expect(find.byKey(const ValueKey('dashboard-search')), findsNothing);
+    router.go(AppRoutes.customers);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('customers-search')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(SearchScreen), findsOneWidget);

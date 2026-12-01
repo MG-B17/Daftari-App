@@ -18,6 +18,7 @@ class TransactionCustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
     child: ListTile(
       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
       title: Text(selected?.name ?? context.l10n.transactionChooseCustomer),
