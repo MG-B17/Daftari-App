@@ -15,7 +15,9 @@ void main() {
         const StorageException(),
         const NetworkException(),
         const AuthException(),
+        const ContactPickerException(),
         const ValidationException(),
+        const DuplicateCustomerNameException(),
       ]) {
         final failure = await handler.handle(exception);
         expect(failure, AppFailure(exception.errorCode));

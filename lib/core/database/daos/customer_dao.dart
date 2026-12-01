@@ -51,28 +51,42 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
   CustomerDao(super.db);
 
   static const _uuid = Uuid();
+  static final RegExp _whitespaceRuns = RegExp(r'\s+');
+
+  /// Normalizes a customer name for active-ledger uniqueness comparison.
+  ///
+  /// Trims surrounding whitespace, collapses runs of whitespace to one space,
+  /// and lowercases for comparison while preserving Arabic letters and
+  /// diacritics as entered.
+  static String normalizeName(String name) =>
+      name.trim().replaceAll(_whitespaceRuns, ' ').toLowerCase();
 
   Future<Customer> createCustomer({
     required String name,
     String? phone,
     String? notes,
   }) {
-    return runDatabaseOperation(() async {
-      final trimmedName = _validateName(name);
-      final now = DateTime.now();
-      final id = _uuid.v4();
-      await into(customers).insert(
-        CustomersCompanion(
-          id: Value(id),
-          name: Value(trimmedName),
-          phone: Value(trimmedOrNull(phone)),
-          notes: Value(trimmedOrNull(notes)),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-        ),
-      );
-      return (select(customers)..where((row) => row.id.equals(id))).getSingle();
-    });
+    return runDatabaseOperation(
+      () => transaction(() async {
+        final trimmedName = _validateName(name);
+        await _ensureNameAvailable(normalizeName(trimmedName));
+        final now = DateTime.now();
+        final id = _uuid.v4();
+        await into(customers).insert(
+          CustomersCompanion(
+            id: Value(id),
+            name: Value(trimmedName),
+            phone: Value(trimmedOrNull(phone)),
+            notes: Value(trimmedOrNull(notes)),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+        return (select(
+          customers,
+        )..where((row) => row.id.equals(id))).getSingle();
+      }),
+    );
   }
 
   Future<Customer?> getCustomerById(String id, {bool includeDeleted = false}) {
@@ -157,11 +171,16 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
       () => transaction(() async {
         final current = await _activeCustomer(id);
         if (current == null) return false;
+        final trimmedName = _validateName(name);
+        final normalizedNext = normalizeName(trimmedName);
+        if (normalizedNext != normalizeName(current.name)) {
+          await _ensureNameAvailable(normalizedNext, excludingId: id);
+        }
         final now = DateTime.now();
         final updatedRows =
             await (update(customers)..where((row) => row.id.equals(id))).write(
               CustomersCompanion(
-                name: Value(_validateName(name)),
+                name: Value(trimmedName),
                 phone: Value(trimmedOrNull(phone)),
                 notes: Value(trimmedOrNull(notes)),
                 updatedAt: Value(now),
@@ -234,6 +253,26 @@ class CustomerDao extends DatabaseAccessor<AppDatabase>
     return (select(customers)
           ..where((row) => row.id.equals(id) & row.deletedAt.isNull()))
         .getSingleOrNull();
+  }
+
+  Future<void> _ensureNameAvailable(
+    String normalizedName, {
+    String? excludingId,
+  }) async {
+    final query = selectOnly(customers)
+      ..addColumns([customers.name])
+      ..where(customers.deletedAt.isNull());
+    if (excludingId != null) {
+      query.where(customers.id.equals(excludingId).not());
+    }
+    final rows = await query.get();
+    for (final row in rows) {
+      final existingName = row.read(customers.name);
+      if (existingName != null &&
+          normalizeName(existingName) == normalizedName) {
+        throw const DuplicateCustomerNameException();
+      }
+    }
   }
 
   Selectable<int> _balanceQuery(String customerId) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:daftariapp/core/database/app_database.dart';
 import 'package:daftariapp/core/errors/app_exception.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -300,4 +301,364 @@ void main() {
       expect(await customers.watchDashboardTotals().first, totals);
     },
   );
+
+  group('active customer name uniqueness', () {
+    test('rejects duplicate active names regardless of phone numbers and normalizes whitespace and case', () async {
+      final original = await customers.createCustomer(
+        name: 'أحمد علي',
+        phone: '01012345678',
+      );
+      expect(original.name, 'أحمد علي');
+
+      // Same phone, different phone, and blank phone all conflict.
+      await expectLater(
+        customers.createCustomer(name: 'أحمد علي', phone: '01012345678'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: 'أحمد علي', phone: '01112345678'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: 'أحمد علي'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Whitespace runs and surrounding spaces also conflict.
+      await expectLater(
+        customers.createCustomer(name: '  أحمد   علي  ', phone: '01212345678'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: '\tأحمد\t\nعلي '),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Both blank phones also conflict.
+      await customers.createCustomer(name: 'سارة حسن');
+      await expectLater(
+        customers.createCustomer(name: 'سارة حسن'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: 'سارة حسن', phone: '01512345678'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Case-insensitive conflict while preserving display spelling.
+      final mona = await customers.createCustomer(name: '  Mona  ');
+      expect(mona.name, 'Mona');
+      await expectLater(
+        customers.createCustomer(name: 'mona'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: 'MONA'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Arabic letters and diacritics are preserved as entered.
+      final withoutHamza = await customers.createCustomer(name: 'احمد علي');
+      final withDiacritics = await customers.createCustomer(
+        name: 'أَحْمَد علي',
+      );
+      expect(withoutHamza.name, 'احمد علي');
+      expect(withDiacritics.name, 'أَحْمَد علي');
+
+      // Different names may share a phone number.
+      final sharedPhone = await customers.createCustomer(
+        name: 'محمود علي',
+        phone: '01012345678',
+      );
+      expect(sharedPhone.phone, '01012345678');
+    });
+
+    test('keeps same name on profile edit and rejects conflicting rename without mutating row', () async {
+      final ahmed = await customers.createCustomer(
+        name: 'أحمد علي',
+        phone: '01012345678',
+        notes: 'old note',
+      );
+      final mona = await customers.createCustomer(
+        name: 'Mona',
+        phone: '01112345678',
+        notes: 'initial',
+      );
+
+      // Keeping same name while changing phone and notes succeeds.
+      expect(
+        await customers.updateCustomer(
+          id: ahmed.id,
+          name: 'أحمد علي',
+          phone: '01212345678',
+          notes: 'new note',
+        ),
+        isTrue,
+      );
+      final editedAhmed = (await customers.getCustomerById(ahmed.id))!;
+      expect(editedAhmed.name, 'أحمد علي');
+      expect(editedAhmed.phone, '01212345678');
+      expect(editedAhmed.notes, 'new note');
+      expect(editedAhmed.localRevision, ahmed.localRevision + 1);
+
+      // Renaming to another active customer's name fails cleanly.
+      final beforeConflict = (await customers.getCustomerById(mona.id))!;
+      await expectLater(
+        customers.updateCustomer(
+          id: mona.id,
+          name: '  أحمد   علي  ',
+          phone: '01500000000',
+          notes: 'should not persist',
+        ),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      final afterConflict = (await customers.getCustomerById(mona.id))!;
+      expect(afterConflict.name, beforeConflict.name);
+      expect(afterConflict.phone, beforeConflict.phone);
+      expect(afterConflict.notes, beforeConflict.notes);
+      expect(afterConflict.updatedAt, beforeConflict.updatedAt);
+      expect(afterConflict.localRevision, beforeConflict.localRevision);
+    });
+
+    test(
+      'two simultaneous creates produce one winner and one conflict',
+      () async {
+        final results = await Future.wait<Object>([
+          customers
+              .createCustomer(name: 'Mona', phone: '01011111111')
+              .then<Object>((c) => c, onError: (Object e) => e),
+          customers
+              .createCustomer(name: '  mona  ', phone: '01022222222')
+              .then<Object>((c) => c, onError: (Object e) => e),
+        ]);
+
+        final winners = results.whereType<Customer>().toList();
+        final errors = results
+            .whereType<Object>()
+            .where((r) => r is! Customer)
+            .toList();
+        expect(winners, hasLength(1));
+        expect(errors, [isA<DuplicateCustomerNameException>()]);
+
+        final active = await customers.getActiveCustomers();
+        expect(active, hasLength(1));
+        expect(active.single.id, winners.single.id);
+      },
+    );
+
+    test(
+      'competing create and rename produce one winner and one conflict',
+      () async {
+        final existing = await customers.createCustomer(
+          name: 'Original Name',
+          phone: '01011111111',
+          notes: 'keep me',
+        );
+
+        final results = await Future.wait<Object>([
+          customers
+              .createCustomer(name: 'أحمد علي', phone: '01022222222')
+              .then<Object>((c) => c, onError: (Object e) => e),
+          customers
+              .updateCustomer(
+                id: existing.id,
+                name: '  أحمد   علي  ',
+                phone: '01033333333',
+                notes: 'renamed',
+              )
+              .then<Object>((ok) => ok, onError: (Object e) => e),
+        ]);
+
+        final createResult = results[0];
+        final renameResult = results[1];
+        final active = await customers.getActiveCustomers();
+        final matches = active
+            .where((c) => CustomerDao.normalizeName(c.name) == 'أحمد علي')
+            .toList();
+        expect(matches, hasLength(1));
+
+        if (createResult is Customer) {
+          expect(renameResult, isA<DuplicateCustomerNameException>());
+          final untouched = (await customers.getCustomerById(existing.id))!;
+          expect(untouched.name, existing.name);
+          expect(untouched.phone, existing.phone);
+          expect(untouched.notes, existing.notes);
+          expect(untouched.updatedAt, existing.updatedAt);
+          expect(untouched.localRevision, existing.localRevision);
+          expect(active, hasLength(2));
+        } else {
+          expect(createResult, isA<DuplicateCustomerNameException>());
+          expect(renameResult, isTrue);
+          final renamed = (await customers.getCustomerById(existing.id))!;
+          expect(renamed.name, 'أحمد   علي');
+          expect(renamed.localRevision, existing.localRevision + 1);
+          expect(active, hasLength(1));
+        }
+      },
+    );
+
+    test('competing renames for the same available name produce one winner and one conflict', () async {
+      final first = await customers.createCustomer(
+        name: 'First Customer',
+        phone: '01011111111',
+        notes: 'first note',
+      );
+      final second = await customers.createCustomer(
+        name: 'Second Customer',
+        phone: '01022222222',
+        notes: 'second note',
+      );
+
+      final results = await Future.wait<Object>([
+        customers
+            .updateCustomer(
+              id: first.id,
+              name: 'Shared Target',
+              phone: '01011111111',
+              notes: 'first renamed',
+            )
+            .then<Object>((ok) => ok, onError: (Object e) => e),
+        customers
+            .updateCustomer(
+              id: second.id,
+              name: '  shared   target  ',
+              phone: '01022222222',
+              notes: 'second renamed',
+            )
+            .then<Object>((ok) => ok, onError: (Object e) => e),
+      ]);
+
+      final winners = results.where((r) => r == true).toList();
+      final errors = results.where((r) => r != true).toList();
+      expect(winners, hasLength(1));
+      expect(errors, [isA<DuplicateCustomerNameException>()]);
+
+      final afterFirst = (await customers.getCustomerById(first.id))!;
+      final afterSecond = (await customers.getCustomerById(second.id))!;
+      final active = await customers.getActiveCustomers();
+      expect(
+        active
+            .where((c) => CustomerDao.normalizeName(c.name) == 'shared target')
+            .toList(),
+        hasLength(1),
+      );
+
+      if (results[0] == true) {
+        expect(afterFirst.name, 'Shared Target');
+        expect(afterFirst.localRevision, first.localRevision + 1);
+        expect(afterSecond.name, second.name);
+        expect(afterSecond.notes, second.notes);
+        expect(afterSecond.updatedAt, second.updatedAt);
+        expect(afterSecond.localRevision, second.localRevision);
+      } else {
+        expect(afterSecond.name, 'shared   target');
+        expect(afterSecond.localRevision, second.localRevision + 1);
+        expect(afterFirst.name, first.name);
+        expect(afterFirst.notes, first.notes);
+        expect(afterFirst.updatedAt, first.updatedAt);
+        expect(afterFirst.localRevision, first.localRevision);
+      }
+    });
+
+    test('preserves historical duplicates, allows notes-only edits and renaming, and frees name after archiving last holder', () async {
+      final seededAt = DateTime.utc(2026, 1, 10, 9);
+      await database
+          .into(database.customers)
+          .insert(
+            CustomersCompanion(
+              id: const Value('hist-1'),
+              name: const Value('أحمد علي'),
+              phone: const Value('01011111111'),
+              notes: const Value('branch 1'),
+              createdAt: Value(seededAt),
+              updatedAt: Value(seededAt),
+              localRevision: const Value(2),
+            ),
+          );
+      await database
+          .into(database.customers)
+          .insert(
+            CustomersCompanion(
+              id: const Value('hist-2'),
+              name: const Value('أحمد علي'),
+              phone: const Value('01022222222'),
+              notes: const Value('branch 2'),
+              createdAt: Value(seededAt),
+              updatedAt: Value(seededAt),
+              localRevision: const Value(3),
+            ),
+          );
+      await transactions.createTransaction(
+        customerId: 'hist-1',
+        type: TransactionTypes.credit,
+        amountPiasters: 15000,
+      );
+      await transactions.createTransaction(
+        customerId: 'hist-2',
+        type: TransactionTypes.credit,
+        amountPiasters: 45000,
+      );
+      await transactions.createTransaction(
+        customerId: 'hist-2',
+        type: TransactionTypes.payment,
+        amountPiasters: 5000,
+      );
+
+      expect(await customers.getCustomerBalance('hist-1'), 15000);
+      expect(await customers.getCustomerBalance('hist-2'), 40000);
+
+      // Existing duplicates can be edited under their current name.
+      expect(
+        await customers.updateCustomer(
+          id: 'hist-1',
+          name: 'أحمد علي',
+          phone: '01011111111',
+          notes: 'branch 1 updated',
+        ),
+        isTrue,
+      );
+      final editedHist1 = (await customers.getCustomerById('hist-1'))!;
+      expect(editedHist1.notes, 'branch 1 updated');
+      expect(editedHist1.localRevision, 3);
+
+      // Adding another customer with the same name fails.
+      await expectLater(
+        customers.createCustomer(name: 'أحمد علي'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+      await expectLater(
+        customers.createCustomer(name: '  أحمد   علي  '),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Renaming one duplicate to an available name succeeds.
+      expect(
+        await customers.updateCustomer(
+          id: 'hist-1',
+          name: 'أحمد علي فرع 1',
+          phone: '01011111111',
+          notes: 'branch 1 updated',
+        ),
+        isTrue,
+      );
+      expect(await customers.getCustomerBalance('hist-1'), 15000);
+      expect(await customers.getCustomerBalance('hist-2'), 40000);
+
+      // Name is still held by hist-2.
+      await expectLater(
+        customers.createCustomer(name: 'أحمد علي'),
+        throwsA(isA<DuplicateCustomerNameException>()),
+      );
+
+      // Archiving the last remaining holder frees the name for reuse.
+      expect(await customers.softDeleteCustomer('hist-2'), isTrue);
+      final reused = await customers.createCustomer(
+        name: 'أحمد علي',
+        phone: '01099999999',
+      );
+      expect(reused.name, 'أحمد علي');
+      expect(reused.id, isNot('hist-2'));
+    });
+  });
 }

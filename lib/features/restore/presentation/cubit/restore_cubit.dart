@@ -546,6 +546,7 @@ class RestoreCubit extends Cubit<RestoreViewState> {
         AppErrorCode.storage ||
         AppErrorCode.contactPicker ||
         AppErrorCode.validation ||
+        AppErrorCode.duplicateCustomerName ||
         AppErrorCode.unexpected => RestoreFeedback.failed,
       };
 }

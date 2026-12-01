@@ -493,6 +493,7 @@ class BackupCubit extends Cubit<BackupViewState> {
         AppErrorCode.storage ||
         AppErrorCode.contactPicker ||
         AppErrorCode.validation ||
+        AppErrorCode.duplicateCustomerName ||
         AppErrorCode.unexpected => BackupManualFeedback.failed,
       };
 

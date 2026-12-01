@@ -1056,4 +1056,241 @@ void main() {
       }
     }
   }
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final isAr = locale.languageCode == 'ar';
+    final duplicateMessage = isAr
+        ? 'يوجد عميل نشط بهذا الاسم بالفعل.'
+        : 'An active customer already has this name.';
+    final okLabel = isAr ? 'حسناً' : 'OK';
+    final importLabel = isAr ? 'سحب من جهات الاتصال' : 'Import from contacts';
+
+    testWidgets(
+      '${locale.languageCode} form rejects duplicate manual entry, contact import, and edit rename then succeeds on retry',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seededManual = await tester.runAsync(
+          () => db.customerDao.createCustomer(
+            name: 'أحمد علي',
+            phone: '01011112222',
+            notes: 'manual note',
+          ),
+        );
+        final editable = await tester.runAsync(
+          () => db.customerDao.createCustomer(
+            name: 'Mona',
+            phone: '01122223333',
+            notes: 'mona note',
+          ),
+        );
+
+        await sl.unregister<ContactPickerService>();
+        sl.registerSingleton<ContactPickerService>(
+          ContactPickerService(
+            pickContact: () async => Contact(
+              fullName: '  أحمد   علي  ',
+              phoneNumbers: ['01099998888'],
+            ),
+          ),
+        );
+
+        final router = AppRouter.create();
+        await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+        await tester.pumpAndSettle();
+
+        Finder formScrollable() => find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+
+        // 1. Manual entry conflicting with existing customer -> dialog once,
+        // retains input, succeeds on retry with an available name.
+        router.go(AppRoutes.customerNew);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-name')),
+          '  أحمد   علي  ',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-phone')),
+          '01234567890',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-notes')),
+          'Retained manual note',
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsOneWidget);
+        expect(find.text(duplicateMessage), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsNothing);
+        expect(find.byType(CustomerFormScreen), findsOneWidget);
+        expect(find.text('  أحمد   علي  '), findsOneWidget);
+        expect(find.text('01234567890'), findsOneWidget);
+        expect(find.text('Retained manual note'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-name')),
+          -150,
+          scrollable: formScrollable(),
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-name')),
+          'أحمد علي الجديد',
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSuccessDialog), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+        expect(find.byType(CustomersListScreen), findsOneWidget);
+
+        // 2. Contact selection matching manually added customer -> rejected,
+        // retains imported values, succeeds on retry with an available name.
+        router.go(AppRoutes.customerNew);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(importLabel));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsOneWidget);
+        expect(find.text(duplicateMessage), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsNothing);
+        expect(find.byType(CustomerFormScreen), findsOneWidget);
+        expect(find.text('01099998888'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-name')),
+          -150,
+          scrollable: formScrollable(),
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-name')),
+          'أحمد علي جهة اتصال',
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSuccessDialog), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+        expect(find.byType(CustomersListScreen), findsOneWidget);
+
+        // 3. Edit rename conflicting with another active customer -> rejected
+        // without changing DB row, retains input, succeeds on retry.
+        router.go('/customers/${editable!.id}/edit');
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-name')),
+          seededManual!.name,
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-notes')),
+          'edited note before retry',
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsOneWidget);
+        expect(find.text(duplicateMessage), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppErrorDialog), findsNothing);
+        expect(find.byType(CustomerFormScreen), findsOneWidget);
+        expect(find.text(seededManual.name), findsOneWidget);
+        expect(find.text('edited note before retry'), findsOneWidget);
+
+        final unchanged = await tester.runAsync(
+          () => db.customerDao.getCustomerById(editable.id),
+        );
+        expect(unchanged!.name, editable.name);
+        expect(unchanged.notes, editable.notes);
+        expect(unchanged.updatedAt, editable.updatedAt);
+        expect(unchanged.localRevision, editable.localRevision);
+
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-name')),
+          -150,
+          scrollable: formScrollable(),
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('customer-name')),
+          'Mona Updated',
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('customer-save')),
+          150,
+          scrollable: formScrollable(),
+        );
+        await tester.tap(find.byKey(const ValueKey('customer-save')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppSuccessDialog), findsOneWidget);
+        await tester.ensureVisible(find.text(okLabel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(okLabel));
+        await tester.pumpAndSettle();
+
+        final renamed = await tester.runAsync(
+          () => db.customerDao.getCustomerById(editable.id),
+        );
+        expect(renamed!.name, 'Mona Updated');
+        expect(renamed.notes, 'edited note before retry');
+        expect(renamed.localRevision, editable.localRevision + 1);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 1));
+        router.dispose();
+      },
+    );
+  }
 }

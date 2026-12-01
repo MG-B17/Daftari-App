@@ -111,4 +111,39 @@ void main() {
       const AppFailure(AppErrorCode.contactPicker),
     );
   });
+
+  test('maps duplicate customer name conflicts to typed failure distinct from validation and database errors', () async {
+    final first = (await repository.createCustomer(
+      name: 'أحمد علي',
+      phone: '01012345678',
+    )).getOrElse((_) => throw StateError('failed'));
+    final second = (await repository.createCustomer(
+      name: 'Mona',
+      phone: '01112345678',
+    )).getOrElse((_) => throw StateError('failed'));
+
+    expect(
+      await repository.createCustomer(name: '  أحمد   علي  '),
+      const Left<AppFailure, CustomerEntity>(
+        AppFailure(AppErrorCode.duplicateCustomerName),
+      ),
+    );
+    expect(
+      await repository.updateCustomer(id: second.id, name: 'أحمد علي'),
+      const Left<AppFailure, bool>(
+        AppFailure(AppErrorCode.duplicateCustomerName),
+      ),
+    );
+    expect(
+      await repository.createCustomer(name: ' '),
+      const Left<AppFailure, CustomerEntity>(
+        AppFailure(AppErrorCode.validation),
+      ),
+    );
+
+    final persistedSecond = (await db.customerDao.getCustomerById(second.id))!;
+    expect(persistedSecond.name, 'Mona');
+    expect(persistedSecond.localRevision, 1);
+    expect(first.name, 'أحمد علي');
+  });
 }

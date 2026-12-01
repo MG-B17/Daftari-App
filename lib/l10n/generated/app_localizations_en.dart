@@ -511,6 +511,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a name and a valid Egyptian mobile number.';
 
   @override
+  String get customerErrorDuplicateName =>
+      'An active customer already has this name.';
+
+  @override
   String get customerErrorUnexpected =>
       'Something went wrong. Please try again.';
 

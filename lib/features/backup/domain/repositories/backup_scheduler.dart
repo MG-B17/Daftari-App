@@ -56,6 +56,7 @@ abstract final class BackupWorkerPolicy {
       ),
       AppErrorCode.auth ||
       AppErrorCode.validation ||
+      AppErrorCode.duplicateCustomerName ||
       AppErrorCode.contactPicker => const BackupWorkerDecision(
         outcome: BackupWorkerOutcome.success,
       ),

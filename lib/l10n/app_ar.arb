@@ -169,6 +169,7 @@
   "customerErrorAuth": "فشل تسجيل الدخول. حاول مرة أخرى.",
   "customerErrorPicker": "تعذر فتح جهات الاتصال. يمكنك إدخال البيانات يدوياً.",
   "customerErrorValidation": "أدخل الاسم ورقم موبايل مصري صحيح.",
+  "customerErrorDuplicateName": "يوجد عميل نشط بهذا الاسم بالفعل.",
   "customerErrorUnexpected": "حدث خطأ. حاول مرة أخرى.",
   "customersSort": "ترتيب العملاء",
   "customersSortName": "الاسم",
