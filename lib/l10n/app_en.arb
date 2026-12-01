@@ -169,6 +169,7 @@
   "customerErrorAuth": "Authentication failed. Please try again.",
   "customerErrorPicker": "Could not open contacts. You can enter details manually.",
   "customerErrorValidation": "Enter a name and a valid Egyptian mobile number.",
+  "customerErrorDuplicateName": "An active customer already has this name.",
   "customerErrorUnexpected": "Something went wrong. Please try again.",
   "customersSort": "Sort customers",
   "customersSortName": "Name",

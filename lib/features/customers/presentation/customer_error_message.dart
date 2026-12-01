@@ -11,5 +11,7 @@ String customerErrorMessage(BuildContext context, AppErrorCode code) =>
       AppErrorCode.auth => context.l10n.customerErrorAuth,
       AppErrorCode.contactPicker => context.l10n.customerErrorPicker,
       AppErrorCode.validation => context.l10n.customerErrorValidation,
+      AppErrorCode.duplicateCustomerName =>
+        context.l10n.customerErrorDuplicateName,
       AppErrorCode.unexpected => context.l10n.customerErrorUnexpected,
     };

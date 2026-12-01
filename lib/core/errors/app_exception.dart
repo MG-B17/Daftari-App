@@ -6,6 +6,10 @@ enum AppErrorCode {
   auth('auth_error', 'Authentication failed.'),
   contactPicker('contact_picker_error', 'The contact picker failed.'),
   validation('validation_error', 'The input is invalid.'),
+  duplicateCustomerName(
+    'duplicate_customer_name',
+    'An active customer already has this name.',
+  ),
   unexpected('unexpected_error', 'An unexpected error occurred.');
 
   const AppErrorCode(this.code, this.message);
@@ -47,6 +51,11 @@ final class ContactPickerException extends AppException {
 
 final class ValidationException extends AppException {
   const ValidationException() : super(AppErrorCode.validation);
+}
+
+final class DuplicateCustomerNameException extends AppException {
+  const DuplicateCustomerNameException()
+    : super(AppErrorCode.duplicateCustomerName);
 }
 
 final class UnexpectedException extends AppException {

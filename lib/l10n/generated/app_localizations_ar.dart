@@ -505,6 +505,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerErrorValidation => 'أدخل الاسم ورقم موبايل مصري صحيح.';
 
   @override
+  String get customerErrorDuplicateName => 'يوجد عميل نشط بهذا الاسم بالفعل.';
+
+  @override
   String get customerErrorUnexpected => 'حدث خطأ. حاول مرة أخرى.';
 
   @override

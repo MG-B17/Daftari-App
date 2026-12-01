@@ -38,6 +38,7 @@ final _bob = CustomerEntity(
 );
 const _databaseFailure = AppFailure(AppErrorCode.database);
 const _validationFailure = AppFailure(AppErrorCode.validation);
+const _duplicateNameFailure = AppFailure(AppErrorCode.duplicateCustomerName);
 const _pickerFailure = AppFailure(AppErrorCode.contactPicker);
 const _contact = PickedContact(name: 'Picked', phone: '01012345678');
 
@@ -409,6 +410,75 @@ void main() {
       ),
     ],
     verify: (_) => expect(repository.updates, 0),
+  );
+
+  blocTest<CustomerFormCubit, CustomerFormState>(
+    'surfaces duplicate customer name failure on create and allows retry',
+    setUp: () => repository.createResult = const Left(_duplicateNameFailure),
+    build: formCubit,
+    act: (cubit) async {
+      await cubit.save(name: 'Alice');
+      repository.createResult = Right(_bob);
+      await cubit.save(name: 'Bob');
+    },
+    expect: () => [
+      const CustomerFormState(
+        submissionStatus: CustomerFormSubmissionStatus.pending,
+      ),
+      const CustomerFormState(
+        submissionStatus: CustomerFormSubmissionStatus.failed,
+        submissionId: 1,
+        submissionFailure: _duplicateNameFailure,
+      ),
+      const CustomerFormState(
+        submissionStatus: CustomerFormSubmissionStatus.pending,
+        submissionId: 1,
+      ),
+      const CustomerFormState(
+        submissionStatus: CustomerFormSubmissionStatus.succeeded,
+        submissionId: 2,
+      ),
+    ],
+    verify: (_) => expect(repository.creates, 2),
+  );
+
+  blocTest<CustomerFormCubit, CustomerFormState>(
+    'surfaces duplicate customer name failure on update and allows retry',
+    setUp: () => repository.updateResult = const Left(_duplicateNameFailure),
+    build: formCubit,
+    act: (cubit) async {
+      await cubit.load('a');
+      repository.details.add(Right(_alice));
+      await Future<void>.delayed(Duration.zero);
+      await cubit.save(name: 'Bob');
+      repository.updateResult = const Right(true);
+      await cubit.save(name: 'Alice Renamed');
+    },
+    expect: () => [
+      const CustomerFormState(loading: true),
+      CustomerFormState(customer: _alice),
+      CustomerFormState(
+        customer: _alice,
+        submissionStatus: CustomerFormSubmissionStatus.pending,
+      ),
+      CustomerFormState(
+        customer: _alice,
+        submissionStatus: CustomerFormSubmissionStatus.failed,
+        submissionId: 1,
+        submissionFailure: _duplicateNameFailure,
+      ),
+      CustomerFormState(
+        customer: _alice,
+        submissionStatus: CustomerFormSubmissionStatus.pending,
+        submissionId: 1,
+      ),
+      CustomerFormState(
+        customer: _alice,
+        submissionStatus: CustomerFormSubmissionStatus.succeeded,
+        submissionId: 2,
+      ),
+    ],
+    verify: (_) => expect(repository.updates, 2),
   );
 
   test('closing form cubit while save is pending finishes safely', () async {

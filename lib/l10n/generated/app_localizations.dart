@@ -1028,6 +1028,12 @@ abstract class AppLocalizations {
   /// **'Enter a name and a valid Egyptian mobile number.'**
   String get customerErrorValidation;
 
+  /// No description provided for @customerErrorDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'An active customer already has this name.'**
+  String get customerErrorDuplicateName;
+
   /// No description provided for @customerErrorUnexpected.
   ///
   /// In en, this message translates to:

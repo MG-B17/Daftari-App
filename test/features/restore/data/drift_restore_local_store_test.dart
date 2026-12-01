@@ -1511,5 +1511,167 @@ void main() {
       expectDumpsIdentical(await dumpDatabase(sRetry.db), committedDump);
       await sRetry.db.close();
     });
+
+    test('restores historical same-name customers with distinct transactions and enforces post-restore uniqueness', () async {
+      final t0 = DateTime.utc(2026, 11, 20, 8);
+      final t1 = DateTime.utc(2026, 11, 22, 14, 15);
+      final duplicateSnapshot = CloudBackupSnapshot(
+        preview: CloudBackupSnapshotPreview(
+          version: 'v-dup-1',
+          ownerUserId: ownerUserId,
+          activeDeviceId: receivingDeviceId,
+          confirmedAt: confirmedAt,
+          customerCount: 2,
+          deletedCustomerCount: 0,
+          transactionCount: 3,
+          deletedTransactionCount: 0,
+          auditLogCount: 0,
+        ),
+        customers: [
+          BackupCustomerRecord(
+            id: 'dup-cust-1',
+            name: 'أحمد علي',
+            phone: '01011111111',
+            notes: 'first history',
+            createdAt: t0,
+            updatedAt: t1,
+            deletedAt: null,
+            localRevision: 2,
+          ),
+          BackupCustomerRecord(
+            id: 'dup-cust-2',
+            name: 'أحمد علي',
+            phone: '01022222222',
+            notes: 'second history',
+            createdAt: t0,
+            updatedAt: t0,
+            deletedAt: null,
+            localRevision: 4,
+          ),
+        ],
+        transactions: [
+          BackupTransactionRecord(
+            id: 'dup-tx-1',
+            customerId: 'dup-cust-1',
+            type: TransactionType.credit,
+            amountPiasters: 18000,
+            note: 'credit 1',
+            transactionDate: t0,
+            createdAt: t0,
+            updatedAt: t0,
+            deletedAt: null,
+            localRevision: 1,
+          ),
+          BackupTransactionRecord(
+            id: 'dup-tx-2',
+            customerId: 'dup-cust-2',
+            type: TransactionType.credit,
+            amountPiasters: 50000,
+            note: 'credit 2',
+            transactionDate: t0,
+            createdAt: t0,
+            updatedAt: t0,
+            deletedAt: null,
+            localRevision: 1,
+          ),
+          BackupTransactionRecord(
+            id: 'dup-tx-3',
+            customerId: 'dup-cust-2',
+            type: TransactionType.payment,
+            amountPiasters: 12000,
+            note: 'payment 2',
+            transactionDate: t1,
+            createdAt: t1,
+            updatedAt: t1,
+            deletedAt: null,
+            localRevision: 1,
+          ),
+        ],
+        auditLogs: const [],
+      );
+
+      final session = openSession();
+      try {
+        await session.deviceStorage.getOrCreateIdentity();
+        final emptySummary =
+            (await session.restoreStore.readLocalLedgerSummary()).getOrElse(
+              (_) => throw StateError('failed'),
+            );
+        final consent = RestoreConsentToken(
+          version: duplicateSnapshot.preview.version,
+          activeDeviceId: receivingDeviceId,
+          confirmedAt: duplicateSnapshot.preview.confirmedAt,
+          ownerUserId: ownerUserId,
+          localDeviceId: receivingDeviceId,
+          localRevisionStamp: emptySummary.revisionStamp,
+          requiresTakeover: false,
+          requiresReplacement: false,
+          primaryConfirmed: true,
+          replacementConfirmed: false,
+        );
+
+        final result = (await session.restoreStore.installConfirmedSnapshot(
+          snapshot: duplicateSnapshot,
+          consent: consent,
+        )).getOrElse((_) => throw StateError('restore failed'));
+        expect(result, isA<RestoreLocalInstallApplied>());
+
+        final customerDao = session.db.customerDao;
+        expect(await customerDao.getCustomerBalance('dup-cust-1'), 18000);
+        expect(await customerDao.getCustomerBalance('dup-cust-2'), 38000);
+        final restored1 = (await customerDao.getCustomerById('dup-cust-1'))!;
+        final restored2 = (await customerDao.getCustomerById('dup-cust-2'))!;
+        expect(restored1.localRevision, 2);
+        expect(restored2.localRevision, 4);
+
+        // Notes-only edit on a restored duplicate succeeds.
+        expect(
+          await customerDao.updateCustomer(
+            id: 'dup-cust-1',
+            name: 'أحمد علي',
+            phone: '01011111111',
+            notes: 'updated after restore',
+          ),
+          isTrue,
+        );
+        expect(
+          (await customerDao.getCustomerById('dup-cust-1'))!.notes,
+          'updated after restore',
+        );
+
+        // Adding another active customer with that name is rejected.
+        await expectLater(
+          customerDao.createCustomer(name: '  أحمد   علي  '),
+          throwsA(isA<DuplicateCustomerNameException>()),
+        );
+
+        // Renaming one restored duplicate to an available name succeeds.
+        expect(
+          await customerDao.updateCustomer(
+            id: 'dup-cust-1',
+            name: 'أحمد علي القديم',
+            phone: '01011111111',
+            notes: 'updated after restore',
+          ),
+          isTrue,
+        );
+        expect(await customerDao.getCustomerBalance('dup-cust-1'), 18000);
+        expect(await customerDao.getCustomerBalance('dup-cust-2'), 38000);
+
+        // Still blocked while dup-cust-2 holds the name.
+        await expectLater(
+          customerDao.createCustomer(name: 'أحمد علي'),
+          throwsA(isA<DuplicateCustomerNameException>()),
+        );
+
+        // Archiving the last holder makes the name available again.
+        expect(await customerDao.softDeleteCustomer('dup-cust-2'), isTrue);
+        final fresh = await customerDao.createCustomer(name: 'أحمد علي');
+        expect(fresh.name, 'أحمد علي');
+        expect(fresh.id, isNot('dup-cust-2'));
+      } finally {
+        await session.db.close();
+      }
+    });
   });
 }
