@@ -26,6 +26,9 @@ enum AuthFeedback {
   signedIn,
   signedOut,
   ledgerLinked,
+  accountDeletedKeptLocal,
+  accountDeletedErasedLocal,
+  accountDeletedCloudOnly,
 }
 
 AuthFeedback mapAuthFailureToFeedback(AppFailure failure) =>
@@ -47,6 +50,7 @@ final class AuthSessionState extends Equatable {
     this.feedback = AuthFeedback.none,
     this.feedbackId = 0,
     this.passwordRecoveryPending = false,
+    this.hasPendingAccountDeletion = false,
   });
 
   final bool initialized;
@@ -59,6 +63,7 @@ final class AuthSessionState extends Equatable {
   final AuthFeedback feedback;
   final int feedbackId;
   final bool passwordRecoveryPending;
+  final bool hasPendingAccountDeletion;
 
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
@@ -76,6 +81,7 @@ final class AuthSessionState extends Equatable {
     AuthFeedback? feedback,
     int? feedbackId,
     bool? passwordRecoveryPending,
+    bool? hasPendingAccountDeletion,
   }) => AuthSessionState(
     initialized: initialized ?? this.initialized,
     isConfigured: isConfigured ?? this.isConfigured,
@@ -90,6 +96,8 @@ final class AuthSessionState extends Equatable {
     feedbackId: feedbackId ?? this.feedbackId,
     passwordRecoveryPending:
         passwordRecoveryPending ?? this.passwordRecoveryPending,
+    hasPendingAccountDeletion:
+        hasPendingAccountDeletion ?? this.hasPendingAccountDeletion,
   );
 
   @override
@@ -104,5 +112,6 @@ final class AuthSessionState extends Equatable {
     feedback,
     feedbackId,
     passwordRecoveryPending,
+    hasPendingAccountDeletion,
   ];
 }

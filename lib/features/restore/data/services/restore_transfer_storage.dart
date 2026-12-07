@@ -132,6 +132,17 @@ class RestoreTransferStorage {
     await _secureStorage.delete(key: pendingTransferKey);
   }
 
+  /// Clears the persisted pending transfer only when it belongs to
+  /// [ownerUserId], keeping any other account's transfer untouched.
+  Future<void> clearPendingTransferForOwner(String ownerUserId) async {
+    final trimmed = ownerUserId.trim();
+    if (trimmed.isEmpty) return;
+    final current = await readPendingTransfer();
+    if (current != null && current.transfer.ownerUserId == trimmed) {
+      await _secureStorage.delete(key: pendingTransferKey);
+    }
+  }
+
   static Map<String, dynamic> _encodePayload(
     PersistedRestoreTransferPayload payload,
   ) => {

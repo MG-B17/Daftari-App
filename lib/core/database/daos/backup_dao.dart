@@ -197,6 +197,97 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         }),
       );
 
+  /// Clears the singleton `backup_ledger_owner` row only when it matches
+  /// [expectedOwnerUserId], preserving any other account's durable binding.
+  Future<void> clearDurableOwnerIdIfMatches(String expectedOwnerUserId) =>
+      runDatabaseOperation(() async {
+        final trimmed = expectedOwnerUserId.trim();
+        if (trimmed.isEmpty) return;
+        await customStatement(
+          'DELETE FROM backup_ledger_owner WHERE id = 1 AND owner_user_id = ?',
+          [trimmed],
+        );
+      });
+
+  /// Removes this installation's persisted backup device identity row.
+  Future<void> clearDeviceIdentity() =>
+      runDatabaseOperation(() => delete(backupDeviceIdentities).go());
+
+  /// Atomically finalizes local SQLite state after confirmed cloud account
+  /// deletion for [deletedUserId].
+  ///
+  /// Always removes any cached `ledger_names` or `backup_in_flight_batches`
+  /// rows belonging to [deletedUserId]. Only mutates ledger rows, backup
+  /// metadata, device identity, and durable owner bindings when
+  /// [verifyOwnsLedger] confirms inside the transaction that this phone's
+  /// ledger belongs to [deletedUserId].
+  ///
+  /// - When [eraseLocalLedger] is `true` and [verifyOwnsLedger] passes, removes
+  ///   all `transaction_audit_logs`, `transactions`, and `customers` rows.
+  /// - When [eraseLocalLedger] is `false` and [verifyOwnsLedger] passes, keeps
+  ///   all ledger rows (customers, transactions, balances, audit history, and
+  ///   unsynced entries) intact while resetting `acknowledged_revision = 0` and
+  ///   `synced_at = NULL` so the retained offline ledger carries no stale sync
+  ///   state from the deleted account.
+  Future<bool> finalizeDeletedAccountLocalState({
+    required String deletedUserId,
+    required bool eraseLocalLedger,
+    required Future<bool> Function(String? durableOwnerId) verifyOwnsLedger,
+  }) => runDatabaseOperation(
+    () => transaction(() async {
+      final trimmedUserId = deletedUserId.trim();
+      if (trimmedUserId.isEmpty) throw const ValidationException();
+
+      final rawDurableOwnerId = await _readRawDurableOwnerIdInternal();
+      final ownsLedger = await verifyOwnsLedger(rawDurableOwnerId);
+
+      await (delete(
+        attachedDatabase.ledgerNames,
+      )..where((row) => row.accountId.equals(trimmedUserId))).go();
+      await (delete(
+        backupInFlightBatches,
+      )..where((row) => row.ownerUserId.equals(trimmedUserId))).go();
+
+      if (!ownsLedger) {
+        return false;
+      }
+
+      if (eraseLocalLedger) {
+        await delete(transactionAuditLogs).go();
+        await delete(transactions).go();
+        await delete(customers).go();
+      } else {
+        await update(customers).write(
+          const CustomersCompanion(
+            acknowledgedRevision: Value(0),
+            syncedAt: Value(null),
+          ),
+        );
+        await update(transactions).write(
+          const TransactionsCompanion(
+            acknowledgedRevision: Value(0),
+            syncedAt: Value(null),
+          ),
+        );
+        await update(transactionAuditLogs).write(
+          const TransactionAuditLogsCompanion(
+            acknowledgedRevision: Value(0),
+            syncedAt: Value(null),
+          ),
+        );
+      }
+
+      await delete(backupInFlightBatches).go();
+      await delete(backupMetadata).go();
+      await delete(backupDeviceIdentities).go();
+      await customStatement(
+        'DELETE FROM backup_ledger_owner WHERE id = 1 AND owner_user_id = ?',
+        [trimmedUserId],
+      );
+      return true;
+    }),
+  );
+
   /// Atomically claims [candidateDeviceId] if no device identity exists yet,
   /// returning the canonical persisted device ID.
   ///
@@ -873,6 +964,14 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         isDeviceActive: Value(snapshot.isDeviceActive),
       ),
     );
+  }
+
+  Future<String?> _readRawDurableOwnerIdInternal() async {
+    final row = await customSelect(
+      'SELECT owner_user_id FROM backup_ledger_owner WHERE id = 1',
+    ).getSingleOrNull();
+    final raw = row?.read<String?>('owner_user_id')?.trim();
+    return (raw == null || raw.isEmpty) ? null : raw;
   }
 
   Future<String?> _readDurableOwnerIdInternal() async {

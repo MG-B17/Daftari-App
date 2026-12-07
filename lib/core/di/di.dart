@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../features/auth/delete_account/presentation/cubit/delete_account_cubit.dart';
 import '../../features/auth/di/auth_di.dart';
 import '../../features/auth/forgot_password/presentation/cubit/forgot_password_cubit.dart';
 import '../../features/auth/login/presentation/cubit/login_cubit.dart';
@@ -178,6 +179,7 @@ Future<void> configureDependencies() async {
         createForgotPasswordCubit: () => sl<ForgotPasswordCubit>(),
         createVerifyEmailCubit: () => sl<VerifyEmailCubit>(),
         createUpdatePasswordCubit: () => sl<UpdatePasswordCubit>(),
+        createDeleteAccountCubit: () => sl<DeleteAccountCubit>(),
         createRestoreCubit: () => sl<RestoreCubit>(),
         createSearchCubit: () => sl<SearchCubit>(),
       ),

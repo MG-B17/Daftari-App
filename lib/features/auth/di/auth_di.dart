@@ -3,8 +3,22 @@ import 'package:get_it/get_it.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/errors/error_handler.dart';
+import '../../../core/services/connectivity/connectivity_service.dart';
+import '../../../core/services/date/date_service.dart';
 import '../../../core/services/ledger_name/ledger_name_service.dart';
 import '../../../core/services/session_commit_gate/session_commit_gate.dart';
+import '../../backup/data/services/android_backup_platform_bridge.dart';
+import '../../backup/data/services/backup_device_storage.dart';
+import '../../backup/domain/repositories/backup_run_lock.dart';
+import '../../backup/domain/repositories/backup_scheduler.dart';
+import '../../backup/presentation/cubit/backup_cubit.dart';
+import '../../restore/data/services/restore_transfer_storage.dart';
+import '../../security/presentation/cubit/app_lock_cubit.dart';
+import '../delete_account/data/repositories/account_deletion_repository_impl.dart';
+import '../delete_account/data/services/pending_account_deletion_storage.dart';
+import '../delete_account/data/services/supabase_account_deletion_service.dart';
+import '../delete_account/domain/repositories/account_deletion_repository.dart';
+import '../delete_account/presentation/cubit/delete_account_cubit.dart';
 import '../forgot_password/data/repositories/forgot_password_repository_impl.dart';
 import '../forgot_password/domain/repositories/forgot_password_repository.dart';
 import '../forgot_password/domain/usecases/send_password_reset_usecase.dart';
@@ -48,6 +62,47 @@ void registerAuthDependencies(GetIt sl) {
         readDurableOwnerId: () => sl<BackupDao>().readDurableOwnerId(),
         claimDurableOwnerId: (ownerUserId) =>
             sl<BackupDao>().claimOrReadDurableOwnerId(ownerUserId),
+        clearDurableOwnerId: (ownerUserId) =>
+            sl<BackupDao>().clearDurableOwnerIdIfMatches(ownerUserId),
+      ),
+    );
+  }
+  if (!sl.isRegistered<PendingAccountDeletionStorage>()) {
+    sl.registerLazySingleton<PendingAccountDeletionStorage>(
+      () => PendingAccountDeletionStorage(sl<FlutterSecureStorage>()),
+    );
+  }
+  if (!sl.isRegistered<AccountDeletionCloudService>()) {
+    sl.registerLazySingleton<AccountDeletionCloudService>(
+      () => SupabaseAccountDeletionService(sl<SupabaseBootstrap>()),
+    );
+  }
+  if (!sl.isRegistered<AccountDeletionRepository>()) {
+    sl.registerLazySingleton<AccountDeletionRepository>(
+      () => AccountDeletionRepositoryImpl(
+        cloudService: sl<AccountDeletionCloudService>(),
+        pendingStorage: sl<PendingAccountDeletionStorage>(),
+        authService: sl<AuthService>(),
+        ownerStorage: sl<LedgerOwnerStorage>(),
+        deviceStorage: sl<BackupDeviceStorage>(),
+        backupDao: sl<BackupDao>(),
+        restoreTransferStorage: sl<RestoreTransferStorage>(),
+        runLock: sl<BackupRunLock>(),
+        scheduler: sl<BackupScheduler>(),
+        connectivityService: sl<ConnectivityService>(),
+        dateService: sl<DateService>(),
+        errorHandler: sl<ErrorHandler>(),
+        isAppLockEnabled: () async => sl.isRegistered<AppLockCubit>()
+            ? sl<AppLockCubit>().state.settings.isPinEnabled
+            : false,
+        ledgerNameService: sl.isRegistered<LedgerNameService>()
+            ? sl<LedgerNameService>()
+            : null,
+        notifyExternalStateChanged: () async {
+          if (sl.isRegistered<AndroidBackupPlatformBridge>()) {
+            await sl<AndroidBackupPlatformBridge>().notifyBackupStateChanged();
+          }
+        },
       ),
     );
   }
@@ -93,8 +148,39 @@ void registerAuthDependencies(GetIt sl) {
         ledgerNameService: sl.isRegistered<LedgerNameService>()
             ? sl<LedgerNameService>()
             : null,
+        recoverConfirmedDeletion: () async {
+          final pending = await sl<PendingAccountDeletionStorage>()
+              .readPendingDeletion();
+          if (pending == null || !pending.isServerConfirmed) {
+            return null;
+          }
+          final result = await sl<AccountDeletionRepository>()
+              .recoverConfirmedPendingDeletionOnStartup();
+          return result.fold((_) => null, (completed) => completed);
+        },
+        readHasPendingAccountDeletion: () =>
+            sl<PendingAccountDeletionStorage>().hasPendingDeletion(),
       ),
       dispose: (cubit) => cubit.close(),
+    );
+  }
+  if (!sl.isRegistered<DeleteAccountCubit>()) {
+    sl.registerFactory<DeleteAccountCubit>(
+      () => DeleteAccountCubit(
+        repository: sl<AccountDeletionRepository>(),
+        onDeleted: (completed) async {
+          await sl<AuthSessionCubit>().applyAccountDeleted(completed);
+          if (sl.isRegistered<BackupCubit>()) {
+            await sl<BackupCubit>().refresh();
+          }
+        },
+        onPendingChanged: () async {
+          await sl<AuthSessionCubit>().refreshPendingAccountDeletion();
+          if (sl.isRegistered<BackupCubit>()) {
+            await sl<BackupCubit>().refresh();
+          }
+        },
+      ),
     );
   }
   if (!sl.isRegistered<AuthSessionCoordinator>()) {

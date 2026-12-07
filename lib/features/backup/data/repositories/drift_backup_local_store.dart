@@ -52,6 +52,7 @@ class DriftBackupLocalStore implements BackupLocalStore {
     SessionCommitGate? commitGate,
     this._isBackupRunning,
     this._hasPendingRestoreTransfer,
+    this._hasPendingAccountDeletion,
     this._hasPersistedSession,
     this._readPersistedSession,
     this._beforeEnterCommitHook,
@@ -59,6 +60,7 @@ class DriftBackupLocalStore implements BackupLocalStore {
     _ownerStorage.bindDurableOwnerCallbacks(
       readDurableOwnerId: _backupDao.readDurableOwnerId,
       claimDurableOwnerId: _backupDao.claimOrReadDurableOwnerId,
+      clearDurableOwnerId: _backupDao.clearDurableOwnerIdIfMatches,
     );
   }
 
@@ -71,6 +73,7 @@ class DriftBackupLocalStore implements BackupLocalStore {
   final SessionCommitGate _commitGate;
   final bool Function()? _isBackupRunning;
   final Future<bool> Function()? _hasPendingRestoreTransfer;
+  final Future<bool> Function()? _hasPendingAccountDeletion;
   final Future<bool> Function()? _hasPersistedSession;
   final Future<PersistedSessionSnapshot?> Function()? _readPersistedSession;
   final Future<void> Function()? _beforeEnterCommitHook;
@@ -157,6 +160,8 @@ class DriftBackupLocalStore implements BackupLocalStore {
     final hasConnectivity = await _connectivityService.isConnected;
     final hasPendingRestore =
         await (_hasPendingRestoreTransfer?.call() ?? Future.value(false));
+    final hasPendingDeletion =
+        await (_hasPendingAccountDeletion?.call() ?? Future.value(false));
     return BackupEligibilityContext(
       authenticatedUserId: liveSession.authenticatedUserId,
       isEmailVerified: liveSession.isEmailVerified,
@@ -166,7 +171,7 @@ class DriftBackupLocalStore implements BackupLocalStore {
       pendingChangesCount: localStatus.pendingChangesCount,
       hasConnectivity: hasConnectivity,
       isBackupRunning: _isBackupRunning?.call() ?? false,
-      isRestoreTransferPending: hasPendingRestore,
+      isRestoreTransferPending: hasPendingRestore || hasPendingDeletion,
       sessionInstanceId: liveSession.sessionInstanceId,
     );
   });
@@ -367,6 +372,8 @@ class DriftBackupLocalStore implements BackupLocalStore {
           final liveSession = await _resolveLiveSession();
           final hasPendingRestore =
               await (_hasPendingRestoreTransfer?.call() ?? Future.value(false));
+          final hasPendingDeletion =
+              await (_hasPendingAccountDeletion?.call() ?? Future.value(false));
           capturedEpoch = authorizedEpoch ?? liveSession.epoch;
           verifiedSessionInstanceId = liveSession.sessionInstanceId;
           verifiedLinkedOwnerId = linkedOwnerUserId;
@@ -374,7 +381,7 @@ class DriftBackupLocalStore implements BackupLocalStore {
           verifiedIsDeviceActive = latest.isDeviceActive;
           blockedSchedule = BackupBatchCodec.scheduleStateFromMetadata(latest);
 
-          if (hasPendingRestore) {
+          if (hasPendingRestore || hasPendingDeletion) {
             blockedReason = BackupIneligibilityReason.alreadyRunning;
             return false;
           }

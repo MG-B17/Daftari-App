@@ -19,8 +19,13 @@ const phase13MigrationPath = path.resolve(
   __dirname,
   '../migrations/20261125000000_phase_13_cloud_restore_and_transfer.sql',
 );
+const phase17MigrationPath = path.resolve(
+  __dirname,
+  '../migrations/20261207000000_phase_17_account_deletion.sql',
+);
 const phase12MigrationSql = fs.readFileSync(phase12MigrationPath, 'utf8');
 const phase13MigrationSql = fs.readFileSync(phase13MigrationPath, 'utf8');
+const phase17MigrationSql = fs.readFileSync(phase17MigrationPath, 'utf8');
 
 const USER_A = '11111111-1111-4111-8111-111111111111';
 const USER_B = '22222222-2222-4222-8222-222222222222';
@@ -1310,6 +1315,230 @@ async function run() {
     );
     assert.equal(takeoverB.status, 'transferred');
     assert.equal(takeoverB.active_device_id, DEVICE_B2);
+
+    // 11. Phase 17 — Account deletion cascade, stale-JWT rejection,
+    //     concurrency with in-flight backups, cross-account isolation, and
+    //     deleted_account_confirmations RLS lockdown.
+    await admin.query(phase17MigrationSql);
+
+    // 11A. Confirm anon and authenticated have zero access to deleted_account_confirmations.
+    const CONFIRM_REQ_1 = '99000000-0000-4000-8000-000000000001';
+    const CONFIRM_HASH_1 = 'f'.repeat(64);
+    await admin.query(
+      `insert into public.deleted_account_confirmations (request_id, token_hash) values ($1, $2)`,
+      [CONFIRM_REQ_1, CONFIRM_HASH_1],
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'anon', userId: '' }, (tx) =>
+        tx.query('select * from public.deleted_account_confirmations'),
+      ),
+      '42501',
+      'anon select deleted_account_confirmations',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_B }, (tx) =>
+        tx.query('select * from public.deleted_account_confirmations'),
+      ),
+      '42501',
+      'authenticated select deleted_account_confirmations',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_B }, (tx) =>
+        tx.query(
+          `insert into public.deleted_account_confirmations (request_id, token_hash) values ($1, $2)`,
+          ['99000000-0000-4000-8000-000000000002', 'e'.repeat(64)],
+        ),
+      ),
+      '42501',
+      'authenticated insert deleted_account_confirmations',
+    );
+
+    // 11B. Deleting USER_A cascades cleanly across all 7 backup tables while
+    //      leaving USER_B completely untouched.
+    const backupTables = [
+      'backup_accounts',
+      'backup_device_credentials',
+      'backup_authority_transfers',
+      'backup_batches',
+      'backup_customers',
+      'backup_transactions',
+      'backup_transaction_audit_logs',
+    ];
+    for (const table of backupTables) {
+      const beforeA = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_A],
+      );
+      assert.ok(
+        beforeA.rows[0].c > 0,
+        `expected USER_A rows in ${table} before deletion`,
+      );
+    }
+
+    const countsBBefore = {};
+    for (const table of backupTables) {
+      const res = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_B],
+      );
+      countsBBefore[table] = res.rows[0].c;
+    }
+
+    await admin.query(`delete from auth.users where id = $1`, [USER_A]);
+
+    for (const table of backupTables) {
+      const afterA = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_A],
+      );
+      assert.equal(
+        afterA.rows[0].c,
+        0,
+        `expected 0 USER_A rows in ${table} after deletion`,
+      );
+      const afterB = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_B],
+      );
+      assert.equal(
+        afterB.rows[0].c,
+        countsBBefore[table],
+        `expected USER_B rows in ${table} to remain intact`,
+      );
+    }
+
+    // 11C. Obsolete/stale JWT for deleted USER_A is rejected by every backup
+    //      and restore RPC and cannot recreate any cloud backup row.
+    const BATCH_A_STALE_AFTER_DELETE = '10000000-0000-4000-8000-000000000099';
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_A }, (tx) =>
+        tx.query(
+          `select public.publish_backup_batch($1, $2, $3, $4, $5::jsonb, '[]'::jsonb, '[]'::jsonb)`,
+          [
+            BATCH_A_STALE_AFTER_DELETE,
+            DEVICE_A3,
+            SECRET_A3,
+            '2026-12-07T10:00:00.000Z',
+            JSON.stringify([customerA1]),
+          ],
+        ),
+      ),
+      '42501',
+      'stale JWT publish_backup_batch after user deletion',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_A }, (tx) =>
+        tx.query(
+          `select public.find_backup_batch_confirmation($1, $2, $3)`,
+          [BATCH_A_STALE_AFTER_DELETE, DEVICE_A3, SECRET_A3],
+        ),
+      ),
+      '42501',
+      'stale JWT find_backup_batch_confirmation after user deletion',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_A }, (tx) =>
+        tx.query(`select public.read_confirmed_backup_snapshot(null)`),
+      ),
+      '42501',
+      'stale JWT read_confirmed_backup_snapshot after user deletion',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_A }, (tx) =>
+        tx.query(
+          `select public.transfer_backup_authority($1, $2, $3, $4, $5)`,
+          [
+            '99000000-0000-4000-8000-000000000099',
+            DEVICE_A3,
+            SECRET_A3,
+            'v-6',
+            DEVICE_A2,
+          ],
+        ),
+      ),
+      '42501',
+      'stale JWT transfer_backup_authority after user deletion',
+    );
+    await expectSqlState(
+      asRole(conn1, { role: 'authenticated', userId: USER_A }, (tx) =>
+        tx.query(
+          `select public.find_backup_authority_transfer($1, $2, $3)`,
+          ['99000000-0000-4000-8000-000000000099', DEVICE_A3, SECRET_A3],
+        ),
+      ),
+      '42501',
+      'stale JWT find_backup_authority_transfer after user deletion',
+    );
+
+    for (const table of backupTables) {
+      const stillZero = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_A],
+      );
+      assert.equal(
+        stillZero.rows[0].c,
+        0,
+        `stale JWT recreated rows in ${table}`,
+      );
+    }
+
+    // 11D. Concurrent in-flight publish_backup_batch for USER_C serializes
+    //      against DELETE FROM auth.users WHERE id = USER_C with zero orphaned
+    //      rows left behind once deletion commits.
+    const BATCH_C_RACE = '30000000-0000-4000-8000-000000000099';
+    const CUST_C_RACE = '03000000-0000-4000-8000-000000000099';
+    const conn2PidAfter = (await conn2.query('select pg_backend_pid() as pid'))
+      .rows[0].pid;
+
+    await conn1.query('begin');
+    await conn1.query('set local role authenticated');
+    await conn1.query(
+      `select pg_catalog.set_config('request.jwt.claim.sub', $1, true)`,
+      [USER_C],
+    );
+    const racePublishRes = await conn1.query(
+      `select public.publish_backup_batch($1, $2, $3, $4, $5::jsonb, '[]'::jsonb, '[]'::jsonb) as result`,
+      [
+        BATCH_C_RACE,
+        DEVICE_C1,
+        SECRET_C1,
+        '2026-12-07T10:05:00.000Z',
+        JSON.stringify([
+          {
+            id: CUST_C_RACE,
+            name: 'Concurrent Customer',
+            phone: null,
+            notes: null,
+            created_at: '2026-12-07T10:00:00.000Z',
+            updated_at: '2026-12-07T10:00:00.000Z',
+            deleted_at: null,
+            local_revision: 1,
+          },
+        ]),
+      ],
+    );
+    assert.equal(racePublishRes.rows[0].result.status, 'confirmed');
+
+    const concurrentDeletePromise = conn2.query(
+      `delete from auth.users where id = $1`,
+      [USER_C],
+    );
+    await waitForBackendLock(admin, conn2PidAfter);
+
+    await conn1.query('commit');
+    await concurrentDeletePromise;
+
+    for (const table of backupTables) {
+      const afterC = await admin.query(
+        `select count(*)::int as c from public.${table} where user_id = $1`,
+        [USER_C],
+      );
+      assert.equal(
+        afterC.rows[0].c,
+        0,
+        `expected 0 USER_C rows in ${table} after concurrent delete`,
+      );
+    }
 
     console.log('ALL_POSTGRES_BACKUP_MIGRATION_TESTS_PASSED');
   } finally {

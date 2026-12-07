@@ -41,4 +41,6 @@ abstract final class AppRoutes {
   static const authVerifyEmailName = 'auth-verify-email';
   static const authUpdatePassword = '/auth/update-password';
   static const authUpdatePasswordName = 'auth-update-password';
+  static const authDeleteAccount = '/auth/delete-account';
+  static const authDeleteAccountName = 'auth-delete-account';
 }

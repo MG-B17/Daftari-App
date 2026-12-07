@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/delete_account/presentation/cubit/delete_account_cubit.dart';
+import '../../features/auth/delete_account/presentation/screens/delete_account_screen.dart';
 import '../../features/auth/forgot_password/presentation/cubit/forgot_password_cubit.dart';
 import '../../features/auth/forgot_password/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/login/presentation/cubit/login_cubit.dart';
@@ -75,6 +77,7 @@ abstract final class AppRouter {
     ForgotPasswordCubit Function()? createForgotPasswordCubit,
     VerifyEmailCubit Function()? createVerifyEmailCubit,
     UpdatePasswordCubit Function()? createUpdatePasswordCubit,
+    DeleteAccountCubit Function()? createDeleteAccountCubit,
     RestoreCubit Function()? createRestoreCubit,
     SearchCubit Function()? createSearchCubit,
   }) => GoRouter(
@@ -248,6 +251,17 @@ abstract final class AppRouter {
           child: _withOptionalCubit<UpdatePasswordCubit>(
             factory: createUpdatePasswordCubit,
             child: const UpdatePasswordScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authDeleteAccount,
+        name: AppRoutes.authDeleteAccountName,
+        pageBuilder: (context, state) => SlideRightTransitionPage(
+          key: state.pageKey,
+          child: _withOptionalCubit<DeleteAccountCubit>(
+            factory: createDeleteAccountCubit,
+            child: const DeleteAccountScreen(),
           ),
         ),
       ),

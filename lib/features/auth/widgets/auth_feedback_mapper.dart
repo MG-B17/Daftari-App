@@ -38,6 +38,21 @@ AuthFeedbackDialogSpec? authFeedbackDialogSpec(
     message: l10n.authSignedOutSuccess,
     isError: false,
   ),
+  AuthFeedback.accountDeletedKeptLocal => (
+    title: l10n.authAccountDeletedTitle,
+    message: l10n.authAccountDeletedKeptMessage,
+    isError: false,
+  ),
+  AuthFeedback.accountDeletedErasedLocal => (
+    title: l10n.authAccountDeletedTitle,
+    message: l10n.authAccountDeletedErasedMessage,
+    isError: false,
+  ),
+  AuthFeedback.accountDeletedCloudOnly => (
+    title: l10n.authAccountDeletedTitle,
+    message: l10n.authAccountDeletedCloudOnlyMessage,
+    isError: false,
+  ),
   AuthFeedback.passwordUpdated => (
     title: l10n.authPasswordUpdatedTitle,
     message: l10n.authPasswordUpdated,

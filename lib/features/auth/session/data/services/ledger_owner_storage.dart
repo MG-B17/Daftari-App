@@ -13,17 +13,25 @@ class LedgerOwnerStorage {
     FlutterSecureStorage storage, {
     Future<String?> Function()? readDurableOwnerId,
     Future<String> Function(String ownerUserId)? claimDurableOwnerId,
-  }) : this._(storage, readDurableOwnerId, claimDurableOwnerId);
+    Future<void> Function(String expectedOwnerUserId)? clearDurableOwnerId,
+  }) : this._(
+         storage,
+         readDurableOwnerId,
+         claimDurableOwnerId,
+         clearDurableOwnerId,
+       );
 
   LedgerOwnerStorage._(
     this._storage,
     this._readDurableOwnerId,
     this._claimDurableOwnerId,
+    this._clearDurableOwnerId,
   );
 
   final FlutterSecureStorage _storage;
   Future<String?> Function()? _readDurableOwnerId;
   Future<String> Function(String ownerUserId)? _claimDurableOwnerId;
+  Future<void> Function(String expectedOwnerUserId)? _clearDurableOwnerId;
   Future<void> _operationQueue = Future<void>.value();
 
   static const ownerKey = 'daftari.auth.ledger_owner.v1';
@@ -35,9 +43,11 @@ class LedgerOwnerStorage {
   void bindDurableOwnerCallbacks({
     required Future<String?> Function() readDurableOwnerId,
     Future<String> Function(String ownerUserId)? claimDurableOwnerId,
+    Future<void> Function(String expectedOwnerUserId)? clearDurableOwnerId,
   }) {
     _readDurableOwnerId ??= readDurableOwnerId;
     _claimDurableOwnerId ??= claimDurableOwnerId;
+    _clearDurableOwnerId ??= clearDurableOwnerId;
   }
 
   Future<String?> readOwnerId() async {
@@ -167,6 +177,71 @@ class LedgerOwnerStorage {
           }
         }
         completer.complete(trimmed);
+      } catch (error, stackTrace) {
+        if (error is AppException) {
+          completer.completeError(error, stackTrace);
+        } else {
+          completer.completeError(const StorageException(), stackTrace);
+        }
+      }
+    });
+    return completer.future;
+  }
+
+  /// Clears the persisted ledger owner binding from both secure storage and
+  /// SQLite only when it belongs to [expectedUserId].
+  ///
+  /// Returns `false` without clearing anything when a different account owns
+  /// the ledger, ensuring cross-account isolation during account deletion.
+  Future<bool> clearOwnerIdIfMatches(String expectedUserId) {
+    final trimmed = expectedUserId.trim();
+    if (trimmed.isEmpty) return Future.error(const ValidationException());
+
+    final completer = Completer<bool>();
+    _operationQueue = _operationQueue.then((_) async {
+      try {
+        final rawSecure = await _storage.read(key: ownerKey);
+        final trimmedSecure = rawSecure?.trim();
+        final secureOwner = (trimmedSecure == null || trimmedSecure.isEmpty)
+            ? null
+            : trimmedSecure;
+
+        if (secureOwner != null && secureOwner != trimmed) {
+          completer.complete(false);
+          return;
+        }
+
+        String? durableOwner;
+        final durableReader = _readDurableOwnerId;
+        if (durableReader != null) {
+          try {
+            final rawDurable = await durableReader();
+            final trimmedDurable = rawDurable?.trim();
+            if (trimmedDurable != null && trimmedDurable.isNotEmpty) {
+              durableOwner = trimmedDurable;
+            }
+          } catch (_) {
+            // Fall through if SQLite is unavailable.
+          }
+        }
+
+        if (durableOwner != null && durableOwner != trimmed) {
+          completer.complete(false);
+          return;
+        }
+
+        if (secureOwner == trimmed) {
+          await _storage.delete(key: ownerKey);
+        }
+        final clearDurable = _clearDurableOwnerId;
+        if (clearDurable != null) {
+          try {
+            await clearDurable(trimmed);
+          } catch (_) {
+            // Best-effort durable clear if database is already cleared/closed.
+          }
+        }
+        completer.complete(true);
       } catch (error, stackTrace) {
         if (error is AppException) {
           completer.completeError(error, stackTrace);

@@ -2797,6 +2797,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirmation required again'**
   String get restoreRefreshRequiredTitle;
+
+  /// No description provided for @authAccountDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get authAccountDeleteAction;
+
+  /// No description provided for @authAccountDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your cloud account and backups'**
+  String get authAccountDeleteSubtitle;
+
+  /// No description provided for @authAccountDeletePendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish interrupted account deletion'**
+  String get authAccountDeletePendingSubtitle;
+
+  /// No description provided for @authAccountDeletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get authAccountDeletedTitle;
+
+  /// No description provided for @authAccountDeletedKeptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud account and backups have been permanently deleted. Your ledger remains on this phone for offline use.'**
+  String get authAccountDeletedKeptMessage;
+
+  /// No description provided for @authAccountDeletedErasedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud account, cloud backups, and this phone\'s local ledger have been permanently deleted.'**
+  String get authAccountDeletedErasedMessage;
+
+  /// No description provided for @authAccountDeletedCloudOnlyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud account and backups have been permanently deleted.'**
+  String get authAccountDeletedCloudOnlyMessage;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountCloudEffectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens to your cloud account and backups'**
+  String get deleteAccountCloudEffectTitle;
+
+  /// No description provided for @deleteAccountCloudBackupsEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Daftari account and all cloud backups linked to it are permanently deleted and cannot be recovered.'**
+  String get deleteAccountCloudBackupsEffect;
+
+  /// No description provided for @deleteAccountUnsyncedEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsynced local entries on this phone were never uploaded. Whether they stay or are erased depends on your local choice below.'**
+  String get deleteAccountUnsyncedEffect;
+
+  /// No description provided for @deleteAccountOtherDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other devices and shared statements'**
+  String get deleteAccountOtherDataTitle;
+
+  /// No description provided for @deleteAccountOtherDevicesEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline copies already saved on other phones are not remotely erased. They remain offline on those phones and can no longer sync with this deleted account.'**
+  String get deleteAccountOtherDevicesEffect;
+
+  /// No description provided for @deleteAccountSharedStatementsEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Statements you already shared with customers (such as via WhatsApp or exported images or text) remain with the recipients you shared them with.'**
+  String get deleteAccountSharedStatementsEffect;
+
+  /// No description provided for @deleteAccountLocalChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to do with this phone\'s ledger'**
+  String get deleteAccountLocalChoiceTitle;
+
+  /// No description provided for @deleteAccountLocalChoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both options permanently delete your cloud account and cloud backups. Select one option before continuing.'**
+  String get deleteAccountLocalChoiceHint;
+
+  /// No description provided for @deleteAccountKeepOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep an offline copy on this phone'**
+  String get deleteAccountKeepOptionTitle;
+
+  /// No description provided for @deleteAccountKeepOptionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your customers, balances, credits, payments, edit history, and unsynced entries on this phone for offline use. Removes the cloud link so a future account must explicitly link it again.'**
+  String get deleteAccountKeepOptionSubtitle;
+
+  /// No description provided for @deleteAccountEraseOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase the ledger from this phone'**
+  String get deleteAccountEraseOptionTitle;
+
+  /// No description provided for @deleteAccountEraseOptionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently erases all customers, transactions, and history from this phone once cloud deletion is confirmed.'**
+  String get deleteAccountEraseOptionSubtitle;
+
+  /// No description provided for @deleteAccountAppLockPreservedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app lock PIN stays active to protect your retained offline copy.'**
+  String get deleteAccountAppLockPreservedNote;
+
+  /// No description provided for @deleteAccountLocalLedgerUntouchedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s local ledger is not linked to this account and will stay untouched.'**
+  String get deleteAccountLocalLedgerUntouchedNotice;
+
+  /// No description provided for @deleteAccountPasswordSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your password'**
+  String get deleteAccountPasswordSectionTitle;
+
+  /// No description provided for @deleteAccountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to confirm account deletion.'**
+  String get deleteAccountPasswordHint;
+
+  /// No description provided for @deleteAccountActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account permanently'**
+  String get deleteAccountActionButton;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account permanently?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmKeepMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your cloud account and all cloud backups. Your local ledger on this phone will stay as an offline copy.'**
+  String get deleteAccountConfirmKeepMessage;
+
+  /// No description provided for @deleteAccountConfirmEraseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your cloud account, all cloud backups, and erases the entire local ledger on this phone. This cannot be undone.'**
+  String get deleteAccountConfirmEraseMessage;
+
+  /// No description provided for @deleteAccountConfirmCloudOnlyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your cloud account and all cloud backups. The local ledger on this phone is not linked to this account and will stay untouched.'**
+  String get deleteAccountConfirmCloudOnlyMessage;
+
+  /// No description provided for @deleteAccountPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish interrupted account deletion'**
+  String get deleteAccountPendingTitle;
+
+  /// No description provided for @deleteAccountPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A previous account deletion request did not finish confirming. Your local ledger has not been modified yet. Retry to confirm and finish your selected choice.'**
+  String get deleteAccountPendingMessage;
+
+  /// No description provided for @deleteAccountPendingRecordedChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected local option: {choice}'**
+  String deleteAccountPendingRecordedChoice(String choice);
+
+  /// No description provided for @deleteAccountPendingRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete account deletion'**
+  String get deleteAccountPendingRetryButton;
+
+  /// No description provided for @deleteAccountPendingCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel deletion request'**
+  String get deleteAccountPendingCancelButton;
+
+  /// No description provided for @deleteAccountErrorInvalidPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password. Check your password and try again.'**
+  String get deleteAccountErrorInvalidPassword;
+
+  /// No description provided for @deleteAccountErrorBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup or restore is currently running. Wait for it to finish and try again.'**
+  String get deleteAccountErrorBusy;
+
+  /// No description provided for @deleteAccountErrorUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.'**
+  String get deleteAccountErrorUnconfirmed;
+
+  /// No description provided for @deleteAccountUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to a configured account to delete it.'**
+  String get deleteAccountUnavailableMessage;
 }
 
 class _AppLocalizationsDelegate

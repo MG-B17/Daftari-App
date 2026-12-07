@@ -1545,4 +1545,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreRefreshRequiredTitle => 'Confirmation required again';
+
+  @override
+  String get authAccountDeleteAction => 'Delete account';
+
+  @override
+  String get authAccountDeleteSubtitle =>
+      'Permanently delete your cloud account and backups';
+
+  @override
+  String get authAccountDeletePendingSubtitle =>
+      'Finish interrupted account deletion';
+
+  @override
+  String get authAccountDeletedTitle => 'Account deleted';
+
+  @override
+  String get authAccountDeletedKeptMessage =>
+      'Your cloud account and backups have been permanently deleted. Your ledger remains on this phone for offline use.';
+
+  @override
+  String get authAccountDeletedErasedMessage =>
+      'Your cloud account, cloud backups, and this phone\'s local ledger have been permanently deleted.';
+
+  @override
+  String get authAccountDeletedCloudOnlyMessage =>
+      'Your cloud account and backups have been permanently deleted.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountCloudEffectTitle =>
+      'What happens to your cloud account and backups';
+
+  @override
+  String get deleteAccountCloudBackupsEffect =>
+      'Your Daftari account and all cloud backups linked to it are permanently deleted and cannot be recovered.';
+
+  @override
+  String get deleteAccountUnsyncedEffect =>
+      'Unsynced local entries on this phone were never uploaded. Whether they stay or are erased depends on your local choice below.';
+
+  @override
+  String get deleteAccountOtherDataTitle =>
+      'Other devices and shared statements';
+
+  @override
+  String get deleteAccountOtherDevicesEffect =>
+      'Offline copies already saved on other phones are not remotely erased. They remain offline on those phones and can no longer sync with this deleted account.';
+
+  @override
+  String get deleteAccountSharedStatementsEffect =>
+      'Statements you already shared with customers (such as via WhatsApp or exported images or text) remain with the recipients you shared them with.';
+
+  @override
+  String get deleteAccountLocalChoiceTitle =>
+      'Choose what to do with this phone\'s ledger';
+
+  @override
+  String get deleteAccountLocalChoiceHint =>
+      'Both options permanently delete your cloud account and cloud backups. Select one option before continuing.';
+
+  @override
+  String get deleteAccountKeepOptionTitle =>
+      'Keep an offline copy on this phone';
+
+  @override
+  String get deleteAccountKeepOptionSubtitle =>
+      'Keeps your customers, balances, credits, payments, edit history, and unsynced entries on this phone for offline use. Removes the cloud link so a future account must explicitly link it again.';
+
+  @override
+  String get deleteAccountEraseOptionTitle =>
+      'Erase the ledger from this phone';
+
+  @override
+  String get deleteAccountEraseOptionSubtitle =>
+      'Permanently erases all customers, transactions, and history from this phone once cloud deletion is confirmed.';
+
+  @override
+  String get deleteAccountAppLockPreservedNote =>
+      'Your app lock PIN stays active to protect your retained offline copy.';
+
+  @override
+  String get deleteAccountLocalLedgerUntouchedNotice =>
+      'This phone\'s local ledger is not linked to this account and will stay untouched.';
+
+  @override
+  String get deleteAccountPasswordSectionTitle => 'Verify your password';
+
+  @override
+  String get deleteAccountPasswordHint =>
+      'Enter your current password to confirm account deletion.';
+
+  @override
+  String get deleteAccountActionButton => 'Delete account permanently';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account permanently?';
+
+  @override
+  String get deleteAccountConfirmKeepMessage =>
+      'This permanently deletes your cloud account and all cloud backups. Your local ledger on this phone will stay as an offline copy.';
+
+  @override
+  String get deleteAccountConfirmEraseMessage =>
+      'This permanently deletes your cloud account, all cloud backups, and erases the entire local ledger on this phone. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmCloudOnlyMessage =>
+      'This permanently deletes your cloud account and all cloud backups. The local ledger on this phone is not linked to this account and will stay untouched.';
+
+  @override
+  String get deleteAccountPendingTitle => 'Finish interrupted account deletion';
+
+  @override
+  String get deleteAccountPendingMessage =>
+      'A previous account deletion request did not finish confirming. Your local ledger has not been modified yet. Retry to confirm and finish your selected choice.';
+
+  @override
+  String deleteAccountPendingRecordedChoice(String choice) {
+    return 'Selected local option: $choice';
+  }
+
+  @override
+  String get deleteAccountPendingRetryButton => 'Complete account deletion';
+
+  @override
+  String get deleteAccountPendingCancelButton => 'Cancel deletion request';
+
+  @override
+  String get deleteAccountErrorInvalidPassword =>
+      'Incorrect password. Check your password and try again.';
+
+  @override
+  String get deleteAccountErrorBusy =>
+      'A backup or restore is currently running. Wait for it to finish and try again.';
+
+  @override
+  String get deleteAccountErrorUnconfirmed =>
+      'Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.';
+
+  @override
+  String get deleteAccountUnavailableMessage =>
+      'Sign in to a configured account to delete it.';
 }
