@@ -1,11 +1,13 @@
 package com.mgb.daftari
 
 import com.mgb.daftari.backup.BackupChannelHandler
+import com.mgb.daftari.info.AppInfoChannelHandler
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterFragmentActivity() {
     private var backupChannelHandler: BackupChannelHandler? = null
+    private var appInfoChannelHandler: AppInfoChannelHandler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -16,11 +18,18 @@ class MainActivity : FlutterFragmentActivity() {
             ownerId = "foreground-${System.identityHashCode(flutterEngine)}",
             isForeground = true,
         )
+        appInfoChannelHandler?.detach()
+        appInfoChannelHandler = AppInfoChannelHandler.attach(
+            context = applicationContext,
+            messenger = flutterEngine.dartExecutor.binaryMessenger,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         backupChannelHandler?.detach()
         backupChannelHandler = null
+        appInfoChannelHandler?.detach()
+        appInfoChannelHandler = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

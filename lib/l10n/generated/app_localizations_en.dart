@@ -1689,4 +1689,175 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountUnavailableMessage =>
       'Sign in to a configured account to delete it.';
+
+  @override
+  String get settingsAboutAppTitle => 'About Daftari';
+
+  @override
+  String get settingsAboutAppSubtitle =>
+      'App purpose, version, and support contact';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get settingsPrivacyPolicySubtitle =>
+      'How Daftari handles, retains, and deletes your data';
+
+  @override
+  String get aboutTitle => 'About Daftari';
+
+  @override
+  String get aboutPurposeTitle => 'Why Daftari';
+
+  @override
+  String get aboutPurposeBody =>
+      'Daftari is an offline-first digital credit ledger built for small shopkeepers to record customer credit and payments in seconds, track balances accurately, share clear account statements, and protect records on their phone—with optional cloud backup whenever they choose.';
+
+  @override
+  String get aboutDetailsTitle => 'App details';
+
+  @override
+  String get aboutInstalledVersion => 'Installed version';
+
+  @override
+  String get aboutSupportTitle => 'Support & contact';
+
+  @override
+  String get aboutSupportDescription =>
+      'Need help, have feedback, or want to request account deletion? Contact us by email.';
+
+  @override
+  String get aboutEmailAction => 'Send email';
+
+  @override
+  String get aboutCopyEmailAction => 'Copy email';
+
+  @override
+  String get aboutEmailCopied => 'Email address copied to clipboard.';
+
+  @override
+  String aboutEmailLaunchError(String email) {
+    return 'No email app is configured on this device. You can copy $email instead.';
+  }
+
+  @override
+  String get aboutEmailSubject => 'Daftari Support';
+
+  @override
+  String get aboutLegalTitle => 'Privacy & data';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String privacyPolicyMeta(String version) {
+    return 'Policy version $version • Readable offline';
+  }
+
+  @override
+  String get privacyPolicyOverviewTitle => 'Offline-first commitment';
+
+  @override
+  String get privacyPolicyOverviewBody =>
+      'Daftari works completely offline as a guest without creating an account. This policy explains what information Daftari actually handles on your phone and through optional services.';
+
+  @override
+  String get privacyPolicyLocalDataTitle => 'Local ledger & contact data';
+
+  @override
+  String get privacyPolicyLocalDataBullet1 =>
+      'Customer names, phone numbers, notes or addresses, credit and payment entries, and append-only edit/delete audit logs are stored locally on your device in an SQLite database.';
+
+  @override
+  String get privacyPolicyLocalDataBullet2 =>
+      'Contact access is optional and triggered only when you tap Import from contacts. Daftari reads only the single contact you pick and never scans or uploads your address book.';
+
+  @override
+  String get privacyPolicyLocalDataBullet3 =>
+      'Language, theme, and optional PIN/biometric lock settings stay on your device. PIN credentials are stored using Android secure storage, and biometric checks are handled by your device\'s operating system.';
+
+  @override
+  String get privacyPolicyCloudTitle =>
+      'Optional Supabase account & cloud backups';
+
+  @override
+  String get privacyPolicyCloudBullet1 =>
+      'Creating an account (email address, password, and optional shop name) and backing up your ledger are optional.';
+
+  @override
+  String get privacyPolicyCloudBullet2 =>
+      'When signed in and linked, Daftari uploads your customers, transactions, audit history, and device-link metadata to Supabase to support backup, restore, and device transfer.';
+
+  @override
+  String get privacyPolicyCloudBullet3 =>
+      'Cloud records are scoped to your authenticated account using Row Level Security.';
+
+  @override
+  String get privacyPolicySharingTitle => 'Customer statement sharing';
+
+  @override
+  String get privacyPolicySharingBody =>
+      'Customer statements are generated locally on your device. Daftari shares a statement via WhatsApp or your device\'s share sheet only when you explicitly choose to share it. Once shared, Daftari cannot control or recall copies held by recipients or messaging apps.';
+
+  @override
+  String get privacyPolicyCrashlyticsTitle =>
+      'Crash reporting (Firebase Crashlytics)';
+
+  @override
+  String get privacyPolicyCrashlyticsBody =>
+      'Release builds use Firebase Crashlytics to report unexpected errors and improve stability. Daftari\'s logger strips raw exception messages, stack traces, customer names, phone numbers, and ledger amounts before sending reports, while the Crashlytics SDK may collect standard device and crash diagnostics.';
+
+  @override
+  String get privacyPolicyShorebirdTitle => 'App updates (Shorebird)';
+
+  @override
+  String get privacyPolicyShorebirdBody =>
+      'When Shorebird code push is enabled in a release build, the app may contact Shorebird update servers to check for and download Dart patches. Those requests include technical metadata needed to match a compatible patch (such as app ID, release version, platform, architecture, and IP address) and never include your ledger or customer records.';
+
+  @override
+  String get privacyPolicyRetentionTitle => 'Data retention';
+
+  @override
+  String get privacyPolicyRetentionBullet1 =>
+      'Local data: Ledger records (including soft-deleted records and append-only audit logs kept for balance integrity) remain on your device until you erase them, choose to erase them during account deletion, clear app data, or uninstall the app.';
+
+  @override
+  String get privacyPolicyRetentionBullet2 =>
+      'Cloud backups: Account and backup data in Supabase remain stored while your account is active. When in-app account deletion is confirmed, your Supabase account and cascaded cloud backup records are permanently deleted immediately.';
+
+  @override
+  String get privacyPolicyRetentionBullet3 =>
+      'Interrupted deletion recovery: A non-personal confirmation hash (request ID and SHA-256 token hash with zero personal data) is retained for up to 24 hours solely to recover interrupted deletion responses.';
+
+  @override
+  String get privacyPolicyRetentionBullet4 =>
+      'Crash diagnostics and email requests: Firebase Crashlytics diagnostics follow standard service handling, and email deletion requests are processed after verifying account ownership without promising unverified provider-side backup timelines.';
+
+  @override
+  String get privacyPolicyDeletionTitle => 'Account & data deletion';
+
+  @override
+  String get privacyPolicyDeletionBullet1 =>
+      'In the app: Open Settings → Account → Delete account, verify your password, and choose either Keep an offline copy on this phone or Erase the ledger from this phone. Both options permanently delete your cloud account and cloud backups.';
+
+  @override
+  String get privacyPolicyDeletionBullet2 =>
+      'By email (without reinstalling): Email teamdaftari@gmail.com to request account and cloud backup deletion. We verify your identity before acting on an email request.';
+
+  @override
+  String get privacyPolicyDeletionBullet3 =>
+      'What remains outside our control: Offline copies already stored on other phones and statements you previously shared with customers stay on those devices or apps until removed there.';
+
+  @override
+  String get privacyPolicyContactTitle => 'Questions & support';
+
+  @override
+  String privacyPolicyContactBody(String email) {
+    return 'For privacy questions or account deletion requests by email, contact us at $email.';
+  }
+
+  @override
+  String get privacyPolicyDeletionEmailSubject =>
+      'Daftari Account Deletion Request';
 }

@@ -6,4 +6,6 @@ abstract final class AppConstants {
   static const supportedLocales = [Locale('ar'), Locale('en')];
   static const fontFamily = 'Cairo';
   static const appVersion = '1.0.0';
+  static const supportEmail = 'teamdaftari@gmail.com';
+  static const privacyPolicyVersion = '1.0';
 }

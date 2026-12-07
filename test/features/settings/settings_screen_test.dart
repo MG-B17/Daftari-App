@@ -265,11 +265,14 @@ void main() {
     expect(find.text(l10n.settingsLanguageArabic), findsOneWidget);
     await _scrollTo(tester, find.text(l10n.settingsAboutTitle));
     expect(find.text(l10n.settingsAboutTitle), findsOneWidget);
-    expect(find.text(l10n.settingsVersionLabel), findsOneWidget);
+    expect(find.text(l10n.settingsAboutAppTitle), findsOneWidget);
     expect(
-      find.text('${AppConstants.appVersion} (${l10n.settingsVersionStable})'),
+      find.text(
+        '${l10n.settingsVersionLabel}: ${AppConstants.appVersion} (${l10n.settingsVersionStable})',
+      ),
       findsOneWidget,
     );
+    expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
     await _dispose(tester, harness);
   });
 

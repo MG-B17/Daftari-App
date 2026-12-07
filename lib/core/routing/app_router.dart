@@ -32,7 +32,11 @@ import '../../features/layout/presentation/screens/app_layout_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/search/presentation/cubit/search_cubit.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
+import '../../features/settings/data/services/app_version_service.dart';
+import '../../features/settings/presentation/screens/about_screen.dart';
+import '../../features/settings/presentation/screens/privacy_policy_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/settings/presentation/widgets/support_email_actions.dart';
 import '../../features/security/presentation/cubit/app_lock_cubit.dart';
 import '../../features/security/domain/entities/pin_flow_mode.dart';
 import '../../features/security/presentation/screens/pin_lock_screen.dart';
@@ -80,6 +84,8 @@ abstract final class AppRouter {
     DeleteAccountCubit Function()? createDeleteAccountCubit,
     RestoreCubit Function()? createRestoreCubit,
     SearchCubit Function()? createSearchCubit,
+    AppVersionService? appVersionService,
+    ExternalUrlLauncher? launchExternalUrl,
   }) => GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: _combineListenables(appLock, authSessionCubit),
@@ -160,6 +166,29 @@ abstract final class AppRouter {
                   factory: createRestoreCubit,
                   child: const RestoreScreen(),
                 ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsAbout,
+        name: AppRoutes.settingsAboutName,
+        pageBuilder: (context, state) => SlideRightTransitionPage(
+          key: state.pageKey,
+          child: launchExternalUrl == null
+              ? AboutScreen(versionService: appVersionService)
+              : AboutScreen(
+                  versionService: appVersionService,
+                  launchExternalUrl: launchExternalUrl,
+                ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsPrivacyPolicy,
+        name: AppRoutes.settingsPrivacyPolicyName,
+        pageBuilder: (context, state) => SlideRightTransitionPage(
+          key: state.pageKey,
+          child: launchExternalUrl == null
+              ? const PrivacyPolicyScreen()
+              : PrivacyPolicyScreen(launchExternalUrl: launchExternalUrl),
         ),
       ),
       GoRoute(

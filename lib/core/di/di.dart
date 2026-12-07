@@ -27,6 +27,7 @@ import '../../features/search/di/search_di.dart';
 import '../../features/search/presentation/cubit/search_cubit.dart';
 import '../../features/security/di/security_di.dart';
 import '../../features/security/presentation/cubit/app_lock_cubit.dart';
+import '../../features/settings/data/services/app_version_service.dart';
 import '../../features/settings/di/settings_di.dart';
 import '../../features/splash/di/splash_di.dart';
 import '../../features/statements/di/statements_di.dart';
@@ -182,6 +183,7 @@ Future<void> configureDependencies() async {
         createDeleteAccountCubit: () => sl<DeleteAccountCubit>(),
         createRestoreCubit: () => sl<RestoreCubit>(),
         createSearchCubit: () => sl<SearchCubit>(),
+        appVersionService: sl<AppVersionService>(),
       ),
       dispose: (router) => router.dispose(),
     );

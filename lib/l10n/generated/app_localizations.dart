@@ -3025,6 +3025,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to a configured account to delete it.'**
   String get deleteAccountUnavailableMessage;
+
+  /// No description provided for @settingsAboutAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Daftari'**
+  String get settingsAboutAppTitle;
+
+  /// No description provided for @settingsAboutAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App purpose, version, and support contact'**
+  String get settingsAboutAppSubtitle;
+
+  /// No description provided for @settingsPrivacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicyTitle;
+
+  /// No description provided for @settingsPrivacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How Daftari handles, retains, and deletes your data'**
+  String get settingsPrivacyPolicySubtitle;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Daftari'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutPurposeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why Daftari'**
+  String get aboutPurposeTitle;
+
+  /// No description provided for @aboutPurposeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Daftari is an offline-first digital credit ledger built for small shopkeepers to record customer credit and payments in seconds, track balances accurately, share clear account statements, and protect records on their phone—with optional cloud backup whenever they choose.'**
+  String get aboutPurposeBody;
+
+  /// No description provided for @aboutDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App details'**
+  String get aboutDetailsTitle;
+
+  /// No description provided for @aboutInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version'**
+  String get aboutInstalledVersion;
+
+  /// No description provided for @aboutSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & contact'**
+  String get aboutSupportTitle;
+
+  /// No description provided for @aboutSupportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help, have feedback, or want to request account deletion? Contact us by email.'**
+  String get aboutSupportDescription;
+
+  /// No description provided for @aboutEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get aboutEmailAction;
+
+  /// No description provided for @aboutCopyEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email'**
+  String get aboutCopyEmailAction;
+
+  /// No description provided for @aboutEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address copied to clipboard.'**
+  String get aboutEmailCopied;
+
+  /// No description provided for @aboutEmailLaunchError.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app is configured on this device. You can copy {email} instead.'**
+  String aboutEmailLaunchError(String email);
+
+  /// No description provided for @aboutEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Daftari Support'**
+  String get aboutEmailSubject;
+
+  /// No description provided for @aboutLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & data'**
+  String get aboutLegalTitle;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy version {version} • Readable offline'**
+  String privacyPolicyMeta(String version);
+
+  /// No description provided for @privacyPolicyOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline-first commitment'**
+  String get privacyPolicyOverviewTitle;
+
+  /// No description provided for @privacyPolicyOverviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Daftari works completely offline as a guest without creating an account. This policy explains what information Daftari actually handles on your phone and through optional services.'**
+  String get privacyPolicyOverviewBody;
+
+  /// No description provided for @privacyPolicyLocalDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local ledger & contact data'**
+  String get privacyPolicyLocalDataTitle;
+
+  /// No description provided for @privacyPolicyLocalDataBullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer names, phone numbers, notes or addresses, credit and payment entries, and append-only edit/delete audit logs are stored locally on your device in an SQLite database.'**
+  String get privacyPolicyLocalDataBullet1;
+
+  /// No description provided for @privacyPolicyLocalDataBullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact access is optional and triggered only when you tap Import from contacts. Daftari reads only the single contact you pick and never scans or uploads your address book.'**
+  String get privacyPolicyLocalDataBullet2;
+
+  /// No description provided for @privacyPolicyLocalDataBullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, theme, and optional PIN/biometric lock settings stay on your device. PIN credentials are stored using Android secure storage, and biometric checks are handled by your device\'s operating system.'**
+  String get privacyPolicyLocalDataBullet3;
+
+  /// No description provided for @privacyPolicyCloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional Supabase account & cloud backups'**
+  String get privacyPolicyCloudTitle;
+
+  /// No description provided for @privacyPolicyCloudBullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating an account (email address, password, and optional shop name) and backing up your ledger are optional.'**
+  String get privacyPolicyCloudBullet1;
+
+  /// No description provided for @privacyPolicyCloudBullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'When signed in and linked, Daftari uploads your customers, transactions, audit history, and device-link metadata to Supabase to support backup, restore, and device transfer.'**
+  String get privacyPolicyCloudBullet2;
+
+  /// No description provided for @privacyPolicyCloudBullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud records are scoped to your authenticated account using Row Level Security.'**
+  String get privacyPolicyCloudBullet3;
+
+  /// No description provided for @privacyPolicySharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer statement sharing'**
+  String get privacyPolicySharingTitle;
+
+  /// No description provided for @privacyPolicySharingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer statements are generated locally on your device. Daftari shares a statement via WhatsApp or your device\'s share sheet only when you explicitly choose to share it. Once shared, Daftari cannot control or recall copies held by recipients or messaging apps.'**
+  String get privacyPolicySharingBody;
+
+  /// No description provided for @privacyPolicyCrashlyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reporting (Firebase Crashlytics)'**
+  String get privacyPolicyCrashlyticsTitle;
+
+  /// No description provided for @privacyPolicyCrashlyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Release builds use Firebase Crashlytics to report unexpected errors and improve stability. Daftari\'s logger strips raw exception messages, stack traces, customer names, phone numbers, and ledger amounts before sending reports, while the Crashlytics SDK may collect standard device and crash diagnostics.'**
+  String get privacyPolicyCrashlyticsBody;
+
+  /// No description provided for @privacyPolicyShorebirdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates (Shorebird)'**
+  String get privacyPolicyShorebirdTitle;
+
+  /// No description provided for @privacyPolicyShorebirdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When Shorebird code push is enabled in a release build, the app may contact Shorebird update servers to check for and download Dart patches. Those requests include technical metadata needed to match a compatible patch (such as app ID, release version, platform, architecture, and IP address) and never include your ledger or customer records.'**
+  String get privacyPolicyShorebirdBody;
+
+  /// No description provided for @privacyPolicyRetentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data retention'**
+  String get privacyPolicyRetentionTitle;
+
+  /// No description provided for @privacyPolicyRetentionBullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data: Ledger records (including soft-deleted records and append-only audit logs kept for balance integrity) remain on your device until you erase them, choose to erase them during account deletion, clear app data, or uninstall the app.'**
+  String get privacyPolicyRetentionBullet1;
+
+  /// No description provided for @privacyPolicyRetentionBullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backups: Account and backup data in Supabase remain stored while your account is active. When in-app account deletion is confirmed, your Supabase account and cascaded cloud backup records are permanently deleted immediately.'**
+  String get privacyPolicyRetentionBullet2;
+
+  /// No description provided for @privacyPolicyRetentionBullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted deletion recovery: A non-personal confirmation hash (request ID and SHA-256 token hash with zero personal data) is retained for up to 24 hours solely to recover interrupted deletion responses.'**
+  String get privacyPolicyRetentionBullet3;
+
+  /// No description provided for @privacyPolicyRetentionBullet4.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash diagnostics and email requests: Firebase Crashlytics diagnostics follow standard service handling, and email deletion requests are processed after verifying account ownership without promising unverified provider-side backup timelines.'**
+  String get privacyPolicyRetentionBullet4;
+
+  /// No description provided for @privacyPolicyDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & data deletion'**
+  String get privacyPolicyDeletionTitle;
+
+  /// No description provided for @privacyPolicyDeletionBullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app: Open Settings → Account → Delete account, verify your password, and choose either Keep an offline copy on this phone or Erase the ledger from this phone. Both options permanently delete your cloud account and cloud backups.'**
+  String get privacyPolicyDeletionBullet1;
+
+  /// No description provided for @privacyPolicyDeletionBullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'By email (without reinstalling): Email teamdaftari@gmail.com to request account and cloud backup deletion. We verify your identity before acting on an email request.'**
+  String get privacyPolicyDeletionBullet2;
+
+  /// No description provided for @privacyPolicyDeletionBullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'What remains outside our control: Offline copies already stored on other phones and statements you previously shared with customers stay on those devices or apps until removed there.'**
+  String get privacyPolicyDeletionBullet3;
+
+  /// No description provided for @privacyPolicyContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & support'**
+  String get privacyPolicyContactTitle;
+
+  /// No description provided for @privacyPolicyContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For privacy questions or account deletion requests by email, contact us at {email}.'**
+  String privacyPolicyContactBody(String email);
+
+  /// No description provided for @privacyPolicyDeletionEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Daftari Account Deletion Request'**
+  String get privacyPolicyDeletionEmailSubject;
 }
 
 class _AppLocalizationsDelegate
