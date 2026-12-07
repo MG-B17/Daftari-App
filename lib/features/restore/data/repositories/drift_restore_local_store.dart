@@ -59,6 +59,7 @@ class DriftRestoreLocalStore implements RestoreLocalStore {
     _ownerStorage.bindDurableOwnerCallbacks(
       readDurableOwnerId: _backupDao.readDurableOwnerId,
       claimDurableOwnerId: _backupDao.claimOrReadDurableOwnerId,
+      clearDurableOwnerId: _backupDao.clearDurableOwnerIdIfMatches,
     );
   }
 

@@ -17,6 +17,7 @@ import '../../../../core/services/connectivity/connectivity_service.dart';
 import '../../../../core/services/date/date_service.dart';
 import '../../../../core/services/session_commit_gate/session_commit_gate.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../auth/delete_account/data/services/pending_account_deletion_storage.dart';
 import '../../../auth/session/data/services/ledger_owner_storage.dart';
 import '../../../auth/session/data/services/secure_gotrue_storage.dart';
 import '../../../auth/session/data/services/supabase_auth_service.dart';
@@ -194,6 +195,7 @@ Future<void> runBackupBackgroundWorker(List<String> args) async {
 
     final ownerStorage = LedgerOwnerStorage(secureStorage);
     final restoreTransferStorage = RestoreTransferStorage(secureStorage);
+    final pendingDeletionStorage = PendingAccountDeletionStorage(secureStorage);
     final connectivityService = ConnectivityService(Connectivity());
 
     final localStore = DriftBackupLocalStore(
@@ -206,6 +208,7 @@ Future<void> runBackupBackgroundWorker(List<String> args) async {
       commitGate: commitGate,
       isBackupRunning: () => platformBridge.isLocked,
       hasPendingRestoreTransfer: restoreTransferStorage.hasPendingTransfer,
+      hasPendingAccountDeletion: pendingDeletionStorage.hasPendingDeletion,
       hasPersistedSession: persistedSessionStorage.hasAccessToken,
       readPersistedSession: persistedSessionStorage.readSessionSnapshot,
       beforeEnterCommitHook:

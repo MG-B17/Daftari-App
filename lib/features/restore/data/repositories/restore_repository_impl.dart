@@ -47,6 +47,7 @@ class RestoreRepositoryImpl implements RestoreRepository {
     this._readAuthState,
     this._hasPersistedSession,
     this._readPersistedSession,
+    this._hasPendingAccountDeletion,
     this._notifyExternalStateChanged,
     String Function()? generateRequestId,
     this.beforeExecuteHook,
@@ -70,6 +71,7 @@ class RestoreRepositoryImpl implements RestoreRepository {
   final AuthSessionState Function()? _readAuthState;
   final Future<bool> Function()? _hasPersistedSession;
   final Future<PersistedSessionSnapshot?> Function()? _readPersistedSession;
+  final Future<bool> Function()? _hasPendingAccountDeletion;
   final Future<void> Function()? _notifyExternalStateChanged;
   final String Function() _generateRequestId;
 
@@ -454,6 +456,10 @@ class RestoreRepositoryImpl implements RestoreRepository {
       await hook();
     }
 
+    if (await (_hasPendingAccountDeletion?.call() ?? Future.value(false))) {
+      return const Left(AppFailure(AppErrorCode.validation));
+    }
+
     final account = await _resolveAccount();
     if (account == null ||
         !account.isEmailVerified ||
@@ -669,6 +675,9 @@ class RestoreRepositoryImpl implements RestoreRepository {
 
   Future<Either<AppFailure, RestoreExecutionResult>>
   _resumePendingTransferLocked(PendingRestoreTransfer requestedTransfer) async {
+    if (await (_hasPendingAccountDeletion?.call() ?? Future.value(false))) {
+      return const Left(AppFailure(AppErrorCode.validation));
+    }
     final account = await _resolveAccount();
     if (account == null ||
         !account.isEmailVerified ||

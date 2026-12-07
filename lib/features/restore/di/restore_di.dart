@@ -6,6 +6,7 @@ import '../../../core/errors/error_handler.dart';
 import '../../../core/services/connectivity/connectivity_service.dart';
 import '../../../core/services/date/date_service.dart';
 import '../../../core/services/session_commit_gate/session_commit_gate.dart';
+import '../../auth/delete_account/data/services/pending_account_deletion_storage.dart';
 import '../../auth/session/data/services/ledger_owner_storage.dart';
 import '../../auth/session/data/services/secure_gotrue_storage.dart';
 import '../../auth/session/data/services/supabase_auth_service.dart';
@@ -76,6 +77,8 @@ void registerRestoreDependencies(GetIt sl) {
         readAuthState: () => sl<AuthSessionCubit>().state,
         hasPersistedSession: persistedSessionStorage.hasAccessToken,
         readPersistedSession: persistedSessionStorage.readSessionSnapshot,
+        hasPendingAccountDeletion:
+            sl<PendingAccountDeletionStorage>().hasPendingDeletion,
         notifyExternalStateChanged:
             sl<AndroidBackupPlatformBridge>().notifyBackupStateChanged,
       );

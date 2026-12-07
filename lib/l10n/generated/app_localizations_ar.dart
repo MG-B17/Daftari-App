@@ -1535,4 +1535,146 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restoreRefreshRequiredTitle => 'يلزم التأكيد مرة أخرى';
+
+  @override
+  String get authAccountDeleteAction => 'حذف الحساب';
+
+  @override
+  String get authAccountDeleteSubtitle =>
+      'حذف حسابك السحابي ونسخك الاحتياطية نهائيًا';
+
+  @override
+  String get authAccountDeletePendingSubtitle =>
+      'إكمال عملية حذف الحساب المتوقفة';
+
+  @override
+  String get authAccountDeletedTitle => 'تم حذف الحساب';
+
+  @override
+  String get authAccountDeletedKeptMessage =>
+      'تم حذف حسابك السحابي ونسخك الاحتياطية نهائيًا. لا يزال دفترك محفوظًا على هذا الهاتف للاستخدام بدون إنترنت.';
+
+  @override
+  String get authAccountDeletedErasedMessage =>
+      'تم حذف حسابك السحابي ونسخك الاحتياطية ومسح الدفتر المحلي على هذا الهاتف نهائيًا.';
+
+  @override
+  String get authAccountDeletedCloudOnlyMessage =>
+      'تم حذف حسابك السحابي ونسخك الاحتياطية نهائيًا.';
+
+  @override
+  String get deleteAccountTitle => 'حذف الحساب';
+
+  @override
+  String get deleteAccountCloudEffectTitle =>
+      'ماذا سيحدث لحسابك السحابي ونسخك الاحتياطية';
+
+  @override
+  String get deleteAccountCloudBackupsEffect =>
+      'سيتم حذف حسابك في دفتري وجميع النسخ الاحتياطية السحابية المرتبطة به نهائيًا ولا يمكن استعادتها.';
+
+  @override
+  String get deleteAccountUnsyncedEffect =>
+      'العمليات المحلية غير المزامنة على هذا الهاتف لم تُرفع إلى السحابة أبدًا. بقاؤها أو مسحها يعتمد على اختيارك المحلي أدناه.';
+
+  @override
+  String get deleteAccountOtherDataTitle =>
+      'الأجهزة الأخرى وكشوف الحساب المشتركة';
+
+  @override
+  String get deleteAccountOtherDevicesEffect =>
+      'النسخ المحفوظة بدون إنترنت على هواتف أخرى لا تُمسح عن بُعد؛ ستظل متاحة بدون إنترنت على تلك الهواتف ولن تتمكن من المزامنة مع هذا الحساب المحذوف.';
+
+  @override
+  String get deleteAccountSharedStatementsEffect =>
+      'كشوف الحساب التي شاركتها سابقًا مع العملاء (مثل واتساب أو الصور والنصوص المصدَّرة) تظل لدى المستلمين الذين شاركتها معهم.';
+
+  @override
+  String get deleteAccountLocalChoiceTitle => 'اختر ماذا يحدث لدفتر هذا الهاتف';
+
+  @override
+  String get deleteAccountLocalChoiceHint =>
+      'كلا الخيارين يحذف حسابك السحابي والنسخ الاحتياطية السحابية نهائيًا. اختر أحد الخيارين قبل المتابعة.';
+
+  @override
+  String get deleteAccountKeepOptionTitle =>
+      'الاحتفاظ بنسخة محلية على هذا الهاتف';
+
+  @override
+  String get deleteAccountKeepOptionSubtitle =>
+      'يحتفظ بالعملاء والأرصدة والآجل والمدفوعات وسجل التعديلات والعمليات غير المزامنة على هذا الهاتف للاستخدام بدون إنترنت، مع إزالة الربط السحابي حتى يتطلب أي حساب لاحق ربطًا صريحًا جديدًا.';
+
+  @override
+  String get deleteAccountEraseOptionTitle => 'مسح الدفتر من هذا الهاتف';
+
+  @override
+  String get deleteAccountEraseOptionSubtitle =>
+      'يمسح جميع العملاء والحركات وسجل التدقيق من هذا الهاتف نهائيًا بعد تأكيد حذف الحساب السحابي.';
+
+  @override
+  String get deleteAccountAppLockPreservedNote =>
+      'سيظل رمز قفل التطبيق مفعّلًا لحماية نسختك المحلية المحتفظ بها.';
+
+  @override
+  String get deleteAccountLocalLedgerUntouchedNotice =>
+      'دفتر هذا الهاتف المحلي غير مرتبط بهذا الحساب ولن يتم المساس به.';
+
+  @override
+  String get deleteAccountPasswordSectionTitle => 'تأكيد كلمة المرور';
+
+  @override
+  String get deleteAccountPasswordHint =>
+      'أدخل كلمة المرور الحالية لتأكيد حذف الحساب.';
+
+  @override
+  String get deleteAccountActionButton => 'حذف الحساب نهائيًا';
+
+  @override
+  String get deleteAccountConfirmTitle => 'حذف حسابك نهائيًا؟';
+
+  @override
+  String get deleteAccountConfirmKeepMessage =>
+      'سيؤدي هذا إلى حذف حسابك السحابي وجميع النسخ الاحتياطية السحابية نهائيًا. سيبقى دفترك المحلي على هذا الهاتف كنسخة بدون إنترنت.';
+
+  @override
+  String get deleteAccountConfirmEraseMessage =>
+      'سيؤدي هذا إلى حذف حسابك السحابي وجميع النسخ الاحتياطية السحابية ومسح الدفتر المحلي بالكامل من هذا الهاتف نهائيًا. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountConfirmCloudOnlyMessage =>
+      'سيؤدي هذا إلى حذف حسابك السحابي وجميع النسخ الاحتياطية السحابية نهائيًا. دفتر هذا الهاتف المحلي غير مرتبط بهذا الحساب وسيبقى كما هو.';
+
+  @override
+  String get deleteAccountPendingTitle => 'إكمال حذف الحساب المتوقف';
+
+  @override
+  String get deleteAccountPendingMessage =>
+      'لم تكتمل عملية تأكيد حذف الحساب السابقة. لم يتم تعديل دفترك المحلي بعد. أعد المحاولة للتأكيد وإكمال اختيارك المسجل.';
+
+  @override
+  String deleteAccountPendingRecordedChoice(String choice) {
+    return 'الخيار المحلي المسجل: $choice';
+  }
+
+  @override
+  String get deleteAccountPendingRetryButton => 'إكمال حذف الحساب';
+
+  @override
+  String get deleteAccountPendingCancelButton => 'إلغاء طلب الحذف';
+
+  @override
+  String get deleteAccountErrorInvalidPassword =>
+      'كلمة المرور غير صحيحة. تحقق منها وحاول مرة أخرى.';
+
+  @override
+  String get deleteAccountErrorBusy =>
+      'توجد عملية نسخ احتياطي أو استعادة قيد التنفيذ حاليًا. انتظر حتى تنتهي ثم حاول مرة أخرى.';
+
+  @override
+  String get deleteAccountErrorUnconfirmed =>
+      'تعذر تأكيد حذف الحساب مع الخادم. بياناتك المحلية سليمة ولم تتغير. أعد الاتصال وحاول مرة أخرى لإكمال اختيارك المسجل.';
+
+  @override
+  String get deleteAccountUnavailableMessage =>
+      'سجّل الدخول إلى حساب مهيأ لحذفه.';
 }

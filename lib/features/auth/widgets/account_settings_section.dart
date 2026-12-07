@@ -39,6 +39,7 @@ class AccountSettingsSection extends StatelessWidget {
       return _AccountSectionBody(
         user: null,
         busy: false,
+        hasPendingDeletion: false,
         onSignOut: () => _signOut(context),
       );
     }
@@ -49,6 +50,7 @@ class AccountSettingsSection extends StatelessWidget {
         builder: (context, state) => _AccountSectionBody(
           user: state.isAuthenticated ? state.user : null,
           busy: state.busy,
+          hasPendingDeletion: state.hasPendingAccountDeletion,
           onSignOut: () => _signOut(context),
         ),
       ),
@@ -60,11 +62,13 @@ class _AccountSectionBody extends StatelessWidget {
   const _AccountSectionBody({
     required this.user,
     required this.busy,
+    required this.hasPendingDeletion,
     required this.onSignOut,
   });
 
   final AuthUser? user;
   final bool busy;
+  final bool hasPendingDeletion;
   final VoidCallback onSignOut;
 
   @override
@@ -139,7 +143,7 @@ class _AccountSectionBody extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.md),
-          if (signedIn)
+          if (signedIn) ...[
             Material(
               type: MaterialType.transparency,
               child: ListTile(
@@ -158,8 +162,76 @@ class _AccountSectionBody extends StatelessWidget {
                       ),
                 onTap: busy ? null : onSignOut,
               ),
-            )
-          else ...[
+            ),
+            Divider(height: AppSpacing.md),
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                key: const ValueKey('settings-delete-account-tile'),
+                contentPadding: EdgeInsets.zero,
+                enabled: !busy,
+                leading: SettingsIconBox(
+                  icon: Icons.delete_forever_outlined,
+                  backgroundColor: context.appColors.creditSurface,
+                  iconColor: context.appColors.creditColor,
+                ),
+                title: Text(
+                  l10n.authAccountDeleteAction,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: context.appColors.creditColor,
+                  ),
+                ),
+                subtitle: Text(
+                  hasPendingDeletion
+                      ? l10n.authAccountDeletePendingSubtitle
+                      : l10n.authAccountDeleteSubtitle,
+                ),
+                trailing: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: AppSpacing.iconSmall,
+                  color: context.appColors.creditColor,
+                ),
+                onTap: busy
+                    ? null
+                    : () => context.push(AppRoutes.authDeleteAccount),
+              ),
+            ),
+          ] else ...[
+            if (hasPendingDeletion) ...[
+              Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  key: const ValueKey('settings-delete-account-recovery-tile'),
+                  contentPadding: EdgeInsets.zero,
+                  enabled: !busy,
+                  leading: SettingsIconBox(
+                    icon: Icons.delete_forever_outlined,
+                    backgroundColor: context.appColors.creditSurface,
+                    iconColor: context.appColors.creditColor,
+                  ),
+                  title: Text(
+                    l10n.deleteAccountPendingTitle,
+                    style: context.textTheme.titleMedium?.copyWith(
+                      color: context.appColors.creditColor,
+                    ),
+                  ),
+                  subtitle: Text(l10n.authAccountDeletePendingSubtitle),
+                  trailing: Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    size: AppSpacing.iconSmall,
+                    color: context.appColors.creditColor,
+                  ),
+                  onTap: busy
+                      ? null
+                      : () => context.push(AppRoutes.authDeleteAccount),
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+            ],
             AppButton(
               label: l10n.authAccountSignIn,
               fullWidth: true,

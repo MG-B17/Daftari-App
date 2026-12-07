@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/errors/app_failure.dart';
 import '../../../../../core/services/ledger_name/ledger_name_service.dart';
+import '../../../delete_account/domain/entities/account_deletion_entities.dart';
 import '../../domain/entities/auth_outcome.dart';
 import '../../domain/entities/auth_session_event.dart';
 import '../../domain/entities/auth_user.dart';
@@ -23,13 +24,24 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
     SignOutUseCase signOut,
     ConfirmLedgerLinkUseCase confirmLedgerLink, {
     LedgerNameService? ledgerNameService,
-  }) : this._(repository, signOut, confirmLedgerLink, ledgerNameService);
+    Future<AccountDeletionCompleted?> Function()? recoverConfirmedDeletion,
+    Future<bool> Function()? readHasPendingAccountDeletion,
+  }) : this._(
+         repository,
+         signOut,
+         confirmLedgerLink,
+         ledgerNameService,
+         recoverConfirmedDeletion,
+         readHasPendingAccountDeletion,
+       );
 
   AuthSessionCubit._(
     this._repository,
     this._signOut,
     this._confirmLedgerLink,
     this._ledgerNameService,
+    this._recoverConfirmedDeletion,
+    this._readHasPendingAccountDeletion,
   ) : super(AuthSessionState(isConfigured: _repository.isConfigured)) {
     _syncLedgerName(state);
   }
@@ -38,6 +50,8 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
   final SignOutUseCase _signOut;
   final ConfirmLedgerLinkUseCase _confirmLedgerLink;
   final LedgerNameService? _ledgerNameService;
+  final Future<AccountDeletionCompleted?> Function()? _recoverConfirmedDeletion;
+  final Future<bool> Function()? _readHasPendingAccountDeletion;
 
   final ValueNotifier<int> _routing = ValueNotifier<int>(0);
   bool _routingDisposed = false;
@@ -236,6 +250,16 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
   Future<void> _initialize() async {
     final configured = _repository.isConfigured;
 
+    try {
+      await _recoverConfirmedDeletion?.call();
+    } catch (_) {
+      // Best-effort startup recovery; pending deletion stays persisted if it
+      // could not complete yet.
+    }
+
+    final hasPendingDeletion = await _safeReadHasPendingDeletion();
+    if (isClosed) return;
+
     await _authSubscription?.cancel();
     _authSubscription = _repository.watchAuthChanges().listen(_onAuthEvent);
 
@@ -246,7 +270,13 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
       if (isClosed) return;
       if (epoch != _sessionEpoch) {
         if (!state.initialized) {
-          emit(state.copyWith(initialized: true, isConfigured: configured));
+          emit(
+            state.copyWith(
+              initialized: true,
+              isConfigured: configured,
+              hasPendingAccountDeletion: hasPendingDeletion,
+            ),
+          );
         }
         await _awaitLedgerNameSync();
         return;
@@ -259,6 +289,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
               isConfigured: configured,
               status: AuthStatus.unauthenticated,
               clearUser: true,
+              hasPendingAccountDeletion: hasPendingDeletion,
             ),
           );
         },
@@ -270,6 +301,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
                 isConfigured: configured,
                 status: AuthStatus.unauthenticated,
                 clearUser: true,
+                hasPendingAccountDeletion: hasPendingDeletion,
               ),
               clearCachedLedgerName: true,
             );
@@ -281,6 +313,10 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
             nonSignOutEpoch: nonSignOutEpoch,
             markInitialized: true,
           );
+          if (!isClosed &&
+              state.hasPendingAccountDeletion != hasPendingDeletion) {
+            emit(state.copyWith(hasPendingAccountDeletion: hasPendingDeletion));
+          }
         },
       );
       await _awaitLedgerNameSync();
@@ -294,10 +330,59 @@ class AuthSessionCubit extends Cubit<AuthSessionState>
           isConfigured: configured,
           status: AuthStatus.unauthenticated,
           clearUser: true,
+          hasPendingAccountDeletion: hasPendingDeletion,
         ),
       );
       await _awaitLedgerNameSync();
     }
+  }
+
+  Future<bool> _safeReadHasPendingDeletion() async {
+    try {
+      return await (_readHasPendingAccountDeletion?.call() ??
+          Future.value(false));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> refreshPendingAccountDeletion() async {
+    if (isClosed) return;
+    final hasPending = await _safeReadHasPendingDeletion();
+    if (!isClosed && state.hasPendingAccountDeletion != hasPending) {
+      emit(state.copyWith(hasPendingAccountDeletion: hasPending));
+    }
+  }
+
+  Future<void> applyAccountDeleted(AccountDeletionCompleted completed) async {
+    if (isClosed) return;
+    ++_sessionEpoch;
+    ++_nonSignOutEpoch;
+    _clearActiveAction();
+    final feedback = switch (completed.localChoice) {
+      AccountDeletionLocalChoice.keepOfflineCopy =>
+        AuthFeedback.accountDeletedKeptLocal,
+      AccountDeletionLocalChoice.eraseLocalLedger =>
+        completed.ledgerCleared
+            ? AuthFeedback.accountDeletedErasedLocal
+            : AuthFeedback.accountDeletedCloudOnly,
+      AccountDeletionLocalChoice.none => AuthFeedback.accountDeletedCloudOnly,
+    };
+    _emit(
+      state.copyWith(
+        busy: false,
+        status: AuthStatus.unauthenticated,
+        clearUser: true,
+        clearPendingEmail: true,
+        pendingHasLocalData: false,
+        passwordRecoveryPending: false,
+        hasPendingAccountDeletion: false,
+        feedback: feedback,
+        feedbackId: state.feedbackId + 1,
+      ),
+      clearCachedLedgerName: true,
+    );
+    await _awaitLedgerNameSync();
   }
 
   Future<void> confirmLedgerLink({

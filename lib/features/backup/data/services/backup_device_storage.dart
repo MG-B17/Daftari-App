@@ -163,4 +163,32 @@ class BackupDeviceStorage {
       // Best-effort cleanup of an unreferenced candidate key.
     }
   }
+
+  /// Deletes the persisted high-entropy backup secret for [deviceId] from
+  /// secure storage.
+  Future<void> clearSecretForDeviceId(String deviceId) async {
+    final trimmed = deviceId.trim();
+    if (trimmed.isEmpty) return;
+    try {
+      await _storage.delete(key: secretKeyFor(trimmed));
+    } catch (_) {
+      throw const StorageException();
+    }
+  }
+
+  /// Clears both the current device's backup secret in secure storage and its
+  /// singleton identity row in SQLite.
+  Future<void> clearIdentity({String? knownDeviceId}) async {
+    final currentDeviceId = await _backupDao.readDeviceId();
+    final idsToClear = <String>{
+      if (knownDeviceId != null && knownDeviceId.trim().isNotEmpty)
+        knownDeviceId.trim(),
+      if (currentDeviceId != null && currentDeviceId.trim().isNotEmpty)
+        currentDeviceId.trim(),
+    };
+    await _backupDao.clearDeviceIdentity();
+    for (final id in idsToClear) {
+      await clearSecretForDeviceId(id);
+    }
+  }
 }
