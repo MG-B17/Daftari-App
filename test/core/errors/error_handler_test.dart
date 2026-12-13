@@ -46,7 +46,7 @@ void main() {
           crashReporter: (error, stack, {required fatal}) async {
             expect(fatal, isFalse);
             expect(error.code, 'unexpected_error');
-            expect(stack.toString(), isEmpty);
+            expect(stack, AppLogger.sanitizedPlaceholderStack);
             reports++;
           },
         ),
