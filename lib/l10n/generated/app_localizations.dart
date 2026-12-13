@@ -572,6 +572,144 @@ abstract class AppLocalizations {
   /// **'EGP 250'**
   String get onboardingSampleAmount;
 
+  /// No description provided for @onboardingQuickAmount50.
+  ///
+  /// In en, this message translates to:
+  /// **'+50'**
+  String get onboardingQuickAmount50;
+
+  /// No description provided for @onboardingQuickAmount100.
+  ///
+  /// In en, this message translates to:
+  /// **'+100'**
+  String get onboardingQuickAmount100;
+
+  /// No description provided for @onboardingQuickAmount200.
+  ///
+  /// In en, this message translates to:
+  /// **'+200'**
+  String get onboardingQuickAmount200;
+
+  /// No description provided for @onboardingQuickAmount500.
+  ///
+  /// In en, this message translates to:
+  /// **'+500'**
+  String get onboardingQuickAmount500;
+
+  /// No description provided for @onboardingQuickSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to ledger'**
+  String get onboardingQuickSaveAction;
+
+  /// No description provided for @onboardingSummaryCreditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get onboardingSummaryCreditLabel;
+
+  /// No description provided for @onboardingSummaryCreditAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP 1,200'**
+  String get onboardingSummaryCreditAmount;
+
+  /// No description provided for @onboardingSummaryPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get onboardingSummaryPaidLabel;
+
+  /// No description provided for @onboardingSummaryPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP 750'**
+  String get onboardingSummaryPaidAmount;
+
+  /// No description provided for @onboardingSummaryRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get onboardingSummaryRemainingLabel;
+
+  /// No description provided for @onboardingSummaryRemainingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP 450'**
+  String get onboardingSummaryRemainingAmount;
+
+  /// No description provided for @onboardingDemoCustomer1Initial.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get onboardingDemoCustomer1Initial;
+
+  /// No description provided for @onboardingDemoCustomer1Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mahmoud Salem'**
+  String get onboardingDemoCustomer1Name;
+
+  /// No description provided for @onboardingDemoCustomer1Balance.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP 300'**
+  String get onboardingDemoCustomer1Balance;
+
+  /// No description provided for @onboardingDemoCustomer2Initial.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get onboardingDemoCustomer2Initial;
+
+  /// No description provided for @onboardingDemoCustomer2Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Nadia Hassan'**
+  String get onboardingDemoCustomer2Name;
+
+  /// No description provided for @onboardingDemoCustomer2Status.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get onboardingDemoCustomer2Status;
+
+  /// No description provided for @onboardingDemoCustomer3Initial.
+  ///
+  /// In en, this message translates to:
+  /// **'K'**
+  String get onboardingDemoCustomer3Initial;
+
+  /// No description provided for @onboardingDemoCustomer3Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Karim Adel'**
+  String get onboardingDemoCustomer3Name;
+
+  /// No description provided for @onboardingDemoCustomer3Balance.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP 150'**
+  String get onboardingDemoCustomer3Balance;
+
+  /// No description provided for @onboardingOfflineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get onboardingOfflineBadge;
+
+  /// No description provided for @onboardingSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN & fingerprint lock'**
+  String get onboardingSecurityTitle;
+
+  /// No description provided for @onboardingOptionalCloudBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional cloud backup'**
+  String get onboardingOptionalCloudBackup;
+
   /// No description provided for @onboardingStorageError.
   ///
   /// In en, this message translates to:
@@ -3319,6 +3457,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daftari Account Deletion Request'**
   String get privacyPolicyDeletionEmailSubject;
+
+  /// No description provided for @settingsPrivacyAndSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & security'**
+  String get settingsPrivacyAndSecurityTitle;
+
+  /// No description provided for @settingsRequestDeletionOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Request deletion on the web'**
+  String get settingsRequestDeletionOnWeb;
+
+  /// No description provided for @settingsRequestDeletionOnWebSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the account deletion page in your browser'**
+  String get settingsRequestDeletionOnWebSubtitle;
+
+  /// No description provided for @settingsContactSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get settingsContactSupportTitle;
+
+  /// No description provided for @settingsOpenSourceLicensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get settingsOpenSourceLicensesTitle;
+
+  /// No description provided for @settingsOpenSourceLicensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View third-party software licenses'**
+  String get settingsOpenSourceLicensesSubtitle;
+
+  /// No description provided for @supportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Daftari support'**
+  String get supportEmailSubject;
+
+  /// No description provided for @externalLinkOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link. You can copy it instead.'**
+  String get externalLinkOpenError;
+
+  /// No description provided for @copyLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLinkAction;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard.'**
+  String get linkCopied;
+
+  /// No description provided for @authSignUpPrivacyPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By creating an account you agree to the '**
+  String get authSignUpPrivacyPrefix;
+
+  /// No description provided for @authSignInPrivacyPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By signing in you agree to the '**
+  String get authSignInPrivacyPrefix;
+
+  /// No description provided for @authPrivacyPolicyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicyLink;
 }
 
 class _AppLocalizationsDelegate

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/services/external_links/external_link_feedback.dart';
 import '../../../core/theme/spacing/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_confirmation_dialog.dart';
@@ -198,6 +201,28 @@ class _AccountSectionBody extends StatelessWidget {
                     : () => context.push(AppRoutes.authDeleteAccount),
               ),
             ),
+            Divider(height: AppSpacing.md),
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                key: const ValueKey('settings-web-delete-account-tile'),
+                contentPadding: EdgeInsets.zero,
+                enabled: !busy,
+                leading: const SettingsIconBox(icon: Icons.open_in_new_rounded),
+                title: Text(l10n.settingsRequestDeletionOnWeb),
+                subtitle: Text(l10n.settingsRequestDeletionOnWebSubtitle),
+                trailing: Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: AppSpacing.iconSmall,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+                onTap: busy
+                    ? null
+                    : () => unawaited(openAccountDeletionWithFeedback(context)),
+              ),
+            ),
           ] else ...[
             if (hasPendingDeletion) ...[
               Material(
@@ -245,6 +270,35 @@ class _AccountSectionBody extends StatelessWidget {
               onPressed: busy
                   ? null
                   : () => context.push(AppRoutes.authRegister),
+            ),
+            Divider(height: AppSpacing.lg),
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                key: const ValueKey('settings-guest-delete-account-tile'),
+                contentPadding: EdgeInsets.zero,
+                enabled: !busy,
+                leading: SettingsIconBox(
+                  icon: Icons.delete_forever_outlined,
+                  backgroundColor: context.appColors.creditSurface,
+                  iconColor: context.appColors.creditColor,
+                ),
+                title: Text(
+                  l10n.authAccountDeleteAction,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: context.appColors.creditColor,
+                  ),
+                ),
+                subtitle: Text(l10n.settingsRequestDeletionOnWeb),
+                trailing: Icon(
+                  Icons.open_in_new_rounded,
+                  size: AppSpacing.iconSmall,
+                  color: context.appColors.creditColor,
+                ),
+                onTap: busy
+                    ? null
+                    : () => unawaited(openAccountDeletionWithFeedback(context)),
+              ),
             ),
           ],
         ],

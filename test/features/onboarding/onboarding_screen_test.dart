@@ -16,8 +16,12 @@ import 'package:daftariapp/core/widgets/daftari_loading.dart';
 import 'package:daftariapp/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:daftariapp/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:daftariapp/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_customers_illustration.dart';
+import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_illustration_frame.dart';
 import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
 import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_page_view.dart';
+import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_quick_entry_illustration.dart';
+import 'package:daftariapp/features/onboarding/presentation/widgets/onboarding_security_illustration.dart';
 import 'package:daftariapp/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:daftariapp/features/settings/domain/usecases/change_language_usecase.dart';
 import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
@@ -546,5 +550,92 @@ void main() {
         },
       );
     }
+  }
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets(
+      '${locale.languageCode}: each page renders a distinct illustration at a fixed position',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 840);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        SharedPreferences.setMockInitialValues({});
+        final storage = LocalStorageService(
+          await SharedPreferences.getInstance(),
+        );
+        final router = AppRouter.create(localStorage: storage);
+
+        await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(OnboardingQuickEntryIllustration), findsOneWidget);
+        expect(find.byType(OnboardingCustomersIllustration), findsNothing);
+        expect(find.byType(OnboardingSecurityIllustration), findsNothing);
+        final rect1 = tester.getRect(find.byType(OnboardingIllustrationFrame));
+
+        await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(OnboardingQuickEntryIllustration), findsNothing);
+        expect(find.byType(OnboardingCustomersIllustration), findsOneWidget);
+        expect(find.byType(OnboardingSecurityIllustration), findsNothing);
+        final rect2 = tester.getRect(find.byType(OnboardingIllustrationFrame));
+
+        await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(OnboardingQuickEntryIllustration), findsNothing);
+        expect(find.byType(OnboardingCustomersIllustration), findsNothing);
+        expect(find.byType(OnboardingSecurityIllustration), findsOneWidget);
+        final rect3 = tester.getRect(find.byType(OnboardingIllustrationFrame));
+
+        expect(rect2.top, closeTo(rect1.top, 0.01));
+        expect(rect3.top, closeTo(rect1.top, 0.01));
+        expect(rect2.height, closeTo(rect1.height, 0.01));
+        expect(rect3.height, closeTo(rect1.height, 0.01));
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox());
+        router.dispose();
+      },
+    );
+
+    testWidgets(
+      '${locale.languageCode}: no overflow at 360x640 with textScaleFactor 2.0 on all 3 pages',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        SharedPreferences.setMockInitialValues({});
+        final storage = LocalStorageService(
+          await SharedPreferences.getInstance(),
+        );
+        final router = AppRouter.create(localStorage: storage);
+
+        await tester.pumpWidget(DaftariApp(router: router, locale: locale));
+        await tester.pumpAndSettle();
+
+        const expectedTypes = [
+          OnboardingQuickEntryIllustration,
+          OnboardingCustomersIllustration,
+          OnboardingSecurityIllustration,
+        ];
+        for (var page = 0; page < expectedTypes.length; page++) {
+          expect(find.byType(expectedTypes[page]), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          if (page < expectedTypes.length - 1) {
+            await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await tester.pumpWidget(const SizedBox());
+        router.dispose();
+      },
+    );
   }
 }

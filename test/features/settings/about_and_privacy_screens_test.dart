@@ -146,13 +146,17 @@ void main() {
 
       await _scrollTo(
         tester,
-        find.byKey(const ValueKey('settings-about-tile')),
+        find.byKey(const ValueKey('settings-privacy-policy-tile')),
       );
-      expect(find.byKey(const ValueKey('settings-about-tile')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('settings-privacy-policy-tile')),
         findsOneWidget,
       );
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('settings-about-tile')),
+      );
+      expect(find.byKey(const ValueKey('settings-about-tile')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('settings-about-tile')));
       await tester.pumpAndSettle();
@@ -220,11 +224,16 @@ void main() {
 
       await _scrollTo(
         tester,
-        find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        find.byKey(const ValueKey('settings-about-tile')),
       );
-      await tester.tap(
-        find.byKey(const ValueKey('settings-privacy-policy-tile')),
+      await tester.tap(find.byKey(const ValueKey('settings-about-tile')));
+      await tester.pumpAndSettle();
+
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('about-privacy-policy-tile')),
       );
+      await tester.tap(find.byKey(const ValueKey('about-privacy-policy-tile')));
       await tester.pumpAndSettle();
 
       expect(find.byType(PrivacyPolicyScreen), findsOneWidget);

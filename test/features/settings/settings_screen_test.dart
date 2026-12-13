@@ -9,6 +9,7 @@ import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/extensions/context_extensions.dart';
 import 'package:daftariapp/core/routing/app_router.dart';
 import 'package:daftariapp/core/routing/app_routes.dart';
+import 'package:daftariapp/core/services/external_links/external_link_service.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/services/loacl_storage/local_storage_service.dart';
 import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart';
@@ -16,6 +17,9 @@ import 'package:daftariapp/core/widgets/app_error_dialog.dart';
 import 'package:daftariapp/core/widgets/app_success_dialog.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
 import 'package:daftariapp/features/auth/login/presentation/screens/login_screen.dart';
+import 'package:daftariapp/features/auth/session/domain/entities/auth_user.dart';
+import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_cubit.dart';
+import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_state.dart';
 import 'package:daftariapp/features/auth/sign_up/presentation/screens/register_screen.dart';
 import 'package:daftariapp/features/backup/presentation/screens/backup_screen.dart';
 import 'package:daftariapp/features/customers/presentation/screens/customer_details_screen.dart';
@@ -35,6 +39,7 @@ import 'package:daftariapp/features/settings/presentation/widgets/settings_secti
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +51,10 @@ import '../../security_test_setup.dart';
 class _Storage extends Mock implements LocalStorageService {}
 
 class _Handler extends Mock implements ErrorHandler {}
+
+class _MockExternalLinkService extends Mock implements ExternalLinkService {}
+
+class _MockAuthSessionCubit extends Mock implements AuthSessionCubit {}
 
 typedef _Harness = ({
   GoRouter router,
@@ -64,6 +73,7 @@ Future<_Harness> _pumpSettings(
   ThemeMode themeMode = ThemeMode.light,
   Size size = const Size(400, 900),
   TestSecurityRepository? securityRepository,
+  AuthSessionCubit? authSessionCubit,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -82,13 +92,18 @@ Future<_Harness> _pumpSettings(
   );
   final themeSwitcher = ThemeSwitcherCubit(storage, _errorHandler());
   final security = await testAppLock(repository: securityRepository);
-  final router = AppRouter.create(localStorage: storage, appLock: security);
+  final router = AppRouter.create(
+    localStorage: storage,
+    appLock: security,
+    authSessionCubit: authSessionCubit,
+  );
   await tester.pumpWidget(
     DaftariApp(
       router: router,
       settingsCubit: cubit,
       themeSwitcherCubit: themeSwitcher,
       appLockCubit: security,
+      authSessionCubit: authSessionCubit,
     ),
   );
   await tester.pumpAndSettle();
@@ -263,6 +278,8 @@ void main() {
     expect(find.text(l10n.settingsAppearanceCaption), findsOneWidget);
     expect(find.text(l10n.settingsLanguageTitle), findsOneWidget);
     expect(find.text(l10n.settingsLanguageArabic), findsOneWidget);
+    await _scrollTo(tester, find.text(l10n.settingsPrivacyPolicyTitle));
+    expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
     await _scrollTo(tester, find.text(l10n.settingsAboutTitle));
     expect(find.text(l10n.settingsAboutTitle), findsOneWidget);
     expect(find.text(l10n.settingsAboutAppTitle), findsOneWidget);
@@ -272,7 +289,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
+    expect(find.text(l10n.settingsContactSupportTitle), findsOneWidget);
     await _dispose(tester, harness);
   });
 
@@ -841,5 +858,179 @@ void main() {
         },
       );
     }
+  }
+
+  for (final localeCode in const ['ar', 'en']) {
+    testWidgets(
+      '$localeCode guest settings expose privacy policy, contact support, and web deletion links',
+      (tester) async {
+        final links = _MockExternalLinkService();
+        when(() => links.openPrivacyPolicy())
+            .thenAnswer((_) async => const Right(unit));
+        when(() => links.openAccountDeletionPage())
+            .thenAnswer((_) async => const Right(unit));
+        when(() => links.sendSupportEmail(subject: any(named: 'subject')))
+            .thenAnswer((_) async => const Right(unit));
+        sl.registerSingleton<ExternalLinkService>(links);
+
+        final harness = await _pumpSettings(tester, localeCode: localeCode);
+        final l10n = tester.element(find.byType(SettingsScreen)).l10n;
+
+        expect(find.text(l10n.authAccountTitle), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('settings-guest-delete-account-tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-delete-account-tile')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-web-delete-account-tile')),
+          findsNothing,
+        );
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-guest-delete-account-tile')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('settings-guest-delete-account-tile')),
+        );
+        await tester.pumpAndSettle();
+        verify(() => links.openAccountDeletionPage()).called(1);
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        );
+        expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
+        await tester.tap(
+          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        );
+        await tester.pumpAndSettle();
+        verify(() => links.openPrivacyPolicy()).called(1);
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-contact-support-tile')),
+        );
+        expect(find.text(l10n.settingsContactSupportTitle), findsOneWidget);
+        await tester.tap(
+          find.byKey(const ValueKey('settings-contact-support-tile')),
+        );
+        await tester.pumpAndSettle();
+        verify(() => links.sendSupportEmail(subject: l10n.supportEmailSubject))
+            .called(1);
+
+        when(() => links.openPrivacyPolicy()).thenAnswer(
+          (_) async => const Left(AppFailure(AppErrorCode.unexpected)),
+        );
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.externalLinkOpenError), findsOneWidget);
+        expect(find.text(l10n.copyLinkAction), findsOneWidget);
+
+        await _dispose(tester, harness);
+      },
+    );
+
+    testWidgets(
+      '$localeCode signed-in settings show in-app delete account and secondary web deletion',
+      (tester) async {
+        final links = _MockExternalLinkService();
+        when(() => links.openAccountDeletionPage())
+            .thenAnswer((_) async => const Right(unit));
+        sl.registerSingleton<ExternalLinkService>(links);
+
+        final authCubit = _MockAuthSessionCubit();
+        const authState = AuthSessionState(
+          initialized: true,
+          isConfigured: true,
+          status: AuthStatus.authenticated,
+          user: AuthUser(
+            id: 'user-1',
+            email: 'owner@example.com',
+            emailVerified: true,
+            shopName: 'Al Noor',
+          ),
+        );
+        when(() => authCubit.state).thenReturn(authState);
+        when(() => authCubit.stream)
+            .thenAnswer((_) => const Stream<AuthSessionState>.empty());
+
+        final harness = await _pumpSettings(
+          tester,
+          localeCode: localeCode,
+          authSessionCubit: authCubit,
+        );
+        final l10n = tester.element(find.byType(SettingsScreen)).l10n;
+
+        expect(find.text(l10n.authAccountTitle), findsOneWidget);
+        expect(
+          find.text(l10n.authAccountLinkedTo('owner@example.com')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-delete-account-tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-web-delete-account-tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-guest-delete-account-tile')),
+          findsNothing,
+        );
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-web-delete-account-tile')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('settings-web-delete-account-tile')),
+        );
+        await tester.pumpAndSettle();
+        verify(() => links.openAccountDeletionPage()).called(1);
+
+        await _dispose(tester, harness);
+      },
+    );
+
+    testWidgets(
+      '$localeCode settings have no overflow at 360x640 with textScaleFactor 2.0',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        final harness = await _pumpSettings(
+          tester,
+          localeCode: localeCode,
+          size: const Size(360, 640),
+        );
+        expect(tester.takeException(), isNull);
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        );
+        expect(tester.takeException(), isNull);
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-licenses-tile')),
+        );
+        expect(tester.takeException(), isNull);
+
+        await _dispose(tester, harness);
+      },
+    );
   }
 }

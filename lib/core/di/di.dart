@@ -40,6 +40,7 @@ import '../services/logger/app_logger.dart';
 import '../services/connectivity/connectivity_service.dart';
 import '../services/contact_picker/contact_picker_service.dart';
 import '../services/date/date_service.dart';
+import '../services/external_links/external_link_service.dart';
 import '../services/greeting/greeting_service.dart';
 import '../services/ledger_name/ledger_name_service.dart';
 import '../services/loacl_storage/local_storage_service.dart';
@@ -160,6 +161,9 @@ Future<void> configureDependencies() async {
   registerRestoreDependencies(sl);
   if (!sl.isRegistered<ContactPickerService>()) {
     sl.registerLazySingleton<ContactPickerService>(ContactPickerService.new);
+  }
+  if (!sl.isRegistered<ExternalLinkService>()) {
+    sl.registerLazySingleton<ExternalLinkService>(ExternalLinkService.new);
   }
   registerCustomersDependencies(sl);
   registerTransactionsDependencies(sl);

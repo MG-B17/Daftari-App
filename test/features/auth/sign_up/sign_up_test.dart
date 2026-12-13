@@ -1,9 +1,12 @@
+import 'package:daftariapp/core/di/service_locator.dart';
 import 'package:daftariapp/core/errors/app_exception.dart';
 import 'package:daftariapp/core/errors/app_failure.dart';
 import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/extensions/context_extensions.dart';
+import 'package:daftariapp/core/services/external_links/external_link_service.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/utils/validators.dart';
+import 'package:daftariapp/features/auth/login/presentation/screens/login_screen.dart';
 import 'package:daftariapp/features/auth/session/data/services/auth_error_mapper.dart';
 import 'package:daftariapp/features/auth/session/domain/entities/auth_outcome.dart';
 import 'package:daftariapp/features/auth/session/domain/entities/auth_user.dart';
@@ -13,12 +16,17 @@ import 'package:daftariapp/features/auth/sign_up/data/repositories/sign_up_repos
 import 'package:daftariapp/features/auth/sign_up/domain/usecases/sign_up_usecase.dart';
 import 'package:daftariapp/features/auth/sign_up/presentation/cubit/sign_up_cubit.dart';
 import 'package:daftariapp/features/auth/sign_up/presentation/screens/register_screen.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../auth_test_fakes.dart';
+
+class _MockExternalLinkService extends Mock implements ExternalLinkService {}
 
 void main() {
   group('SignUpRepositoryImpl', () {
@@ -237,5 +245,44 @@ void main() {
 
       expect(session.state.status, AuthStatus.emailVerificationRequired);
     });
+
+    testWidgets(
+      'register and login screens show tappable Privacy Policy consent link',
+      (tester) async {
+        final links = _MockExternalLinkService();
+        when(() => links.openPrivacyPolicy())
+            .thenAnswer((_) async => const Right(unit));
+        sl.registerSingleton<ExternalLinkService>(links);
+        addTearDown(() => sl.reset());
+
+        for (final entry in const [
+          (RegisterScreen(), ValueKey('auth-register-privacy-consent')),
+          (LoginScreen(), ValueKey('auth-login-privacy-consent')),
+        ]) {
+          await pumpAuthScreen(tester, entry.$1, locale: 'en');
+          final consentFinder = find.byKey(entry.$2);
+          await tester.ensureVisible(consentFinder);
+          await tester.pumpAndSettle();
+          expect(consentFinder, findsOneWidget);
+
+          final richText = tester.widget<RichText>(
+            find.descendant(of: consentFinder, matching: find.byType(RichText)),
+          );
+          TapGestureRecognizer? recognizer;
+          richText.text.visitChildren((span) {
+            if (span is TextSpan && span.recognizer is TapGestureRecognizer) {
+              recognizer = span.recognizer! as TapGestureRecognizer;
+              return false;
+            }
+            return true;
+          });
+          expect(recognizer, isNotNull);
+          recognizer!.onTap!();
+          await tester.pumpAndSettle();
+        }
+
+        verify(() => links.openPrivacyPolicy()).called(2);
+      },
+    );
   });
 }

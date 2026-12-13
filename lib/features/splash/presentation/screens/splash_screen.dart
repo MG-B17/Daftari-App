@@ -3,18 +3,25 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/seasonal_icon/seasonal_icon_type.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../../../core/widgets/daftari_loading.dart';
 import '../widgets/splash_branding.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key, required this.onFinished, this.hold = false});
+  const SplashScreen({
+    super.key,
+    required this.onFinished,
+    this.hold = false,
+    this.iconType,
+  });
 
   static const displayDuration = Duration(milliseconds: 2800);
   static const entranceDuration = Duration(milliseconds: 520);
 
   final VoidCallback onFinished;
   final bool hold;
+  final SeasonalIconType? iconType;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -89,7 +96,9 @@ class _SplashScreenState extends State<SplashScreen>
     final content = SafeArea(
       child: Column(
         children: [
-          const Expanded(child: Center(child: SplashBranding())),
+          Expanded(
+            child: Center(child: SplashBranding(iconType: widget.iconType)),
+          ),
           Padding(
             padding: AppSpacing.splashProgressPadding,
             child: DaftariLoading.inline(

@@ -268,6 +268,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSampleAmount => 'EGP 250';
 
   @override
+  String get onboardingQuickAmount50 => '+50';
+
+  @override
+  String get onboardingQuickAmount100 => '+100';
+
+  @override
+  String get onboardingQuickAmount200 => '+200';
+
+  @override
+  String get onboardingQuickAmount500 => '+500';
+
+  @override
+  String get onboardingQuickSaveAction => 'Save to ledger';
+
+  @override
+  String get onboardingSummaryCreditLabel => 'Credit';
+
+  @override
+  String get onboardingSummaryCreditAmount => 'EGP 1,200';
+
+  @override
+  String get onboardingSummaryPaidLabel => 'Paid';
+
+  @override
+  String get onboardingSummaryPaidAmount => 'EGP 750';
+
+  @override
+  String get onboardingSummaryRemainingLabel => 'Remaining';
+
+  @override
+  String get onboardingSummaryRemainingAmount => 'EGP 450';
+
+  @override
+  String get onboardingDemoCustomer1Initial => 'M';
+
+  @override
+  String get onboardingDemoCustomer1Name => 'Mahmoud Salem';
+
+  @override
+  String get onboardingDemoCustomer1Balance => 'EGP 300';
+
+  @override
+  String get onboardingDemoCustomer2Initial => 'N';
+
+  @override
+  String get onboardingDemoCustomer2Name => 'Nadia Hassan';
+
+  @override
+  String get onboardingDemoCustomer2Status => 'Paid';
+
+  @override
+  String get onboardingDemoCustomer3Initial => 'K';
+
+  @override
+  String get onboardingDemoCustomer3Name => 'Karim Adel';
+
+  @override
+  String get onboardingDemoCustomer3Balance => 'EGP 150';
+
+  @override
+  String get onboardingOfflineBadge => 'Works offline';
+
+  @override
+  String get onboardingSecurityTitle => 'PIN & fingerprint lock';
+
+  @override
+  String get onboardingOptionalCloudBackup => 'Optional cloud backup';
+
+  @override
   String get onboardingStorageError =>
       'Couldn\'t save your preference. Please try again.';
 
@@ -1867,4 +1936,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPolicyDeletionEmailSubject =>
       'Daftari Account Deletion Request';
+
+  @override
+  String get settingsPrivacyAndSecurityTitle => 'Privacy & security';
+
+  @override
+  String get settingsRequestDeletionOnWeb => 'Request deletion on the web';
+
+  @override
+  String get settingsRequestDeletionOnWebSubtitle =>
+      'Open the account deletion page in your browser';
+
+  @override
+  String get settingsContactSupportTitle => 'Contact support';
+
+  @override
+  String get settingsOpenSourceLicensesTitle => 'Open source licenses';
+
+  @override
+  String get settingsOpenSourceLicensesSubtitle =>
+      'View third-party software licenses';
+
+  @override
+  String get supportEmailSubject => 'Daftari support';
+
+  @override
+  String get externalLinkOpenError =>
+      'Couldn\'t open the link. You can copy it instead.';
+
+  @override
+  String get copyLinkAction => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied to clipboard.';
+
+  @override
+  String get authSignUpPrivacyPrefix =>
+      'By creating an account you agree to the ';
+
+  @override
+  String get authSignInPrivacyPrefix => 'By signing in you agree to the ';
+
+  @override
+  String get authPrivacyPolicyLink => 'Privacy Policy';
 }

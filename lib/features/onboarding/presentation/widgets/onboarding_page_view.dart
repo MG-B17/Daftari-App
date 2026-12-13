@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../cubit/onboarding_state.dart';
-import 'onboarding_copy.dart';
 import 'onboarding_page_content.dart';
+import 'onboarding_page_data.dart';
 
 class OnboardingPageView extends StatefulWidget {
   const OnboardingPageView({super.key});
@@ -33,7 +33,7 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final pages = buildOnboardingPages(context.l10n);
     return BlocConsumer<OnboardingCubit, OnboardingState>(
       listenWhen: (previous, current) =>
           previous.pageIndex != current.pageIndex,
@@ -60,11 +60,9 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
             ? const NeverScrollableScrollPhysics()
             : null,
         onPageChanged: context.read<OnboardingCubit>().onPageChanged,
-        itemCount: OnboardingState.pageCount,
-        itemBuilder: (context, index) => OnboardingPageContent(
-          title: l10n.onboardingTitles[index],
-          description: l10n.onboardingDescriptions[index],
-        ),
+        itemCount: pages.length,
+        itemBuilder: (context, index) =>
+            OnboardingPageContent(page: pages[index]),
       ),
     );
   }
