@@ -9,5 +9,4 @@ abstract final class AppConstants {
   static const fontFamily = 'Cairo';
   static const appVersion = '1.0.0';
   static const supportEmail = AppLinks.supportEmail;
-  static const privacyPolicyVersion = '1.0';
 }

@@ -18,6 +18,7 @@ enum DeleteAccountError {
   busy,
   network,
   auth,
+  confirmationExpired,
   unconfigured,
   generic,
 }

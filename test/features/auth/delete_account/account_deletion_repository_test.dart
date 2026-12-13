@@ -156,7 +156,11 @@ class _FakeCloudDeletionService implements AccountDeletionCloudService {
     required String confirmationToken,
   }) async {
     requestCalls++;
-    if (serverDeletedRequests[requestId] == confirmationToken) {
+    final storedToken = serverDeletedRequests[requestId];
+    if (storedToken != null) {
+      if (storedToken != confirmationToken) {
+        throw const AuthException();
+      }
       return const CloudAccountDeleted(alreadyDeleted: true);
     }
     if (failNextRequestWithNetwork) {
@@ -185,7 +189,11 @@ class _FakeCloudDeletionService implements AccountDeletionCloudService {
       failNextStatusWithNetwork = false;
       throw const NetworkException();
     }
-    if (serverDeletedRequests[requestId] == confirmationToken) {
+    final storedToken = serverDeletedRequests[requestId];
+    if (storedToken != null) {
+      if (storedToken != confirmationToken) {
+        throw const AuthException();
+      }
       return CloudAccountDeletionStatus.deleted;
     }
     return CloudAccountDeletionStatus.notDeleted;
@@ -854,6 +862,140 @@ void main() {
         BackupIneligibilityReason.alreadyRunning,
       ),
     );
+  });
+
+  test('Receipt-write failure before server deletion preserves local ledger and retry completes local erasure', () async {
+    await seedLedger(linkedOwnerId: _userA.id);
+    final repo = buildRepository();
+
+    // Server fails to write pending receipt before deleteUser (HTTP 500 -> NetworkException).
+    cloudService.failNextRequestWithNetwork = true;
+    cloudService.deleteOnServerBeforeNetworkDrop = false;
+
+    final first = await repo.deleteAccount(
+      password: 'correct-password',
+      localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+    );
+    expect(
+      first.getOrElse((l) => fail('Unexpected: $l')),
+      isA<AccountDeletionRequiresRetry>().having(
+        (r) => r.reason,
+        'reason',
+        AccountDeletionRetryReason.unconfirmedNetworkOrServer,
+      ),
+    );
+    expect(await db.select(db.customers).get(), hasLength(1));
+
+    // Retry re-checks status (notDeleted), re-dispatches with same request_id + token,
+    // and completes local erasure once server confirms.
+    final retried = await repo.retryPendingDeletion(
+      password: 'correct-password',
+    );
+    expect(
+      retried.getOrElse((l) => fail('Unexpected: $l')),
+      const AccountDeletionCompleted(
+        localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+        ledgerCleared: true,
+      ),
+    );
+    expect(await db.select(db.customers).get(), isEmpty);
+    expect(await pendingStorage.readPendingDeletion(), isNull);
+  });
+
+  test('Late retry after 24h expiry fails safely with confirmationExpired and keeps local ledger intact', () async {
+    await seedLedger(linkedOwnerId: _userA.id);
+    final repo = buildRepository();
+
+    // Ambiguous network drop (server receipt expires after 24h).
+    cloudService.failNextRequestWithNetwork = true;
+    cloudService.deleteOnServerBeforeNetworkDrop = false;
+    final first = await repo.deleteAccount(
+      password: 'correct-password',
+      localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+    );
+    expect(
+      first.getOrElse((l) => fail('Unexpected: $l')),
+      isA<AccountDeletionRequiresRetry>(),
+    );
+
+    // Advance clock past the 24-hour receipt window.
+    clock.current = clock.current.add(const Duration(hours: 24, minutes: 1));
+
+    final lateRetry = await repo.retryPendingDeletion(
+      password: 'correct-password',
+    );
+    expect(
+      lateRetry.getOrElse((l) => fail('Unexpected: $l')),
+      isA<AccountDeletionRequiresRetry>().having(
+        (r) => r.reason,
+        'reason',
+        AccountDeletionRetryReason.confirmationExpired,
+      ),
+    );
+    // Local ledger MUST remain untouched when receipt has expired.
+    expect(await db.select(db.customers).get(), hasLength(1));
+    expect(await db.select(db.transactions).get(), hasLength(2));
+    expect(await pendingStorage.readPendingDeletion(), isNotNull);
+
+    // Cancelling the expired pending request clears only the stale marker.
+    final cancelled = await repo.cancelPendingDeletion();
+    expect(cancelled.getOrElse((l) => fail('Unexpected: $l')), isNull);
+    expect(await pendingStorage.readPendingDeletion(), isNull);
+    expect(await db.select(db.customers).get(), hasLength(1));
+  });
+
+  test('Replay with wrong confirmation token returns AuthFailure and leaves local ledger untouched', () async {
+    await seedLedger(linkedOwnerId: _userA.id);
+    final repo = buildRepository();
+
+    // Server already recorded req-1 with a different token.
+    cloudService.serverDeletedRequests['req-wrong-token'] = 'a'.repeat(64);
+    await pendingStorage.writePendingDeletion(
+      PendingAccountDeletion(
+        requestId: 'req-wrong-token',
+        confirmationToken: 'b'.repeat(64),
+        userId: _userA.id,
+        email: _userA.email,
+        localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+        stage: PendingAccountDeletionStage.requestDispatched,
+        recordedAt: clock.now(),
+      ),
+    );
+
+    final result = await repo.retryPendingDeletion();
+    expect(result.isLeft(), isTrue);
+    expect(result.getLeft().toNullable()?.errorCode, AppErrorCode.auth);
+    expect(await db.select(db.customers).get(), hasLength(1));
+  });
+
+  test('Double deletion with same requestId + token is idempotent and completes local erasure once', () async {
+    await seedLedger(linkedOwnerId: _userA.id);
+    final repo = buildRepository();
+
+    // Simulate response lost after server already completed deletion.
+    cloudService.failNextRequestWithNetwork = true;
+    cloudService.deleteOnServerBeforeNetworkDrop = true;
+    await repo.deleteAccount(
+      password: 'correct-password',
+      localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+    );
+
+    // Calling deleteAccount again for the same user honors the pending record
+    // and confirms via status without invoking a second destructive delete.
+    final second = await repo.deleteAccount(
+      password: 'correct-password',
+      localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+    );
+    expect(
+      second.getOrElse((l) => fail('Unexpected: $l')),
+      const AccountDeletionCompleted(
+        localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+        ledgerCleared: true,
+      ),
+    );
+    expect(cloudService.requestCalls, 1);
+    expect(cloudService.statusCalls, 1);
+    expect(await db.select(db.customers).get(), isEmpty);
   });
 }
 

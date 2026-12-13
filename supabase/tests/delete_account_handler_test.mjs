@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   createDeleteAccountHandler,
+  RECEIPT_TTL_MS,
   sha256Hex,
 } from '../functions/delete-account/handler.mjs';
 
@@ -20,24 +21,65 @@ function makeRequest({ method = 'POST', headers = {}, body } = {}) {
 
 async function run() {
   const confirmations = new Map();
+  const existingUsers = new Set([USER_A.id]);
   const deletedUsers = [];
   let verifyPasswordCalls = 0;
+  let currentTimeMs = Date.parse('2026-12-07T12:00:00.000Z');
 
   const handler = createDeleteAccountHandler({
-    now: () => new Date('2026-12-07T12:00:00.000Z'),
-    async pruneExpiredConfirmations() {},
-    async findConfirmation(requestId) {
-      return confirmations.get(requestId) ?? null;
+    now: () => new Date(currentTimeMs),
+    async pruneExpiredConfirmations(nowIso) {
+      const nowMs = Date.parse(nowIso);
+      for (const [id, row] of confirmations.entries()) {
+        if (Date.parse(row.expires_at) <= nowMs) {
+          confirmations.delete(id);
+        }
+      }
     },
-    async recordConfirmation({ requestId, tokenHash, deletedAt }) {
+    async findConfirmation(requestId, nowIso) {
+      const row = confirmations.get(requestId);
+      if (!row || Date.parse(row.expires_at) <= Date.parse(nowIso)) {
+        return null;
+      }
+      return { ...row };
+    },
+    async beginConfirmation({
+      requestId,
+      tokenHash,
+      targetUserId,
+      createdAt,
+      expiresAt,
+    }) {
       confirmations.set(requestId, {
         request_id: requestId,
         token_hash: tokenHash,
-        deleted_at: deletedAt,
+        status: 'pending',
+        target_user_id: targetUserId,
+        created_at: createdAt,
+        deleted_at: null,
+        expires_at: expiresAt,
       });
     },
+    async completeConfirmation({ requestId, deletedAt, expiresAt }) {
+      const row = confirmations.get(requestId);
+      assert.ok(row);
+      confirmations.set(requestId, {
+        ...row,
+        status: 'completed',
+        deleted_at: deletedAt,
+        expires_at: expiresAt,
+        target_user_id: null,
+      });
+    },
+    async cancelPendingConfirmation(requestId) {
+      const row = confirmations.get(requestId);
+      if (row?.status === 'pending') confirmations.delete(requestId);
+    },
+    async userExists(userId) {
+      return existingUsers.has(userId);
+    },
     async getUserByJwt(jwt) {
-      if (jwt === 'valid-jwt-user-a') return USER_A;
+      if (jwt === 'valid-jwt-user-a' && existingUsers.has(USER_A.id)) return USER_A;
       return null;
     },
     async verifyPassword({ expectedUserId, email, password }) {
@@ -50,6 +92,7 @@ async function run() {
     },
     async deleteUser(userId) {
       deletedUsers.push(userId);
+      existingUsers.delete(userId);
     },
   });
 
@@ -132,8 +175,9 @@ async function run() {
 
   const storedConfirmation = confirmations.get(REQ_1);
   assert.ok(storedConfirmation);
+  assert.equal(storedConfirmation.status, 'completed');
   assert.equal(storedConfirmation.token_hash, await sha256Hex(TOKEN_1));
-  assert.equal(Object.hasOwn(storedConfirmation, 'user_id'), false);
+  assert.equal(storedConfirmation.target_user_id, null);
   assert.equal(Object.hasOwn(storedConfirmation, 'email'), false);
 
   // 7. Lost-response recovery succeeds with matching request_id + token even
@@ -179,6 +223,20 @@ async function run() {
   );
   assert.equal(unknownStatusRes.status, 200);
   assert.deepEqual(await unknownStatusRes.json(), { status: 'not_deleted' });
+
+  // 10. Expired confirmation (> 24h) is treated as non-existent on every read.
+  currentTimeMs += RECEIPT_TTL_MS;
+  const expiredRes = await handler(
+    makeRequest({
+      body: {
+        action: 'status',
+        request_id: REQ_1,
+        confirmation_token: TOKEN_1,
+      },
+    }),
+  );
+  assert.equal(expiredRes.status, 200);
+  assert.deepEqual(await expiredRes.json(), { status: 'not_deleted' });
 
   console.log('ALL_DELETE_ACCOUNT_HANDLER_TESTS_PASSED');
 }

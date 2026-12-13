@@ -47,6 +47,10 @@ void main() {
 
     expect(result, const Right<AppFailure, Unit>(unit));
     expect(fakePlatform.calls, hasLength(1));
+    expect(
+      fakePlatform.calls.single.url,
+      'https://daftari-privacy.vercel.app/',
+    );
     expect(fakePlatform.calls.single.url, AppLinks.privacyPolicy);
     expect(
       fakePlatform.calls.single.options.mode,
@@ -59,7 +63,12 @@ void main() {
 
     expect(result, const Right<AppFailure, Unit>(unit));
     expect(fakePlatform.calls, hasLength(1));
+    expect(
+      fakePlatform.calls.single.url,
+      'https://daftari-privacy.vercel.app/delete-account',
+    );
     expect(fakePlatform.calls.single.url, AppLinks.accountDeletion);
+    expect(fakePlatform.calls.single.url, isNot(contains('#')));
     expect(
       fakePlatform.calls.single.options.mode,
       PreferredLaunchMode.externalApplication,

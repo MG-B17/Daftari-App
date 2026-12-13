@@ -55,8 +55,13 @@ final class PendingAccountDeletion extends Equatable {
   final bool localLedgerFinalized;
   final String? knownDeviceId;
 
+  static const Duration recoveryWindow = Duration(hours: 24);
+
   bool get isServerConfirmed =>
       stage == PendingAccountDeletionStage.serverDeleted;
+
+  bool isRecoveryWindowExpired(DateTime nowUtc) =>
+      !nowUtc.toUtc().isBefore(recordedAt.toUtc().add(recoveryWindow));
 
   PendingAccountDeletion copyWith({
     PendingAccountDeletionStage? stage,
@@ -151,6 +156,10 @@ enum AccountDeletionRetryReason {
   /// Session could not be verified on the server (e.g. expired session before
   /// deletion happened).
   sessionExpired,
+
+  /// The 24-hour server confirmation window elapsed before deletion could be
+  /// confirmed, so local data remains untouched and retrying cannot confirm it.
+  confirmationExpired,
 }
 
 /// Result of executing or retrying an account deletion flow.

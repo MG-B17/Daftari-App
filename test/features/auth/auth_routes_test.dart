@@ -41,6 +41,7 @@ import 'package:daftariapp/features/settings/domain/repositories/settings_reposi
 import 'package:daftariapp/features/settings/domain/usecases/change_language_usecase.dart';
 import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:daftariapp/features/settings/presentation/screens/account_settings_screen.dart';
 import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
 import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
 import 'package:daftariapp/features/splash/presentation/screens/splash_screen.dart';
@@ -644,7 +645,7 @@ void main() {
         await tester.pump(SplashScreen.displayDuration);
         await tester.pumpAndSettle();
 
-        router.go(AppRoutes.settings);
+        router.go(AppRoutes.settingsAccount);
         await tester.pumpAndSettle();
         final settingsL10n = tester
             .element(find.byType(AccountSettingsSection))
@@ -696,7 +697,7 @@ void main() {
         await tester.tap(find.widgetWithText(AppButton, settingsL10n.ok));
         await tester.pumpAndSettle();
         await tester.pumpAndSettle();
-        expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
         expect(find.byType(LoginScreen), findsNothing);
         expect(find.text(settingsL10n.authAccountLinkedTitle), findsOneWidget);
 
@@ -741,7 +742,7 @@ void main() {
         await tester.pump(SplashScreen.displayDuration);
         await tester.pumpAndSettle();
 
-        router.go(AppRoutes.settings);
+        router.go(AppRoutes.settingsAccount);
         await tester.pumpAndSettle();
         final settingsL10n = tester
             .element(find.byType(AccountSettingsSection))
@@ -800,7 +801,7 @@ void main() {
         expect(backend.linkedUserId, _routeUserA.id);
         await tester.tap(find.widgetWithText(AppButton, settingsL10n.ok));
         await tester.pumpAndSettle();
-        expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
         expect(find.byType(RegisterScreen), findsNothing);
         expect(find.text(settingsL10n.authAccountLinkedTitle), findsOneWidget);
 
@@ -842,7 +843,7 @@ void main() {
       await tester.pump(SplashScreen.displayDuration);
       await tester.pumpAndSettle();
 
-      router.go(AppRoutes.settings);
+      router.go(AppRoutes.settingsAccount);
       await tester.pumpAndSettle();
       final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -984,7 +985,7 @@ void main() {
         await tester.pump(SplashScreen.displayDuration);
         await tester.pumpAndSettle();
 
-        restartedRouter.go(AppRoutes.settings);
+        restartedRouter.go(AppRoutes.settingsAccount);
         await tester.pumpAndSettle();
         final settingsL10n = tester
             .element(find.byType(AccountSettingsSection))
@@ -1039,7 +1040,7 @@ void main() {
         await tester.pump(SplashScreen.displayDuration);
         await tester.pumpAndSettle();
 
-        router.go(AppRoutes.settings);
+        router.go(AppRoutes.settingsAccount);
         await tester.pumpAndSettle();
         final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -1108,7 +1109,7 @@ void main() {
         await tester.pump(SplashScreen.displayDuration);
         await tester.pumpAndSettle();
 
-        router.go(AppRoutes.settings);
+        router.go(AppRoutes.settingsAccount);
         await tester.pumpAndSettle();
         final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -1287,7 +1288,7 @@ void main() {
           await tester.pump(SplashScreen.displayDuration);
           await tester.pumpAndSettle();
 
-          router.go(AppRoutes.settings);
+          router.go(AppRoutes.settingsAccount);
           await tester.pumpAndSettle();
           final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -1322,7 +1323,7 @@ void main() {
           // Pop Login route before lookup completes; route-scoped cubit closes.
           router.pop();
           await tester.pumpAndSettle();
-          expect(find.byType(SettingsScreen), findsOneWidget);
+          expect(find.byType(AccountSettingsScreen), findsOneWidget);
           expect(createdLoginCubits.single.isClosed, isTrue);
 
           pendingLookup.complete(
@@ -1414,7 +1415,7 @@ void main() {
           await tester.pump(SplashScreen.displayDuration);
           await tester.pumpAndSettle();
 
-          router.go(AppRoutes.settings);
+          router.go(AppRoutes.settingsAccount);
           await tester.pumpAndSettle();
           final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -1458,7 +1459,7 @@ void main() {
 
           router.pop();
           await tester.pumpAndSettle();
-          expect(find.byType(SettingsScreen), findsOneWidget);
+          expect(find.byType(AccountSettingsScreen), findsOneWidget);
           expect(createdSignUpCubits.single.isClosed, isTrue);
 
           pendingLookup.complete(
@@ -1549,7 +1550,7 @@ void main() {
           await tester.pump(SplashScreen.displayDuration);
           await tester.pumpAndSettle();
 
-          router.go(AppRoutes.settings);
+          router.go(AppRoutes.settingsAccount);
           await tester.pumpAndSettle();
           final l10n = tester.element(find.byType(AccountSettingsSection)).l10n;
 
@@ -1576,7 +1577,7 @@ void main() {
 
           router.pop();
           await tester.pumpAndSettle();
-          expect(find.byType(SettingsScreen), findsOneWidget);
+          expect(find.byType(AccountSettingsScreen), findsOneWidget);
           expect(createdVerifyCubits.single.isClosed, isTrue);
 
           pendingLookup.complete(

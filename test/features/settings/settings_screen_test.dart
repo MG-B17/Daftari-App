@@ -16,26 +16,35 @@ import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart
 import 'package:daftariapp/core/widgets/app_error_dialog.dart';
 import 'package:daftariapp/core/widgets/app_success_dialog.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
+import 'package:daftariapp/features/auth/delete_account/presentation/screens/delete_account_screen.dart';
 import 'package:daftariapp/features/auth/login/presentation/screens/login_screen.dart';
 import 'package:daftariapp/features/auth/session/domain/entities/auth_user.dart';
 import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_cubit.dart';
 import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_state.dart';
 import 'package:daftariapp/features/auth/sign_up/presentation/screens/register_screen.dart';
 import 'package:daftariapp/features/backup/presentation/screens/backup_screen.dart';
+import 'package:daftariapp/features/backup/presentation/widgets/backup_settings_section.dart';
 import 'package:daftariapp/features/customers/presentation/screens/customer_details_screen.dart';
 import 'package:daftariapp/features/customers/presentation/screens/customer_form_screen.dart';
 import 'package:daftariapp/features/customers/presentation/screens/customers_list_screen.dart';
 import 'package:daftariapp/features/customers/presentation/widgets/customer_list_card.dart';
 import 'package:daftariapp/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
+import 'package:daftariapp/features/layout/presentation/widgets/liquid_navigation_bar.dart';
+import 'package:daftariapp/features/security/domain/entities/security_settings.dart';
 import 'package:daftariapp/features/security/presentation/cubit/app_lock_cubit.dart';
 import 'package:daftariapp/features/security/presentation/screens/pin_lock_screen.dart';
 import 'package:daftariapp/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:daftariapp/features/settings/domain/usecases/change_language_usecase.dart';
 import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:daftariapp/features/settings/presentation/screens/about_screen.dart';
+import 'package:daftariapp/features/settings/presentation/screens/account_settings_screen.dart';
+import 'package:daftariapp/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
 import 'package:daftariapp/features/settings/presentation/widgets/language_picker_sheet.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/language_tile.dart';
 import 'package:daftariapp/features/settings/presentation/widgets/settings_section_card.dart';
+import 'package:daftariapp/features/settings/presentation/widgets/theme_mode_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -202,6 +211,14 @@ void main() {
     final cubit = tester
         .element(find.byType(SettingsScreen))
         .read<AppLockCubit>();
+    await _scrollTo(
+      tester,
+      find.byKey(const ValueKey('settings-security-card')),
+    );
+    await tester.tap(find.byKey(const ValueKey('settings-security-card')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+
     Future<void> openPin() async {
       await _scrollTo(tester, find.text('App PIN'));
       await tester.tap(find.text('App PIN'));
@@ -228,7 +245,7 @@ void main() {
     expect(find.byType(AppSuccessDialog), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(SecuritySettingsScreen), findsOneWidget);
     expect(find.byType(PinLockScreen), findsNothing);
     await _scrollTo(tester, find.text('Change PIN'));
     await tester.tap(find.text('Change PIN'));
@@ -240,7 +257,7 @@ void main() {
     expect(find.byType(AppSuccessDialog), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(SecuritySettingsScreen), findsOneWidget);
     expect(find.byType(PinLockScreen), findsNothing);
     await openPin();
     await digits('2468');
@@ -248,7 +265,7 @@ void main() {
     expect(find.byType(AppSuccessDialog), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(SecuritySettingsScreen), findsOneWidget);
     expect(find.byType(PinLockScreen), findsNothing);
     await _dispose(tester, harness);
   });
@@ -269,27 +286,30 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('settings-account-card')), findsOneWidget);
     expect(find.text(l10n.authAccountTitle), findsOneWidget);
+    expect(find.text(l10n.settingsAccountGuestSubtitle), findsOneWidget);
     await _scrollTo(tester, find.text(l10n.settingsAppearanceTitle));
     expect(find.text(l10n.settingsAppearanceTitle), findsOneWidget);
     expect(find.text(l10n.settingsThemeLight), findsOneWidget);
     expect(find.text(l10n.settingsThemeDark), findsOneWidget);
     expect(find.text(l10n.settingsThemeSystem), findsOneWidget);
     expect(find.text(l10n.settingsAppearanceCaption), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing);
     expect(find.text(l10n.settingsLanguageTitle), findsOneWidget);
     expect(find.text(l10n.settingsLanguageArabic), findsOneWidget);
-    await _scrollTo(tester, find.text(l10n.settingsPrivacyPolicyTitle));
-    expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
-    await _scrollTo(tester, find.text(l10n.settingsAboutTitle));
-    expect(find.text(l10n.settingsAboutTitle), findsOneWidget);
-    expect(find.text(l10n.settingsAboutAppTitle), findsOneWidget);
+    await _scrollTo(
+      tester,
+      find.byKey(const ValueKey('settings-security-card')),
+    );
+    expect(find.text(l10n.settingsAppLockTitle), findsOneWidget);
+    expect(find.text(l10n.settingsAppLockOff), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const ValueKey('settings-about-card')));
+    expect(find.text(l10n.settingsAboutAndSupportTitle), findsOneWidget);
     expect(
-      find.text(
-        '${l10n.settingsVersionLabel}: ${AppConstants.appVersion} (${l10n.settingsVersionStable})',
-      ),
+      find.text('${l10n.settingsVersionLabel}: ${AppConstants.appVersion}'),
       findsOneWidget,
     );
-    expect(find.text(l10n.settingsContactSupportTitle), findsOneWidget);
     await _dispose(tester, harness);
   });
 
@@ -301,12 +321,20 @@ void main() {
       find.descendant(of: find.byType(AppBar), matching: find.text('Settings')),
       findsOneWidget,
     );
+    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Guest mode'), findsOneWidget);
     await _scrollTo(tester, find.text('Appearance'));
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('App language'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
-    await _scrollTo(tester, find.text('About'));
-    expect(find.text('About'), findsOneWidget);
+    await _scrollTo(
+      tester,
+      find.byKey(const ValueKey('settings-security-card')),
+    );
+    expect(find.text('App lock'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const ValueKey('settings-about-card')));
+    expect(find.text('About and support'), findsOneWidget);
     await _dispose(tester, harness);
   });
 
@@ -514,6 +542,10 @@ void main() {
   testWidgets('account section opens the login screen', (tester) async {
     final harness = await _pumpSettings(tester, localeCode: 'en');
 
+    await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+
     await _scrollTo(tester, find.text('Sign in'));
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
@@ -528,6 +560,10 @@ void main() {
   ) async {
     final harness = await _pumpSettings(tester, localeCode: 'en');
     final l10n = tester.element(find.byType(SettingsScreen)).l10n;
+    await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+
     await _openTile(tester, l10n.authAccountCreate);
     expect(find.byType(RegisterScreen), findsOneWidget);
 
@@ -541,87 +577,102 @@ void main() {
 
     harness.router.pop();
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
     await _dispose(tester, harness);
   });
 
-  testWidgets('enabling PIN returns to Settings instead of dashboard', (
-    tester,
-  ) async {
-    final harness = await _pumpSettings(tester, localeCode: 'en');
-    await _openTile(tester, 'App PIN');
-    expect(find.text('Create your PIN'), findsOneWidget);
+  testWidgets(
+    'enabling PIN returns to Security settings instead of dashboard',
+    (tester) async {
+      final harness = await _pumpSettings(tester, localeCode: 'en');
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('settings-security-card')),
+      );
+      await tester.tap(find.byKey(const ValueKey('settings-security-card')));
+      await tester.pumpAndSettle();
 
-    await _digits(tester, '1357');
-    await _digits(tester, '1357');
+      await _openTile(tester, 'App PIN');
+      expect(find.text('Create your PIN'), findsOneWidget);
 
-    expect(harness.security.state.settings.isPinEnabled, isTrue);
-    expect(find.byType(AppSuccessDialog), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(
-      harness.router.routeInformationProvider.value.uri.path,
-      AppRoutes.settings,
-    );
-    await _dispose(tester, harness);
-  });
+      await _digits(tester, '1357');
+      await _digits(tester, '1357');
 
-  testWidgets('changing PIN returns to Settings instead of dashboard', (
-    tester,
-  ) async {
-    final repository = TestSecurityRepository(pin: '2468');
-    final harness = await _pumpSettings(
-      tester,
-      localeCode: 'en',
-      securityRepository: repository,
-    );
-    await _unlockAndOpenSettings(tester, harness);
+      expect(harness.security.state.settings.isPinEnabled, isTrue);
+      expect(find.byType(AppSuccessDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+      expect(harness.router.state.uri.path, AppRoutes.settingsSecurity);
+      await _dispose(tester, harness);
+    },
+  );
 
-    await _openTile(tester, 'Change PIN');
-    await _digits(tester, '2468');
-    await _digits(tester, '1357');
-    await _digits(tester, '1357');
+  testWidgets(
+    'changing PIN returns to Security settings instead of dashboard',
+    (tester) async {
+      final repository = TestSecurityRepository(pin: '2468');
+      final harness = await _pumpSettings(
+        tester,
+        localeCode: 'en',
+        securityRepository: repository,
+      );
+      await _unlockAndOpenSettings(tester, harness);
 
-    expect(repository.pin, '1357');
-    expect(harness.security.state.settings.isPinEnabled, isTrue);
-    expect(find.byType(AppSuccessDialog), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(
-      harness.router.routeInformationProvider.value.uri.path,
-      AppRoutes.settings,
-    );
-    await _dispose(tester, harness);
-  });
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('settings-security-card')),
+      );
+      await tester.tap(find.byKey(const ValueKey('settings-security-card')));
+      await tester.pumpAndSettle();
 
-  testWidgets('disabling PIN returns to Settings instead of dashboard', (
-    tester,
-  ) async {
-    final repository = TestSecurityRepository(pin: '2468');
-    final harness = await _pumpSettings(
-      tester,
-      localeCode: 'en',
-      securityRepository: repository,
-    );
-    await _unlockAndOpenSettings(tester, harness);
+      await _openTile(tester, 'Change PIN');
+      await _digits(tester, '2468');
+      await _digits(tester, '1357');
+      await _digits(tester, '1357');
 
-    await _openTile(tester, 'App PIN');
-    await _digits(tester, '2468');
+      expect(repository.pin, '1357');
+      expect(harness.security.state.settings.isPinEnabled, isTrue);
+      expect(find.byType(AppSuccessDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+      expect(harness.router.state.uri.path, AppRoutes.settingsSecurity);
+      await _dispose(tester, harness);
+    },
+  );
 
-    expect(repository.pin, isNull);
-    expect(harness.security.state.settings.isPinEnabled, isFalse);
-    expect(find.byType(AppSuccessDialog), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(
-      harness.router.routeInformationProvider.value.uri.path,
-      AppRoutes.settings,
-    );
-    await _dispose(tester, harness);
-  });
+  testWidgets(
+    'disabling PIN returns to Security settings instead of dashboard',
+    (tester) async {
+      final repository = TestSecurityRepository(pin: '2468');
+      final harness = await _pumpSettings(
+        tester,
+        localeCode: 'en',
+        securityRepository: repository,
+      );
+      await _unlockAndOpenSettings(tester, harness);
+
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('settings-security-card')),
+      );
+      await tester.tap(find.byKey(const ValueKey('settings-security-card')));
+      await tester.pumpAndSettle();
+
+      await _openTile(tester, 'App PIN');
+      await _digits(tester, '2468');
+
+      expect(repository.pin, isNull);
+      expect(harness.security.state.settings.isPinEnabled, isFalse);
+      expect(find.byType(AppSuccessDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+      expect(harness.router.state.uri.path, AppRoutes.settingsSecurity);
+      await _dispose(tester, harness);
+    },
+  );
 
   testWidgets(
     'quick preference changes respond immediately without loading or modal dialogs',
@@ -862,21 +913,158 @@ void main() {
 
   for (final localeCode in const ['ar', 'en']) {
     testWidgets(
-      '$localeCode guest settings expose privacy policy, contact support, and web deletion links',
+      '$localeCode settings main page shows cards in exact order, inline sections, RTL-mirroring chevrons, and navigates cleanly',
+      (tester) async {
+        final harness = await _pumpSettings(
+          tester,
+          localeCode: localeCode,
+          size: const Size(400, 1800),
+        );
+        final context = tester.element(find.byType(SettingsScreen));
+        final l10n = context.l10n;
+        final isRtl = localeCode == 'ar';
+
+        expect(
+          Directionality.of(context),
+          isRtl ? TextDirection.rtl : TextDirection.ltr,
+        );
+        expect(find.byType(LiquidNavigationBar), findsOneWidget);
+
+        final accountCard = find.byKey(const ValueKey('settings-account-card'));
+        final backupSection = find.byType(BackupSettingsSection);
+        final appearanceSelector = find.byType(ThemeModeSelector);
+        final languageTile = find.byType(LanguageTile);
+        final securityCard = find.byKey(
+          const ValueKey('settings-security-card'),
+        );
+        final aboutCard = find.byKey(const ValueKey('settings-about-card'));
+
+        expect(accountCard, findsOneWidget);
+        expect(backupSection, findsOneWidget);
+        expect(appearanceSelector, findsOneWidget);
+        expect(languageTile, findsOneWidget);
+        expect(securityCard, findsOneWidget);
+        expect(aboutCard, findsOneWidget);
+
+        // No seasonal icon toggle in Appearance.
+        expect(find.byType(SwitchListTile), findsNothing);
+        expect(
+          find.byKey(const ValueKey('seasonal-icon-switch')),
+          findsNothing,
+        );
+
+        // Exact vertical order: Account, Backup, Appearance, Language, App lock, About.
+        final accountY = tester.getTopLeft(accountCard).dy;
+        final backupY = tester.getTopLeft(backupSection).dy;
+        final appearanceY = tester.getTopLeft(appearanceSelector).dy;
+        final languageY = tester.getTopLeft(languageTile).dy;
+        final securityY = tester.getTopLeft(securityCard).dy;
+        final aboutY = tester.getTopLeft(aboutCard).dy;
+        expect(accountY, lessThan(backupY));
+        expect(backupY, lessThan(appearanceY));
+        expect(appearanceY, lessThan(languageY));
+        expect(languageY, lessThan(securityY));
+        expect(securityY, lessThan(aboutY));
+
+        // 48dp minimum touch targets, semantics labels, and RTL-mirroring chevrons.
+        final semanticsHandle = tester.ensureSemantics();
+        final expectedChevron = isRtl
+            ? Icons.chevron_left_rounded
+            : Icons.chevron_right_rounded;
+        final unexpectedChevron = isRtl
+            ? Icons.chevron_right_rounded
+            : Icons.chevron_left_rounded;
+        for (final card in [accountCard, securityCard, aboutCard]) {
+          expect(tester.getSize(card).height, greaterThanOrEqualTo(48));
+          expect(tester.getSemantics(card).label, isNotEmpty);
+          expect(
+            find.descendant(of: card, matching: find.byIcon(expectedChevron)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: card, matching: find.byIcon(unexpectedChevron)),
+            findsNothing,
+          );
+        }
+        semanticsHandle.dispose();
+
+        // Dynamic subtitles for guest + PIN off + version.
+        expect(find.text(l10n.settingsAccountGuestSubtitle), findsOneWidget);
+        expect(find.text(l10n.settingsAppLockOff), findsOneWidget);
+        expect(
+          find.text('${l10n.settingsVersionLabel}: ${AppConstants.appVersion}'),
+          findsOneWidget,
+        );
+
+        // Navigate to Account page -> hides bottom nav -> back restores Settings.
+        await tester.tap(accountCard);
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
+        expect(harness.router.state.uri.path, AppRoutes.settingsAccount);
+        expect(find.byType(LiquidNavigationBar), findsNothing);
+        harness.router.pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(find.byType(LiquidNavigationBar), findsOneWidget);
+
+        // Navigate to Security page -> hides bottom nav -> back restores Settings.
+        await tester.tap(securityCard);
+        await tester.pumpAndSettle();
+        expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+        expect(harness.router.state.uri.path, AppRoutes.settingsSecurity);
+        expect(find.byType(LiquidNavigationBar), findsNothing);
+        harness.router.pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsScreen), findsOneWidget);
+
+        // Enable PIN & change auto-lock -> App lock card subtitle updates dynamically.
+        await harness.security.setup('1234');
+        await harness.security.setAutoLock(AutoLockTimeout.fiveMinutes);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(l10n.settingsAppLockOn(l10n.securityFiveMinutes)),
+          findsOneWidget,
+        );
+
+        // Navigate to About page -> hides bottom nav -> back restores Settings.
+        await tester.tap(aboutCard);
+        await tester.pumpAndSettle();
+        expect(find.byType(AboutScreen), findsOneWidget);
+        expect(harness.router.state.uri.path, AppRoutes.settingsAbout);
+        expect(find.byType(LiquidNavigationBar), findsNothing);
+        expect(
+          find.byKey(const ValueKey('about-release-channel')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settings-licenses-tile')),
+          findsOneWidget,
+        );
+        harness.router.pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsScreen), findsOneWidget);
+
+        await _dispose(tester, harness);
+      },
+    );
+
+    testWidgets(
+      '$localeCode guest settings expose web deletion on Account page and privacy/support/licenses on About page',
       (tester) async {
         final links = _MockExternalLinkService();
         when(() => links.openPrivacyPolicy())
             .thenAnswer((_) async => const Right(unit));
         when(() => links.openAccountDeletionPage())
             .thenAnswer((_) async => const Right(unit));
-        when(() => links.sendSupportEmail(subject: any(named: 'subject')))
-            .thenAnswer((_) async => const Right(unit));
         sl.registerSingleton<ExternalLinkService>(links);
 
         final harness = await _pumpSettings(tester, localeCode: localeCode);
         final l10n = tester.element(find.byType(SettingsScreen)).l10n;
 
-        expect(find.text(l10n.authAccountTitle), findsOneWidget);
+        // Open Account page (guest)
+        await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
         expect(
           find.byKey(const ValueKey('settings-guest-delete-account-tile')),
           findsOneWidget,
@@ -900,49 +1088,58 @@ void main() {
         await tester.pumpAndSettle();
         verify(() => links.openAccountDeletionPage()).called(1);
 
+        harness.router.pop();
+        await tester.pumpAndSettle();
+
+        // Open About and support page
         await _scrollTo(
           tester,
-          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+          find.byKey(const ValueKey('settings-about-card')),
+        );
+        await tester.tap(find.byKey(const ValueKey('settings-about-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AboutScreen), findsOneWidget);
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('about-privacy-policy-tile')),
         );
         expect(find.text(l10n.settingsPrivacyPolicyTitle), findsOneWidget);
         await tester.tap(
-          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+          find.byKey(const ValueKey('about-privacy-policy-tile')),
         );
         await tester.pumpAndSettle();
         verify(() => links.openPrivacyPolicy()).called(1);
 
-        await _scrollTo(
-          tester,
-          find.byKey(const ValueKey('settings-contact-support-tile')),
-        );
-        expect(find.text(l10n.settingsContactSupportTitle), findsOneWidget);
-        await tester.tap(
-          find.byKey(const ValueKey('settings-contact-support-tile')),
-        );
-        await tester.pumpAndSettle();
-        verify(() => links.sendSupportEmail(subject: l10n.supportEmailSubject))
-            .called(1);
-
         when(() => links.openPrivacyPolicy()).thenAnswer(
           (_) async => const Left(AppFailure(AppErrorCode.unexpected)),
         );
-        await _scrollTo(
-          tester,
-          find.byKey(const ValueKey('settings-privacy-policy-tile')),
-        );
         await tester.tap(
-          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+          find.byKey(const ValueKey('about-privacy-policy-tile')),
         );
         await tester.pumpAndSettle();
         expect(find.text(l10n.externalLinkOpenError), findsOneWidget);
         expect(find.text(l10n.copyLinkAction), findsOneWidget);
+
+        ScaffoldMessenger.of(tester.element(find.byType(AboutScreen)))
+            .hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-licenses-tile')),
+        );
+        expect(find.text(l10n.settingsOpenSourceLicensesTitle), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('settings-licenses-tile')));
+        await tester.pumpAndSettle();
+        expect(find.byType(LicensePage), findsOneWidget);
 
         await _dispose(tester, harness);
       },
     );
 
     testWidgets(
-      '$localeCode signed-in settings show in-app delete account and secondary web deletion',
+      '$localeCode signed-in Account page shows email subtitle on Settings and reaches Delete account in exactly two taps',
       (tester) async {
         final links = _MockExternalLinkService();
         when(() => links.openAccountDeletionPage())
@@ -972,11 +1169,22 @@ void main() {
         );
         final l10n = tester.element(find.byType(SettingsScreen)).l10n;
 
-        expect(find.text(l10n.authAccountTitle), findsOneWidget);
+        // Main Settings shows Account card with signed-in email subtitle.
+        expect(
+          find.byKey(const ValueKey('settings-account-card')),
+          findsOneWidget,
+        );
+        expect(find.text('owner@example.com'), findsOneWidget);
+
+        // Tap 1: Account card -> Account page.
+        await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
         expect(
           find.text(l10n.authAccountLinkedTo('owner@example.com')),
           findsOneWidget,
         );
+        expect(find.text('Al Noor'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('settings-delete-account-tile')),
           findsOneWidget,
@@ -1000,36 +1208,136 @@ void main() {
         await tester.pumpAndSettle();
         verify(() => links.openAccountDeletionPage()).called(1);
 
+        // Tap 2: Delete account tile -> DeleteAccountScreen (exactly 2 taps from Settings).
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-delete-account-tile')),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('settings-delete-account-tile')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(DeleteAccountScreen), findsOneWidget);
+        expect(harness.router.state.uri.path, AppRoutes.authDeleteAccount);
+
         await _dispose(tester, harness);
       },
     );
 
     testWidgets(
-      '$localeCode settings have no overflow at 360x640 with textScaleFactor 2.0',
+      '$localeCode Settings and every sub-page have no overflow at 360x640 with textScaleFactor 2.0',
       (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = 2.0;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+        final authCubit = _MockAuthSessionCubit();
+        const authState = AuthSessionState(
+          initialized: true,
+          isConfigured: true,
+          status: AuthStatus.authenticated,
+          user: AuthUser(
+            id: 'user-1',
+            email: 'owner.longaddress@example.com',
+            emailVerified: false,
+            shopName: 'Al Noor Grocery Store',
+          ),
+        );
+        when(() => authCubit.state).thenReturn(authState);
+        when(() => authCubit.stream)
+            .thenAnswer((_) => const Stream<AuthSessionState>.empty());
+
         final harness = await _pumpSettings(
           tester,
           localeCode: localeCode,
+          themeMode: localeCode == 'ar' ? ThemeMode.light : ThemeMode.dark,
           size: const Size(360, 640),
+          authSessionCubit: authCubit,
         );
         expect(tester.takeException(), isNull);
 
+        // Scroll full Settings main page
         await _scrollTo(
           tester,
-          find.byKey(const ValueKey('settings-privacy-policy-tile')),
+          find.byKey(const ValueKey('settings-about-card')),
         );
         expect(tester.takeException(), isNull);
 
+        // About sub-page
+        await tester.tap(find.byKey(const ValueKey('settings-about-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AboutScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
         await _scrollTo(
           tester,
           find.byKey(const ValueKey('settings-licenses-tile')),
         );
         expect(tester.takeException(), isNull);
+        harness.router.pop();
+        await tester.pumpAndSettle();
+
+        // Security sub-page (with PIN enabled so biometrics + auto-lock are active)
+        await harness.security.setup('1234');
+        await tester.pumpAndSettle();
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-security-card')),
+        );
+        await tester.tap(find.byKey(const ValueKey('settings-security-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _scrollTo(
+          tester,
+          find.text(
+            tester
+                .element(find.byType(SecuritySettingsScreen))
+                .l10n
+                .securityAutoLock,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        harness.router.pop();
+        await tester.pumpAndSettle();
+
+        // Signed-in Account sub-page
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('settings-account-card')),
+          -240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('settings-account-card')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-web-delete-account-tile')),
+        );
+        expect(tester.takeException(), isNull);
 
         await _dispose(tester, harness);
+
+        // Guest Account sub-page at 360x640 with textScaleFactor 2.0
+        final guestHarness = await _pumpSettings(
+          tester,
+          localeCode: localeCode,
+          size: const Size(360, 640),
+        );
+        await tester.tap(find.byKey(const ValueKey('settings-account-card')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _scrollTo(
+          tester,
+          find.byKey(const ValueKey('settings-guest-delete-account-tile')),
+        );
+        expect(tester.takeException(), isNull);
+
+        await _dispose(tester, guestHarness);
       },
     );
   }

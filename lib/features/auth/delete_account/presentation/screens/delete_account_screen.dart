@@ -271,6 +271,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final l10n = context.l10n;
     final pending = state.context?.pendingDeletion;
     final recordedChoice = pending?.localChoice ?? state.selectedChoice;
+    final isExpired =
+        state.retryReason == AccountDeletionRetryReason.confirmationExpired;
     final needsPassword =
         state.retryReason == AccountDeletionRetryReason.invalidPassword ||
         state.retryReason == AccountDeletionRetryReason.sessionExpired;
@@ -365,6 +367,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 isLoading: state.phase == DeleteAccountPhase.submitting,
                 onPressed:
                     state.isBusy ||
+                        isExpired ||
                         (needsPassword && _passwordController.text.isEmpty)
                     ? null
                     : () => unawaited(
@@ -403,6 +406,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     DeleteAccountError.busy => l10n.deleteAccountErrorBusy,
     DeleteAccountError.network => l10n.deleteAccountErrorUnconfirmed,
     DeleteAccountError.auth => l10n.authErrorAuth,
+    DeleteAccountError.confirmationExpired =>
+      l10n.deleteAccountErrorConfirmationExpired,
     DeleteAccountError.unconfigured => l10n.authErrorUnconfigured,
     DeleteAccountError.none ||
     DeleteAccountError.generic => l10n.authErrorGeneric,

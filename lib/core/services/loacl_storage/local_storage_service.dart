@@ -23,7 +23,7 @@ class LocalStorageService {
   static const _securityInitializedKey = 'securityInitialized';
   static const _autoLockKey = 'securityAutoLockTimeout';
   static const _securityRevisionKey = 'securityRevision';
-  static const _seasonalIconEnabledKey = 'seasonalIconEnabled';
+  static const legacySeasonalIconEnabledKey = 'seasonalIconEnabled';
 
   int get securityRevision {
     final value = _read(_securityRevisionKey);
@@ -83,8 +83,6 @@ class LocalStorageService {
 
   bool get onboardingCompleted => _read(_onboardingKey) == true;
 
-  bool get seasonalIconEnabled => _read(_seasonalIconEnabledKey) == true;
-
   Future<void> setLocaleCode(String value) async {
     if (value != 'ar' && value != 'en') throw const ValidationException();
     await _write(
@@ -106,11 +104,15 @@ class LocalStorageService {
     () => _preferences.setBool(_onboardingKey, value),
   );
 
-  Future<void> setSeasonalIconEnabled(bool value) => _write(
-    _seasonalIconEnabledKey,
-    value,
-    () => _preferences.setBool(_seasonalIconEnabledKey, value),
-  );
+  /// Removes the deprecated manual seasonal-icon preference key on startup so
+  /// values stored by earlier versions are cleaned up and ignored.
+  Future<void> removeLegacySeasonalIconPreference() async {
+    if (!_preferences.containsKey(legacySeasonalIconEnabledKey)) return;
+    await _preferences.remove(legacySeasonalIconEnabledKey);
+    final journal = _journal;
+    journal.confirmedValues.remove(legacySeasonalIconEnabledKey);
+    journal.needsReload.remove(legacySeasonalIconEnabledKey);
+  }
 
   Object? _read(String key) {
     final Object? cached;
