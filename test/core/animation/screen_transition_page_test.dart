@@ -1,5 +1,4 @@
 import 'package:daftariapp/core/animation/screen_transition_animation/app_page_transition.dart';
-import 'package:daftariapp/core/animation/screen_transition_animation/bottom_sheet_transition_page.dart';
 import 'package:daftariapp/core/animation/screen_transition_animation/fade_transition_page.dart';
 import 'package:daftariapp/core/animation/screen_transition_animation/scale_transition_page.dart';
 import 'package:daftariapp/core/animation/screen_transition_animation/slide_right_transition_page.dart';
@@ -11,7 +10,6 @@ void main() {
     'fade': (child) => FadeTransitionPage(child: child),
     'scale': (child) => ScaleTransitionPage(child: child),
     'slide': (child) => SlideRightTransitionPage(child: child),
-    'bottom': (child) => BottomSheetTransitionPage(child: child),
   };
 
   for (final entry in pages.entries) {
