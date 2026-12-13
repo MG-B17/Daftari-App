@@ -1,10 +1,8 @@
 {
   "@@locale": "en",
-  "securityTitle": "Security",
   "securityBrandCaption": "Daftari • Ledger protection",
   "securityPinHelper": "Enter 4 digits to continue",
   "securityClearAll": "Clear all",
-  "securityPreview": "UI preview only — your app is not locked. Demo PIN: 1234.",
   "securityPin": "App PIN",
   "securityPinDescription": "Protect your ledger with a 4-digit PIN",
   "securityChangePin": "Change PIN",
@@ -29,8 +27,6 @@
   "securityBiometricAction": "Unlock with biometrics",
   "securityRecoveryTitle": "Recover access",
   "securityRecoveryGuidance": "Recovery requires a device screen lock. Without one, reinstalling the app is the only way to reset access and may permanently remove your local ledger. No data has been changed.",
-  "securityRecoveryPreview": "Preview device-credential recovery? No OS authentication will run and no real PIN will be reset.",
-  "securityBiometricPreview": "Preview biometric unlock? No OS authentication will run.",
   "securityComplete": "PIN updated",
   "securityCompleteDescription": "Your security settings have been saved.",
   "securityPinSetupSuccessTitle": "PIN enabled",
@@ -43,19 +39,24 @@
   "securityStorageError": "Security data could not be read or saved safely. Access is locked. Restart the app and try again. Your ledger has not been deleted.",
   "securityAuthUnavailable": "Authentication was cancelled or unavailable. Please try again or use your app PIN.",
   "securityCooldown": "Too many attempts. Try again in {seconds} seconds.",
-  "@securityCooldown": {"placeholders": {"seconds": {"type": "int"}}},
-  "securityDone": "Done",
+  "@securityCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "securityDeleteDigit": "Delete last digit",
   "securityPinProgress": "{count} of 4 PIN digits entered",
   "@securityPinProgress": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "appTitle": "Daftari",
   "splashTagline": "Your shop’s credit ledger",
-  "foundationReady": "Your ledger starts here",
-  "foundationDescription": "The foundation is ready. Your customers and transactions will appear here in a later phase.",
   "loading": "Loading",
   "emptyTitle": "Nothing here yet",
   "emptyMessage": "New items will appear here.",
@@ -81,9 +82,15 @@
   "onboardingPageLabel": "Page {page} of {total}: {title}",
   "@onboardingPageLabel": {
     "placeholders": {
-      "page": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"}
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
     }
   },
   "onboardingQuickEntry": "Quick entry",
@@ -147,7 +154,6 @@
   "customerFormHeading": "A new page in your ledger",
   "customerFormDescription": "Record customer details to keep their account organized.",
   "customerImport": "Import from contacts",
-  "customerImportDescription": "Choose a contact to save time",
   "customerName": "Customer name",
   "customerNameHint": "Enter the customer name",
   "customerPhone": "Mobile number",
@@ -179,15 +185,16 @@
   "searchNoResultsIllustrationLabel": "No matching customers found",
   "customersTotalDebt": "Total debt",
   "customersCount": "{count} customers • {owing} owe a balance",
-  "@customersCount": {"placeholders": {"count": {"type": "int"}, "owing": {"type": "int"}}},
-  "customersSample1": "Mohamed Abdel Fattah",
-  "customersSample2": "Ahmed El Shenawy",
-  "customersSample3": "Sameh the grocer",
-  "customersSample4": "Hussein the carpenter",
-  "customersSample5": "Umm Karim",
-  "customersSample6": "Ibrahim the blacksmith",
-  "customersSample7": "Ali the plumber",
-  "customersComingSoon": "Coming in the next task",
+  "@customersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "owing": {
+        "type": "int"
+      }
+    }
+  },
   "customerErrorDatabase": "Could not access customer data. Please try again.",
   "customerErrorStorage": "Could not access storage. Please try again.",
   "customerErrorNetwork": "Network error. Please try again.",
@@ -203,7 +210,13 @@
   "customerDelete": "Delete customer",
   "customerDeleteMessage": "Delete this customer? Their ledger history will be preserved.",
   "customerDeleteBalanceMessage": "This customer has an outstanding balance of {balance}. Delete them? Their ledger history will be preserved.",
-  "@customerDeleteBalanceMessage": {"placeholders": {"balance": {"type": "String"}}},
+  "@customerDeleteBalanceMessage": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
   "customerCreatedTitle": "Customer added",
   "customerCreatedMessage": "The customer has been saved to your ledger.",
   "customerUpdatedTitle": "Customer updated",
@@ -214,7 +227,6 @@
   "transactionEdit": "Edit transaction",
   "transactionCredit": "Owes (credit)",
   "transactionPayment": "Paid (payment)",
-  "transactionCustomer": "Customer",
   "transactionChooseCustomer": "Choose customer",
   "transactionChange": "Change",
   "transactionAmount": "Amount to record",
@@ -222,11 +234,7 @@
   "transactionDate": "Transaction date",
   "transactionNote": "Note or item description (optional)",
   "transactionSave": "Save transaction",
-  "transactionMockNotice": "Preview only — transactions are not saved.",
-  "transactionMockHistory": "Sample history — not this customer's transactions",
   "transactionHistory": "Transaction history",
-  "transactionSampleCredit": "Groceries",
-  "transactionSamplePayment": "Cash payment",
   "transactionBalance": "Balance",
   "transactionBackspace": "Delete digit",
   "transactionSaveError": "Could not save the transaction. Check the customer and amount, then try again.",
@@ -243,19 +251,21 @@
   "transactionDeletedMessage": "The transaction has been removed while preserving its audit history.",
   "transactionNotFound": "Transaction not found.",
   "transactionCount": "{count} transactions",
-  "@transactionCount": {"placeholders": {"count": {"type": "int"}}},
+  "@transactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "transactionHistoryEmpty": "No transactions yet.",
   "transactionHistoryError": "Could not load or change transactions. Please try again.",
   "transactionBalanceUnavailable": "Balance too large to display",
   "transactionDeleteMessage": "Delete this transaction? Its previous values will be retained in the audit history.",
-  "transactionHistoryCount": "{count} sample transactions",
-  "@transactionHistoryCount": {"placeholders": {"count": {"type": "int"}}},
   "transactionCreditBadge": "Credit",
   "transactionPaymentBadge": "Paid",
   "transactionEditAction": "Edit",
   "transactionDeleteAction": "Delete",
-  "transactionSampleCreditNote": "Grocery purchase",
-  "transactionSamplePaymentNote": "Cash received",
   "dashboardTitle": "Account ledger",
   "dashboardSubtitle": "Home",
   "dashboardGreetingMorning": "Good morning, boss,",
@@ -263,7 +273,13 @@
   "dashboardGreetingEvening": "Good evening, boss,",
   "dashboardTotalOwed": "Total owed by customers",
   "dashboardDebtorCount": "{count} customers with an outstanding balance",
-  "@dashboardDebtorCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dashboardDebtorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardTodayCollections": "Today's collections",
   "dashboardRegisterTransaction": "Record transaction",
   "dashboardNewCustomer": "New customer",
@@ -272,7 +288,16 @@
   "dashboardRecentActivity": "Recent activity",
   "dashboardUpdatedLive": "Updated live",
   "dashboardActivityDate": "{day}, {time}",
-  "@dashboardActivityDate": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardActivityDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardTipTitle": "Your ledger is organized and protected",
   "dashboardTipMessage": "Record every penny as it happens so your accounts and your customers' rights are never lost.",
   "statementTitle": "Customer statement",
@@ -291,14 +316,34 @@
   "statementSettledHint": "No outstanding balance",
   "statementCreditBalanceHint": "Credit in the customer's favor",
   "statementPeriodCredit": "Period credit total: {amount}",
-  "@statementPeriodCredit": {"placeholders": {"amount": {"type": "String"}}},
+  "@statementPeriodCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statementPeriodPayment": "Period payment total: {amount}",
-  "@statementPeriodPayment": {"placeholders": {"amount": {"type": "String"}}},
+  "@statementPeriodPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statementPreviewTitle": "Preview before sending",
   "statementPreviewSubtitle": "Review the entries before sharing with your customer.",
-  "statementMockNotice": "Sample statement — not this customer's data. Filters, sharing, and copying are not available in this preview.",
   "statementGeneratedAt": "Generated: {date} • {time}",
-  "@statementGeneratedAt": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@statementGeneratedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statementBalance": "Total outstanding balance",
   "statementBalanceHint": "Please pay the balance or make a payment",
   "statementRangeAll": "All time",
@@ -307,21 +352,23 @@
   "statementRangeCustom": "Custom range",
   "statementEntriesTitle": "Account activity",
   "statementFooter": "Thank you for shopping with us. We're always happy to help.",
-  "statementWhatsApp": "Send via WhatsApp",
   "statementCopy": "Copy text",
   "statementShareHint": "Shares statement images. Choose WhatsApp or another app, then send.",
   "statementImageTitle": "Account statement",
   "statementImageShare": "Share statement image",
   "statementImageFooter": "Statement generated by Daftari",
   "statementImagePage": "{page} / {total}",
-  "@statementImagePage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "@statementImagePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "statementShareWithCustomer": "Share statement with customer",
-  "statementSampleCustomer": "Mahmoud El Shenawy",
-  "statementSampleCredit1": "Sugar and a carton of oil",
-  "statementSampleCredit2": "2 kg of cheese",
-  "statementSampleCredit3": "Household groceries",
-  "statementSamplePayment1": "Cash payment",
-  "statementSamplePayment2": "Cash wallet transfer",
   "authLoginTitle": "Sign in",
   "authRegisterTitle": "Create account",
   "authForgotTitle": "Reset password",
@@ -335,7 +382,13 @@
   "authForgotSubtitle": "Enter your email and we will send you a link to reset your password.",
   "authVerifyHeading": "Check your inbox",
   "authVerifySubtitle": "We sent a verification link to {email}. Open it to activate your account.",
-  "@authVerifySubtitle": {"placeholders": {"email": {"type": "String"}}},
+  "@authVerifySubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authVerifyGenericSubtitle": "Open the verification link in your email to activate your account.",
   "authUpdateHeading": "Choose a new password",
   "authUpdateSubtitle": "Choose a new password for your account.",
@@ -362,21 +415,22 @@
   "authOfflineNote": "Signing in enables optional secure backup to help protect your ledger if your phone is stolen or damaged.",
   "authContinueOffline": "Continue with local ledger (later)",
   "authContinueOfflineHint": "You can keep using the ledger locally and back up later.",
-  "authLoginMockNotice": "Preview only — sign-in isn't available yet.",
-  "authRegisterMockNotice": "Preview only — account creation isn't available yet.",
   "authSendResetLink": "Send reset link",
   "authResetSentTitle": "Check your email",
   "authResetSentMessage": "We sent a password reset link to {email}.",
-  "@authResetSentMessage": {"placeholders": {"email": {"type": "String"}}},
+  "@authResetSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authBackToLogin": "Back to sign in",
-  "authForgotMockNotice": "Preview only — no email will be sent.",
   "authResendVerification": "Resend verification link",
   "authResendSent": "Verification link sent again.",
   "authVerifiedAction": "I've verified my email",
-  "authVerifyMockNotice": "Preview only — email verification isn't available yet.",
   "authNewPassword": "New password",
   "authUpdatePasswordAction": "Save password",
-  "authUpdateMockNotice": "Preview only — password update isn't available yet.",
   "authPasswordMismatch": "Passwords do not match",
   "authShopNameRequired": "Enter a shop name",
   "authLinkDialogTitle": "Link this ledger to your account?",
@@ -389,12 +443,17 @@
   "authAccountCreate": "Create account",
   "authAccountLinkedTitle": "Ledger linked",
   "authAccountLinkedTo": "Linked to {email}",
-  "@authAccountLinkedTo": {"placeholders": {"email": {"type": "String"}}},
+  "@authAccountLinkedTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authAccountVerified": "Verified",
   "authAccountEmailUnverified": "Email not verified",
   "authAccountSignOut": "Sign out",
   "authAccountLocalOnly": "Your data is stored on this device",
-  "authAccountMockNotice": "Preview only — account is not connected yet.",
   "authAccountSignOutMessage": "Sign out? Your local ledger data will not be deleted.",
   "authErrorAccountMismatch": "This device's ledger is linked to another account. Sign in with the original account to continue.",
   "authErrorAuth": "Authentication failed. Check your email and password and try again.",
@@ -418,10 +477,25 @@
   "backupStatusFailed": "Backup failed",
   "backupStatusUpToDate": "Connected & secure",
   "backupLastConfirmed": "Last backup: {day}, {time}",
-  "@backupLastConfirmed": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@backupLastConfirmed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "backupNeverConfirmed": "No backup yet",
   "backupPendingChanges": "{count, plural, =0{No pending changes} =1{1 change pending} other{{count} changes pending}}",
-  "@backupPendingChanges": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupFailedHint": "The last attempt didn't finish. Your previous backup is safe.",
   "backupFailedFirstHint": "The backup attempt didn't finish. Your local ledger is safe on this device.",
   "backupPreviewBanner": "Preview — cloud backup is not connected yet.",
@@ -457,26 +531,36 @@
   "restoreConfirmedAt": "Confirmed backup: {day}, {time}",
   "@restoreConfirmedAt": {
     "placeholders": {
-      "day": {"type": "String"},
-      "time": {"type": "String"}
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "restoreCustomersCount": "{count, plural, =0{0 customers} =1{1 customer} other{{count} customers}}",
   "@restoreCustomersCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreTransactionsCount": "{count, plural, =0{0 transactions} =1{1 transaction} other{{count} transactions}}",
   "@restoreTransactionsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreHistoryCount": "{count, plural, =0{0 deleted or audit records} =1{1 deleted or audit record} other{{count} deleted or audit records}}",
   "@restoreHistoryCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreZeroRowsSnapshotNote": "This confirmed backup contains an empty ledger (0 records).",
@@ -558,7 +642,9 @@
   "deleteAccountPendingRecordedChoice": "Selected local option: {choice}",
   "@deleteAccountPendingRecordedChoice": {
     "placeholders": {
-      "choice": {"type": "String"}
+      "choice": {
+        "type": "String"
+      }
     }
   },
   "deleteAccountPendingRetryButton": "Complete account deletion",
@@ -568,7 +654,6 @@
   "deleteAccountErrorUnconfirmed": "Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.",
   "deleteAccountUnavailableMessage": "Sign in to a configured account to delete it.",
   "settingsAboutAppTitle": "About Daftari",
-  "settingsAboutAppSubtitle": "App purpose, version, and support contact",
   "settingsPrivacyPolicyTitle": "Privacy Policy",
   "settingsPrivacyPolicySubtitle": "How Daftari handles, retains, and deletes your data",
   "aboutTitle": "About Daftari",
@@ -584,7 +669,9 @@
   "aboutEmailLaunchError": "No email app is configured on this device. You can copy {email} instead.",
   "@aboutEmailLaunchError": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "aboutEmailSubject": "Daftari Support",
@@ -593,7 +680,9 @@
   "privacyPolicyMeta": "Policy version {version} • Readable offline",
   "@privacyPolicyMeta": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "privacyPolicyOverviewTitle": "Offline-first commitment",
@@ -625,7 +714,9 @@
   "privacyPolicyContactBody": "For privacy questions or account deletion requests by email, contact us at {email}.",
   "@privacyPolicyContactBody": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "privacyPolicyDeletionEmailSubject": "Daftari Account Deletion Request",

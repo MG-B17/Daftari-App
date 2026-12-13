@@ -10,9 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get securityTitle => 'Security';
-
-  @override
   String get securityBrandCaption => 'Daftari • Ledger protection';
 
   @override
@@ -20,10 +17,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get securityClearAll => 'Clear all';
-
-  @override
-  String get securityPreview =>
-      'UI preview only — your app is not locked. Demo PIN: 1234.';
 
   @override
   String get securityPin => 'App PIN';
@@ -100,14 +93,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recovery requires a device screen lock. Without one, reinstalling the app is the only way to reset access and may permanently remove your local ledger. No data has been changed.';
 
   @override
-  String get securityRecoveryPreview =>
-      'Preview device-credential recovery? No OS authentication will run and no real PIN will be reset.';
-
-  @override
-  String get securityBiometricPreview =>
-      'Preview biometric unlock? No OS authentication will run.';
-
-  @override
   String get securityComplete => 'PIN updated';
 
   @override
@@ -152,9 +137,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get securityDone => 'Done';
-
-  @override
   String get securityDeleteDigit => 'Delete last digit';
 
   @override
@@ -167,13 +149,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashTagline => 'Your shop’s credit ledger';
-
-  @override
-  String get foundationReady => 'Your ledger starts here';
-
-  @override
-  String get foundationDescription =>
-      'The foundation is ready. Your customers and transactions will appear here in a later phase.';
 
   @override
   String get loading => 'Loading';
@@ -440,9 +415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerImport => 'Import from contacts';
 
   @override
-  String get customerImportDescription => 'Choose a contact to save time';
-
-  @override
   String get customerName => 'Customer name';
 
   @override
@@ -541,30 +513,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get customersSample1 => 'Mohamed Abdel Fattah';
-
-  @override
-  String get customersSample2 => 'Ahmed El Shenawy';
-
-  @override
-  String get customersSample3 => 'Sameh the grocer';
-
-  @override
-  String get customersSample4 => 'Hussein the carpenter';
-
-  @override
-  String get customersSample5 => 'Umm Karim';
-
-  @override
-  String get customersSample6 => 'Ibrahim the blacksmith';
-
-  @override
-  String get customersSample7 => 'Ali the plumber';
-
-  @override
-  String get customersComingSoon => 'Coming in the next task';
-
-  @override
   String get customerErrorDatabase =>
       'Could not access customer data. Please try again.';
 
@@ -652,9 +600,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionPayment => 'Paid (payment)';
 
   @override
-  String get transactionCustomer => 'Customer';
-
-  @override
   String get transactionChooseCustomer => 'Choose customer';
 
   @override
@@ -676,21 +621,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionSave => 'Save transaction';
 
   @override
-  String get transactionMockNotice =>
-      'Preview only — transactions are not saved.';
-
-  @override
-  String get transactionMockHistory =>
-      'Sample history — not this customer\'s transactions';
-
-  @override
   String get transactionHistory => 'Transaction history';
-
-  @override
-  String get transactionSampleCredit => 'Groceries';
-
-  @override
-  String get transactionSamplePayment => 'Cash payment';
 
   @override
   String get transactionBalance => 'Balance';
@@ -763,11 +694,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Delete this transaction? Its previous values will be retained in the audit history.';
 
   @override
-  String transactionHistoryCount(int count) {
-    return '$count sample transactions';
-  }
-
-  @override
   String get transactionCreditBadge => 'Credit';
 
   @override
@@ -778,12 +704,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionDeleteAction => 'Delete';
-
-  @override
-  String get transactionSampleCreditNote => 'Grocery purchase';
-
-  @override
-  String get transactionSamplePaymentNote => 'Cash received';
 
   @override
   String get dashboardTitle => 'Account ledger';
@@ -910,10 +830,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Review the entries before sharing with your customer.';
 
   @override
-  String get statementMockNotice =>
-      'Sample statement — not this customer\'s data. Filters, sharing, and copying are not available in this preview.';
-
-  @override
   String statementGeneratedAt(String date, String time) {
     return 'Generated: $date • $time';
   }
@@ -944,9 +860,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Thank you for shopping with us. We\'re always happy to help.';
 
   @override
-  String get statementWhatsApp => 'Send via WhatsApp';
-
-  @override
   String get statementCopy => 'Copy text';
 
   @override
@@ -969,24 +882,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statementShareWithCustomer => 'Share statement with customer';
-
-  @override
-  String get statementSampleCustomer => 'Mahmoud El Shenawy';
-
-  @override
-  String get statementSampleCredit1 => 'Sugar and a carton of oil';
-
-  @override
-  String get statementSampleCredit2 => '2 kg of cheese';
-
-  @override
-  String get statementSampleCredit3 => 'Household groceries';
-
-  @override
-  String get statementSamplePayment1 => 'Cash payment';
-
-  @override
-  String get statementSamplePayment2 => 'Cash wallet transfer';
 
   @override
   String get authLoginTitle => 'Sign in';
@@ -1115,14 +1010,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can keep using the ledger locally and back up later.';
 
   @override
-  String get authLoginMockNotice =>
-      'Preview only — sign-in isn\'t available yet.';
-
-  @override
-  String get authRegisterMockNotice =>
-      'Preview only — account creation isn\'t available yet.';
-
-  @override
   String get authSendResetLink => 'Send reset link';
 
   @override
@@ -1137,9 +1024,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authBackToLogin => 'Back to sign in';
 
   @override
-  String get authForgotMockNotice => 'Preview only — no email will be sent.';
-
-  @override
   String get authResendVerification => 'Resend verification link';
 
   @override
@@ -1149,18 +1033,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authVerifiedAction => 'I\'ve verified my email';
 
   @override
-  String get authVerifyMockNotice =>
-      'Preview only — email verification isn\'t available yet.';
-
-  @override
   String get authNewPassword => 'New password';
 
   @override
   String get authUpdatePasswordAction => 'Save password';
-
-  @override
-  String get authUpdateMockNotice =>
-      'Preview only — password update isn\'t available yet.';
 
   @override
   String get authPasswordMismatch => 'Passwords do not match';
@@ -1213,10 +1089,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authAccountLocalOnly => 'Your data is stored on this device';
-
-  @override
-  String get authAccountMockNotice =>
-      'Preview only — account is not connected yet.';
 
   @override
   String get authAccountSignOutMessage =>
@@ -1768,10 +1640,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutAppTitle => 'About Daftari';
-
-  @override
-  String get settingsAboutAppSubtitle =>
-      'App purpose, version, and support contact';
 
   @override
   String get settingsPrivacyPolicyTitle => 'Privacy Policy';

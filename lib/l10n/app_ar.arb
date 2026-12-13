@@ -1,10 +1,8 @@
 {
   "@@locale": "ar",
-  "securityTitle": "الأمان",
   "securityBrandCaption": "دفتري • حماية الدفتر",
   "securityPinHelper": "أدخل 4 أرقام للمتابعة",
   "securityClearAll": "مسح الكل",
-  "securityPreview": "معاينة للواجهة فقط — التطبيق غير مقفل. رمز التجربة: 1234.",
   "securityPin": "رمز قفل التطبيق",
   "securityPinDescription": "احمِ دفترك برمز من 4 أرقام",
   "securityChangePin": "تغيير رمز القفل",
@@ -29,8 +27,6 @@
   "securityBiometricAction": "الفتح بالبصمة",
   "securityRecoveryTitle": "استعادة الوصول",
   "securityRecoveryGuidance": "تتطلب الاستعادة قفل شاشة الجهاز. بدونه، لا يمكن إعادة تعيين الوصول إلا بإعادة تثبيت التطبيق، وقد يؤدي ذلك إلى فقدان دفتر الديون المحلي نهائيًا. لم تتغير أي بيانات.",
-  "securityRecoveryPreview": "معاينة الاستعادة بقفل الجهاز؟ لن تُجرى مصادقة فعلية ولن يتغير أي رمز حقيقي.",
-  "securityBiometricPreview": "معاينة الفتح بالبصمة؟ لن تُجرى مصادقة فعلية.",
   "securityComplete": "تم تحديث رمز القفل",
   "securityCompleteDescription": "تم حفظ إعدادات الأمان.",
   "securityPinSetupSuccessTitle": "تم تفعيل رمز القفل",
@@ -43,19 +39,24 @@
   "securityStorageError": "تعذرت قراءة بيانات الأمان أو حفظها بأمان. الوصول مقفل. أعد تشغيل التطبيق وحاول مجددًا. لم يُحذف دفتر الديون.",
   "securityAuthUnavailable": "أُلغيت المصادقة أو تعذرت. حاول مجددًا أو استخدم رمز قفل التطبيق.",
   "securityCooldown": "محاولات كثيرة. حاول مجددًا بعد {seconds} ثانية.",
-  "@securityCooldown": {"placeholders": {"seconds": {"type": "int"}}},
-  "securityDone": "تم",
+  "@securityCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "securityDeleteDigit": "حذف آخر رقم",
   "securityPinProgress": "تم إدخال {count} من 4 أرقام",
   "@securityPinProgress": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "appTitle": "دفتري",
   "splashTagline": "دفتر الآجل لمحلك",
-  "foundationReady": "دفترك يبدأ من هنا",
-  "foundationDescription": "الأساس جاهز. سيظهر عملاؤك ومعاملاتك هنا في مرحلة لاحقة.",
   "loading": "جارٍ التحميل",
   "emptyTitle": "لا توجد بيانات بعد",
   "emptyMessage": "ستظهر العناصر الجديدة هنا.",
@@ -81,9 +82,15 @@
   "onboardingPageLabel": "الصفحة {page} من {total}: {title}",
   "@onboardingPageLabel": {
     "placeholders": {
-      "page": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"}
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
     }
   },
   "onboardingQuickEntry": "تسجيل سريع",
@@ -147,7 +154,6 @@
   "customerFormHeading": "صفحة دفتر جديدة",
   "customerFormDescription": "سجل بيانات الزبون بدقة لضبط الحساب.",
   "customerImport": "سحب من جهات الاتصال",
-  "customerImportDescription": "اختيار سريع من سجل هاتفك لتوفير وقت الكتابة",
   "customerName": "اسم العميل",
   "customerNameHint": "اكتب اسم العميل",
   "customerPhone": "رقم الموبايل",
@@ -179,15 +185,16 @@
   "searchNoResultsIllustrationLabel": "لم يتم العثور على عملاء مطابقين",
   "customersTotalDebt": "مجموع الديون",
   "customersCount": "إجمالي {count} عملاء • {owing} عليهم رصيد مستحق",
-  "@customersCount": {"placeholders": {"count": {"type": "int"}, "owing": {"type": "int"}}},
-  "customersSample1": "محمد عبد الفتاح",
-  "customersSample2": "أحمد الشناوي (ورشة)",
-  "customersSample3": "سامح البقال",
-  "customersSample4": "حسين النجار",
-  "customersSample5": "أم كريم (الخضار)",
-  "customersSample6": "إبراهيم الحداد",
-  "customersSample7": "علي السباك",
-  "customersComingSoon": "قريباً في المهمة القادمة",
+  "@customersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "owing": {
+        "type": "int"
+      }
+    }
+  },
   "customerErrorDatabase": "تعذر الوصول إلى بيانات العملاء. حاول مرة أخرى.",
   "customerErrorStorage": "تعذر الوصول إلى التخزين. حاول مرة أخرى.",
   "customerErrorNetwork": "حدث خطأ في الشبكة. حاول مرة أخرى.",
@@ -203,7 +210,13 @@
   "customerDelete": "حذف العميل",
   "customerDeleteMessage": "هل تريد حذف العميل؟ سيبقى سجل حسابه محفوظاً.",
   "customerDeleteBalanceMessage": "على هذا العميل رصيد قدره {balance}. هل تريد حذفه؟ سيبقى سجل حسابه محفوظاً.",
-  "@customerDeleteBalanceMessage": {"placeholders": {"balance": {"type": "String"}}},
+  "@customerDeleteBalanceMessage": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
   "customerCreatedTitle": "تمت إضافة العميل",
   "customerCreatedMessage": "تم حفظ بيانات العميل في دفترك.",
   "customerUpdatedTitle": "تم تحديث العميل",
@@ -214,7 +227,6 @@
   "transactionEdit": "تعديل الحركة",
   "transactionCredit": "عليه (دين / آجل)",
   "transactionPayment": "سدد (قبض / سداد)",
-  "transactionCustomer": "العميل",
   "transactionChooseCustomer": "اختر العميل",
   "transactionChange": "تغيير",
   "transactionAmount": "المبلغ المطلوب تقييده",
@@ -222,11 +234,7 @@
   "transactionDate": "تاريخ الحركة",
   "transactionNote": "ملاحظة أو صنف البضاعة (اختياري)",
   "transactionSave": "حفظ الحركة في الدفتر",
-  "transactionMockNotice": "للمعاينة فقط — لن تُحفظ الحركات.",
-  "transactionMockHistory": "سجل تجريبي — ليس معاملات هذا العميل",
   "transactionHistory": "سجل المعاملات",
-  "transactionSampleCredit": "مشتريات بقالة",
-  "transactionSamplePayment": "دفعة نقدية",
   "transactionBalance": "الرصيد",
   "transactionBackspace": "حذف رقم",
   "transactionSaveError": "تعذر حفظ الحركة. تحقق من العميل والمبلغ وحاول مرة أخرى.",
@@ -243,19 +251,21 @@
   "transactionDeletedMessage": "تم حذف الحركة مع الاحتفاظ بسجل التدقيق.",
   "transactionNotFound": "الحركة غير موجودة.",
   "transactionCount": "{count} حركات",
-  "@transactionCount": {"placeholders": {"count": {"type": "int"}}},
+  "@transactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "transactionHistoryEmpty": "لا توجد حركات بعد.",
   "transactionHistoryError": "تعذر تحميل الحركات أو تعديلها. حاول مرة أخرى.",
   "transactionBalanceUnavailable": "الرصيد أكبر من أن يُعرض",
   "transactionDeleteMessage": "هل تريد حذف هذه الحركة؟ ستُحفظ قيمها السابقة في سجل التدقيق.",
-  "transactionHistoryCount": "{count} حركات تجريبية",
-  "@transactionHistoryCount": {"placeholders": {"count": {"type": "int"}}},
   "transactionCreditBadge": "عليه",
   "transactionPaymentBadge": "سدد",
   "transactionEditAction": "تعديل",
   "transactionDeleteAction": "حذف",
-  "transactionSampleCreditNote": "مشتريات بقالة",
-  "transactionSamplePaymentNote": "مقبوضات كاش",
   "dashboardTitle": "دفتر الحسابات",
   "dashboardSubtitle": "الرئيسية",
   "dashboardGreetingMorning": "صباح الخير يا معلم،",
@@ -263,7 +273,13 @@
   "dashboardGreetingEvening": "مساء الخير يا معلم،",
   "dashboardTotalOwed": "إجمالي اللي على العملاء",
   "dashboardDebtorCount": "{count} عميل عليهم رصيد مستحق",
-  "@dashboardDebtorCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dashboardDebtorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardTodayCollections": "تحصيلات اليوم",
   "dashboardRegisterTransaction": "تسجيل حركة",
   "dashboardNewCustomer": "عميل جديد",
@@ -272,7 +288,16 @@
   "dashboardRecentActivity": "آخر الحركات",
   "dashboardUpdatedLive": "محدث لحظيًا",
   "dashboardActivityDate": "{day}، {time}",
-  "@dashboardActivityDate": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardActivityDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardTipTitle": "دفترك مضبوط ومحمي",
   "dashboardTipMessage": "سجل كل قرش أول بأول عشان حسابك وحق زباينك ما يضيعش.",
   "statementTitle": "كشف حساب العميل",
@@ -291,14 +316,34 @@
   "statementSettledHint": "لا يوجد رصيد مستحق",
   "statementCreditBalanceHint": "رصيد لصالح العميل",
   "statementPeriodCredit": "إجمالي الآجل للفترة: {amount}",
-  "@statementPeriodCredit": {"placeholders": {"amount": {"type": "String"}}},
+  "@statementPeriodCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statementPeriodPayment": "إجمالي السداد للفترة: {amount}",
-  "@statementPeriodPayment": {"placeholders": {"amount": {"type": "String"}}},
+  "@statementPeriodPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "statementPreviewTitle": "معاينة الرسالة قبل الإرسال للعميل",
   "statementPreviewSubtitle": "يمكنك مراجعة البنود والمبالغ قبل مشاركتها مع العميل.",
-  "statementMockNotice": "كشف تجريبي — ليس من بيانات هذا العميل. التصفية والمشاركة والنسخ غير متاحة في هذه المعاينة.",
   "statementGeneratedAt": "بتاريخ: {date} • {time}",
-  "@statementGeneratedAt": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@statementGeneratedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statementBalance": "إجمالي الحساب المستحق (عليه)",
   "statementBalanceHint": "مطلوب سداد المبلغ أو دفعة منه",
   "statementRangeAll": "كل الفترات",
@@ -307,21 +352,23 @@
   "statementRangeCustom": "فترة مخصصة",
   "statementEntriesTitle": "حركات الحساب",
   "statementFooter": "شكرًا لتعاملكم معنا، نسعد بخدمتكم دائمًا.",
-  "statementWhatsApp": "إرسال عبر واتساب",
   "statementCopy": "نسخ النص",
   "statementShareHint": "مشاركة صور كشف الحساب. اختر واتساب أو تطبيقًا آخر ثم أرسل.",
   "statementImageTitle": "كشف حساب",
   "statementImageShare": "مشاركة صورة كشف الحساب",
   "statementImageFooter": "تم إنشاء كشف الحساب بواسطة دفتري",
   "statementImagePage": "{page} / {total}",
-  "@statementImagePage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "@statementImagePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "statementShareWithCustomer": "مشاركة كشف الحساب مع العميل",
-  "statementSampleCustomer": "الحاج محمود الشناوي",
-  "statementSampleCredit1": "سكر وزيت كرتونة",
-  "statementSampleCredit2": "جبنة بيضاء 2 كجم",
-  "statementSampleCredit3": "طلبات تموين منزلية",
-  "statementSamplePayment1": "دفعة نقدية باليد",
-  "statementSamplePayment2": "تحويل فودافون كاش",
   "authLoginTitle": "تسجيل الدخول",
   "authRegisterTitle": "إنشاء حساب جديد",
   "authForgotTitle": "استعادة كلمة المرور",
@@ -335,7 +382,13 @@
   "authForgotSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
   "authVerifyHeading": "تحقق من بريدك",
   "authVerifySubtitle": "أرسلنا رابط تأكيد إلى {email}. افتحه لتفعيل حسابك.",
-  "@authVerifySubtitle": {"placeholders": {"email": {"type": "String"}}},
+  "@authVerifySubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authVerifyGenericSubtitle": "افتح رابط التأكيد في بريدك الإلكتروني لتفعيل حسابك.",
   "authUpdateHeading": "اختر كلمة مرور جديدة",
   "authUpdateSubtitle": "اختر كلمة مرور جديدة لحسابك.",
@@ -362,21 +415,22 @@
   "authOfflineNote": "التسجيل يتيح لك النسخ الاحتياطي الآمن الاختياري للمساعدة في حماية دفترك عند سرقة الهاتف أو تلفه.",
   "authContinueOffline": "المتابعة كدفتر محلي (لاحقًا)",
   "authContinueOfflineHint": "يمكنك متابعة استخدام الدفتر محليًا والنسخ لاحقًا.",
-  "authLoginMockNotice": "معاينة فقط — تسجيل الدخول غير متاح بعد.",
-  "authRegisterMockNotice": "معاينة فقط — إنشاء الحساب غير متاح بعد.",
   "authSendResetLink": "إرسال رابط الاستعادة",
   "authResetSentTitle": "تحقق من بريدك",
   "authResetSentMessage": "أرسلنا رابط إعادة تعيين كلمة المرور إلى {email}.",
-  "@authResetSentMessage": {"placeholders": {"email": {"type": "String"}}},
+  "@authResetSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authBackToLogin": "العودة لتسجيل الدخول",
-  "authForgotMockNotice": "معاينة فقط — لن يُرسل أي بريد.",
   "authResendVerification": "إعادة إرسال رابط التأكيد",
   "authResendSent": "تم إرسال رابط التأكيد مرة أخرى.",
   "authVerifiedAction": "تحققت من بريدي",
-  "authVerifyMockNotice": "معاينة فقط — تأكيد البريد غير متاح بعد.",
   "authNewPassword": "كلمة المرور الجديدة",
   "authUpdatePasswordAction": "حفظ كلمة المرور",
-  "authUpdateMockNotice": "معاينة فقط — تحديث كلمة المرور غير متاح بعد.",
   "authPasswordMismatch": "كلمتا المرور غير متطابقتين",
   "authShopNameRequired": "أدخل اسم المحل",
   "authLinkDialogTitle": "ربط الدفتر بحسابك؟",
@@ -389,12 +443,17 @@
   "authAccountCreate": "إنشاء حساب",
   "authAccountLinkedTitle": "تم ربط الدفتر",
   "authAccountLinkedTo": "مرتبط بـ {email}",
-  "@authAccountLinkedTo": {"placeholders": {"email": {"type": "String"}}},
+  "@authAccountLinkedTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "authAccountVerified": "مؤكد",
   "authAccountEmailUnverified": "البريد غير مؤكد",
   "authAccountSignOut": "تسجيل الخروج",
   "authAccountLocalOnly": "بياناتك محلية على هذا الجهاز",
-  "authAccountMockNotice": "معاينة فقط — الحساب غير متصل بعد.",
   "authAccountSignOutMessage": "تسجيل الخروج؟ لن يتم حذف بيانات الدفتر المحلي.",
   "authErrorAccountMismatch": "دفتر هذا الجهاز مرتبط بحساب آخر. سجّل الدخول بالحساب الأصلي للمتابعة.",
   "authErrorAuth": "تعذر تسجيل الدخول. تأكد من البريد الإلكتروني وكلمة المرور وحاول مرة أخرى.",
@@ -418,10 +477,25 @@
   "backupStatusFailed": "فشل النسخ",
   "backupStatusUpToDate": "متصل وآمن",
   "backupLastConfirmed": "آخر نسخة: {day} {time}",
-  "@backupLastConfirmed": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@backupLastConfirmed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "backupNeverConfirmed": "لا توجد نسخة بعد",
   "backupPendingChanges": "{count, plural, =0{لا توجد تغييرات معلقة} =1{تغيير واحد بانتظار النسخ} =2{تغييران بانتظار النسخ} few{{count} تغييرات بانتظار النسخ} many{{count} تغييرًا بانتظار النسخ} other{{count} تغيير بانتظار النسخ}}",
-  "@backupPendingChanges": {"placeholders": {"count": {"type": "int"}}},
+  "@backupPendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupFailedHint": "لم تكتمل المحاولة الأخيرة. نسختك السابقة محفوظة.",
   "backupFailedFirstHint": "لم تكتمل محاولة النسخ. دفترك المحلي محفوظ بأمان على هذا الجهاز.",
   "backupPreviewBanner": "معاينة — النسخ الاحتياطي السحابي غير متصل بعد.",
@@ -457,26 +531,36 @@
   "restoreConfirmedAt": "نسخة مؤكدة: {day} {time}",
   "@restoreConfirmedAt": {
     "placeholders": {
-      "day": {"type": "String"},
-      "time": {"type": "String"}
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "restoreCustomersCount": "{count, plural, =0{0 عملاء} =1{عميل واحد} =2{عميلان} few{{count} عملاء} many{{count} عميلًا} other{{count} عميل}}",
   "@restoreCustomersCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreTransactionsCount": "{count, plural, =0{0 حركات} =1{حركة واحدة} =2{حركتان} few{{count} حركات} many{{count} حركة} other{{count} حركة}}",
   "@restoreTransactionsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreHistoryCount": "{count, plural, =0{0 سجلات محذوفة أو تدقيق} =1{سجل محذوف أو تدقيق واحد} =2{سجلان محذوفان أو تدقيق} few{{count} سجلات محذوفة أو تدقيق} many{{count} سجلًا محذوفًا أو تدقيق} other{{count} سجل محذوف أو تدقيق}}",
   "@restoreHistoryCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "restoreZeroRowsSnapshotNote": "تحتوي هذه النسخة المؤكدة على دفتر فارغ (0 سجلات).",
@@ -558,7 +642,9 @@
   "deleteAccountPendingRecordedChoice": "الخيار المحلي المسجل: {choice}",
   "@deleteAccountPendingRecordedChoice": {
     "placeholders": {
-      "choice": {"type": "String"}
+      "choice": {
+        "type": "String"
+      }
     }
   },
   "deleteAccountPendingRetryButton": "إكمال حذف الحساب",
@@ -568,7 +654,6 @@
   "deleteAccountErrorUnconfirmed": "تعذر تأكيد حذف الحساب مع الخادم. بياناتك المحلية سليمة ولم تتغير. أعد الاتصال وحاول مرة أخرى لإكمال اختيارك المسجل.",
   "deleteAccountUnavailableMessage": "سجّل الدخول إلى حساب مهيأ لحذفه.",
   "settingsAboutAppTitle": "عن دفتري",
-  "settingsAboutAppSubtitle": "نبذة عن التطبيق والإصدار والتواصل مع الدعم",
   "settingsPrivacyPolicyTitle": "سياسة الخصوصية",
   "settingsPrivacyPolicySubtitle": "كيف يتعامل دفتري مع بياناتك ويحتفظ بها ويحذفها",
   "aboutTitle": "عن دفتري",
@@ -584,7 +669,9 @@
   "aboutEmailLaunchError": "لا يوجد تطبيق بريد إلكتروني مهيأ على هذا الجهاز. يمكنك نسخ {email} بدلاً من ذلك.",
   "@aboutEmailLaunchError": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "aboutEmailSubject": "دعم تطبيق دفتري",
@@ -593,7 +680,9 @@
   "privacyPolicyMeta": "إصدار السياسة {version} • متاحة بدون إنترنت",
   "@privacyPolicyMeta": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
   "privacyPolicyOverviewTitle": "التزام بالعمل بدون إنترنت",
@@ -625,7 +714,9 @@
   "privacyPolicyContactBody": "للاستفسارات المتعلقة بالخصوصية أو طلبات حذف الحساب عبر البريد الإلكتروني، تواصل معنا على {email}.",
   "@privacyPolicyContactBody": {
     "placeholders": {
-      "email": {"type": "String"}
+      "email": {
+        "type": "String"
+      }
     }
   },
   "privacyPolicyDeletionEmailSubject": "طلب حذف حساب دفتري",
