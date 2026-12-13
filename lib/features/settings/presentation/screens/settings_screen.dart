@@ -10,6 +10,7 @@ import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 import '../widgets/about_section.dart';
 import '../widgets/language_tile.dart';
+import '../widgets/seasonal_icon_tile.dart';
 import '../widgets/settings_section_card.dart';
 import '../widgets/theme_mode_selector.dart';
 import '../../../auth/widgets/account_settings_section.dart';
@@ -50,7 +51,16 @@ class SettingsScreen extends StatelessWidget {
           SizedBox(height: AppSpacing.settingsSectionGap),
           SettingsSectionCard(
             title: context.l10n.settingsAppearanceTitle,
-            child: const ThemeModeSelector(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ThemeModeSelector(),
+                SizedBox(height: AppSpacing.md),
+                const Divider(height: 1),
+                SizedBox(height: AppSpacing.xs),
+                const SeasonalIconTile(),
+              ],
+            ),
           ),
           SizedBox(height: AppSpacing.settingsSectionGap),
           SettingsSectionCard(

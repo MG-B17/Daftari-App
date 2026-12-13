@@ -99,6 +99,8 @@
   "settingsThemeDark": "داكن",
   "settingsThemeSystem": "النظام",
   "settingsAppearanceCaption": "الوضع الفاتح مصمم بألوان دفتر الحسابات التقليدي ليناسب ضوء الشمس",
+  "settingsSeasonalIconTitle": "أيقونة التطبيق الموسمية",
+  "settingsSeasonalIconDescription": "عرض أيقونة رمضان خلال شهر رمضان والعودة تلقائيًا للأيقونة الافتراضية بعد انتهائه.",
   "settingsLanguageTitle": "لغة التطبيق",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "الإنجليزية",

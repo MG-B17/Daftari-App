@@ -288,6 +288,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'الوضع الفاتح مصمم بألوان دفتر الحسابات التقليدي ليناسب ضوء الشمس';
 
   @override
+  String get settingsSeasonalIconTitle => 'أيقونة التطبيق الموسمية';
+
+  @override
+  String get settingsSeasonalIconDescription =>
+      'عرض أيقونة رمضان خلال شهر رمضان والعودة تلقائيًا للأيقونة الافتراضية بعد انتهائه.';
+
+  @override
   String get settingsLanguageTitle => 'لغة التطبيق';
 
   @override

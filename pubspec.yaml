@@ -103,6 +103,7 @@ flutter:
     - assets/lottie/Transaction_Added_Ledger_Entry_v1.json
     - assets/lottie/Not Found.json
     - assets/lottie/splash_icon.json
+    - shorebird.yaml
   fonts:
     - family: Cairo
       fonts:
