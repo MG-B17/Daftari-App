@@ -55,7 +55,7 @@
             android:name=".RamadanLauncherAlias"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ramadan"
+            android:icon="@mipmap/ic_launcher"
             android:label="Daftari"
             android:targetActivity=".MainActivity">
             <intent-filter>

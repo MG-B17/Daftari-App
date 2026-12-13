@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_links.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/services/external_links/external_link_feedback.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../data/services/app_version_service.dart';
 import 'settings_icon_box.dart';
@@ -72,17 +74,43 @@ class _AboutSectionState extends State<AboutSection> {
             ),
             Divider(height: AppSpacing.md),
             ListTile(
-              key: const ValueKey('settings-privacy-policy-tile'),
+              key: const ValueKey('settings-contact-support-tile'),
               contentPadding: EdgeInsets.zero,
-              leading: const SettingsIconBox(icon: Icons.privacy_tip_outlined),
-              title: Text(l10n.settingsPrivacyPolicyTitle),
-              subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+              leading: const SettingsIconBox(
+                icon: Icons.support_agent_outlined,
+              ),
+              title: Text(l10n.settingsContactSupportTitle),
+              subtitle: const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(AppLinks.supportEmail),
+                ),
+              ),
               trailing: Icon(
                 chevron,
                 size: AppSpacing.iconSmall,
                 color: context.colorScheme.onSurfaceVariant,
               ),
-              onTap: () => context.push(AppRoutes.settingsPrivacyPolicy),
+              onTap: () => unawaited(sendSupportEmailWithFeedback(context)),
+            ),
+            Divider(height: AppSpacing.md),
+            ListTile(
+              key: const ValueKey('settings-licenses-tile'),
+              contentPadding: EdgeInsets.zero,
+              leading: const SettingsIconBox(icon: Icons.description_outlined),
+              title: Text(l10n.settingsOpenSourceLicensesTitle),
+              subtitle: Text(l10n.settingsOpenSourceLicensesSubtitle),
+              trailing: Icon(
+                chevron,
+                size: AppSpacing.iconSmall,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appTitle,
+                applicationVersion: _version.versionName,
+              ),
             ),
           ],
         ),

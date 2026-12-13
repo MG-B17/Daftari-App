@@ -18,6 +18,7 @@ import '../../../widgets/auth_header.dart';
 import '../../../widgets/auth_note.dart';
 import '../../../widgets/auth_offline_footer.dart';
 import '../../../widgets/auth_password_field.dart';
+import '../../../widgets/auth_privacy_consent_line.dart';
 import '../../../widgets/auth_switch_prompt.dart';
 import '../cubit/login_cubit.dart';
 import '../cubit/login_state.dart';
@@ -117,6 +118,11 @@ class _LoginFormState extends State<LoginForm> {
                   fullWidth: true,
                   isLoading: busy,
                   onPressed: _submit,
+                ),
+                SizedBox(height: AppSpacing.xs),
+                const AuthPrivacyConsentLine(
+                  key: ValueKey('auth-login-privacy-consent'),
+                  isSignUp: false,
                 ),
               ],
             ),

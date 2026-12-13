@@ -1,57 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/seasonal_icon/seasonal_icon_service.dart';
+import '../../../../core/services/seasonal_icon/seasonal_icon_type.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 
 class SplashBranding extends StatelessWidget {
-  const SplashBranding({super.key});
+  const SplashBranding({super.key, this.iconType});
 
-  static const assetPath = 'assets/lottie/splash_icon.json';
-  static const _animatedScale = 1.45;
-  static const _animatedOffsetXFactor = 0.022;
-  static const _animatedOffsetYFactor = 0.072;
+  static const standardAssetPath = 'assets/icons/daftari-app-icon.png';
+  static const ramadanAssetPath = 'assets/icons/ramadan-app-icon.png';
+
+  final SeasonalIconType? iconType;
+
+  SeasonalIconType _resolveIconType() {
+    if (iconType != null) return iconType!;
+    if (sl.isRegistered<SeasonalIconService>()) {
+      return sl<SeasonalIconService>().resolveIcon();
+    }
+    return SeasonalIconType.standard;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final logoSize = AppSpacing.splashLogoSize;
     final borderRadius = BorderRadius.circular(AppSpacing.pillRadius);
-    final staticLogo = Image.asset(
-      'assets/icons/app_icon_foreground.png',
-      width: AppSpacing.splashLogoImageSize,
-      height: AppSpacing.splashLogoImageSize,
-      excludeFromSemantics: true,
-    );
-
-    final logoVisual = reduceMotion
-        ? staticLogo
-        : Lottie.asset(
-            assetPath,
-            width: logoSize,
-            height: logoSize,
-            fit: BoxFit.contain,
-            repeat: false,
-            delegates: LottieDelegates(
-              values: [
-                ValueDelegate.opacity(const ['wordmark'], value: 0),
-              ],
-            ),
-            frameBuilder: (_, child, composition) => composition == null
-                ? staticLogo
-                : Transform.scale(
-                    scale: _animatedScale,
-                    child: Transform.translate(
-                      offset: Offset(
-                        logoSize * _animatedOffsetXFactor,
-                        logoSize * _animatedOffsetYFactor,
-                      ),
-                      child: child,
-                    ),
-                  ),
-            errorBuilder: (_, _, _) => staticLogo,
-          );
+    final assetPath = _resolveIconType() == SeasonalIconType.ramadan
+        ? ramadanAssetPath
+        : standardAssetPath;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppSpacing.lg),
@@ -69,7 +47,13 @@ class SplashBranding extends StatelessWidget {
                 height: logoSize,
                 color: context.appColors.brand,
                 alignment: Alignment.center,
-                child: logoVisual,
+                child: Image.asset(
+                  assetPath,
+                  width: logoSize,
+                  height: logoSize,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
               ),
             ),
           ),

@@ -18,6 +18,7 @@ import '../../../widgets/auth_header.dart';
 import '../../../widgets/auth_note.dart';
 import '../../../widgets/auth_offline_footer.dart';
 import '../../../widgets/auth_password_field.dart';
+import '../../../widgets/auth_privacy_consent_line.dart';
 import '../../../widgets/auth_switch_prompt.dart';
 import '../cubit/sign_up_cubit.dart';
 import '../cubit/sign_up_state.dart';
@@ -156,6 +157,11 @@ class _RegisterFormState extends State<RegisterForm> {
                   fullWidth: true,
                   isLoading: busy,
                   onPressed: _submit,
+                ),
+                SizedBox(height: AppSpacing.xs),
+                const AuthPrivacyConsentLine(
+                  key: ValueKey('auth-register-privacy-consent'),
+                  isSignUp: true,
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/services/external_links/external_link_feedback.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../../../core/widgets/app_error_dialog.dart';
 import '../../../../core/widgets/app_success_dialog.dart';
@@ -79,7 +80,7 @@ class _SecuritySettingsSectionState extends State<SecuritySettingsSection> {
       final settings = state.settings;
       final enabled = !state.busy && !state.locked;
       return SettingsSectionCard(
-        title: l10n.securityTitle,
+        title: l10n.settingsPrivacyAndSecurityTitle,
         child: Material(
           color: context.appColors.cardPaperSurface,
           child: Column(
@@ -184,6 +185,22 @@ class _SecuritySettingsSectionState extends State<SecuritySettingsSection> {
                           ),
                         ),
                       ),
+              ),
+              Divider(height: AppSpacing.md),
+              ListTile(
+                key: const ValueKey('settings-privacy-policy-tile'),
+                contentPadding: EdgeInsets.zero,
+                leading: const SettingsIconBox(
+                  icon: Icons.privacy_tip_outlined,
+                ),
+                title: Text(l10n.settingsPrivacyPolicyTitle),
+                subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+                trailing: Icon(
+                  Icons.open_in_new_rounded,
+                  size: AppSpacing.iconSmall,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+                onTap: () => unawaited(openPrivacyPolicyWithFeedback(context)),
               ),
             ],
           ),

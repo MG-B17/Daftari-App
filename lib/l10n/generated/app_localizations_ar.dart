@@ -266,6 +266,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSampleAmount => '250 ج.م';
 
   @override
+  String get onboardingQuickAmount50 => '+50';
+
+  @override
+  String get onboardingQuickAmount100 => '+100';
+
+  @override
+  String get onboardingQuickAmount200 => '+200';
+
+  @override
+  String get onboardingQuickAmount500 => '+500';
+
+  @override
+  String get onboardingQuickSaveAction => 'حفظ في الدفتر';
+
+  @override
+  String get onboardingSummaryCreditLabel => 'الآجل';
+
+  @override
+  String get onboardingSummaryCreditAmount => '1,200 ج.م';
+
+  @override
+  String get onboardingSummaryPaidLabel => 'السداد';
+
+  @override
+  String get onboardingSummaryPaidAmount => '750 ج.م';
+
+  @override
+  String get onboardingSummaryRemainingLabel => 'المتبقي';
+
+  @override
+  String get onboardingSummaryRemainingAmount => '450 ج.م';
+
+  @override
+  String get onboardingDemoCustomer1Initial => 'م';
+
+  @override
+  String get onboardingDemoCustomer1Name => 'محمود سالم';
+
+  @override
+  String get onboardingDemoCustomer1Balance => '300 ج.م';
+
+  @override
+  String get onboardingDemoCustomer2Initial => 'ن';
+
+  @override
+  String get onboardingDemoCustomer2Name => 'نادية حسن';
+
+  @override
+  String get onboardingDemoCustomer2Status => 'خالص';
+
+  @override
+  String get onboardingDemoCustomer3Initial => 'ك';
+
+  @override
+  String get onboardingDemoCustomer3Name => 'كريم عادل';
+
+  @override
+  String get onboardingDemoCustomer3Balance => '150 ج.م';
+
+  @override
+  String get onboardingOfflineBadge => 'يعمل بدون إنترنت';
+
+  @override
+  String get onboardingSecurityTitle => 'قفل بالرمز والبصمة';
+
+  @override
+  String get onboardingOptionalCloudBackup => 'نسخ سحابي اختياري';
+
+  @override
   String get onboardingStorageError => 'تعذر حفظ تفضيلك. حاول مرة أخرى.';
 
   @override
@@ -1855,4 +1924,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicyDeletionEmailSubject => 'طلب حذف حساب دفتري';
+
+  @override
+  String get settingsPrivacyAndSecurityTitle => 'الخصوصية والأمان';
+
+  @override
+  String get settingsRequestDeletionOnWeb => 'طلب الحذف عبر الويب';
+
+  @override
+  String get settingsRequestDeletionOnWebSubtitle =>
+      'فتح صفحة طلب حذف الحساب في المتصفح';
+
+  @override
+  String get settingsContactSupportTitle => 'تواصل مع الدعم';
+
+  @override
+  String get settingsOpenSourceLicensesTitle => 'تراخيص المصادر المفتوحة';
+
+  @override
+  String get settingsOpenSourceLicensesSubtitle =>
+      'عرض تراخيص المكتبات مفتوحة المصدر';
+
+  @override
+  String get supportEmailSubject => 'دعم تطبيق دفتري';
+
+  @override
+  String get externalLinkOpenError =>
+      'تعذر فتح الرابط. يمكنك نسخه بدلًا من ذلك.';
+
+  @override
+  String get copyLinkAction => 'نسخ الرابط';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط.';
+
+  @override
+  String get authSignUpPrivacyPrefix => 'بإنشاء حساب، فإنك توافق على ';
+
+  @override
+  String get authSignInPrivacyPrefix => 'بتسجيل الدخول، فإنك توافق على ';
+
+  @override
+  String get authPrivacyPolicyLink => 'سياسة الخصوصية';
 }

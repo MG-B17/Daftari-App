@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:daftariapp/core/constants/app_constants.dart';
-import 'package:daftariapp/core/theme/colors/app_colors.dart';
+import 'package:daftariapp/core/di/service_locator.dart';
+import 'package:daftariapp/core/services/seasonal_icon/seasonal_icon_service.dart';
+import 'package:daftariapp/core/services/seasonal_icon/seasonal_icon_type.dart';
 import 'package:daftariapp/core/theme/app_theme.dart';
+import 'package:daftariapp/core/theme/colors/app_colors.dart';
 import 'package:daftariapp/core/widgets/daftari_loading.dart';
 import 'package:daftariapp/features/splash/presentation/screens/splash_screen.dart';
 import 'package:daftariapp/features/splash/presentation/widgets/splash_branding.dart';
@@ -13,6 +16,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockSeasonalIconService extends Mock implements SeasonalIconService {}
 
 class _ControllableAssetBundle extends CachingAssetBundle {
   _ControllableAssetBundle({
@@ -45,6 +51,7 @@ Widget _app({
   required VoidCallback onFinished,
   bool hold = false,
   bool disableAnimations = false,
+  SeasonalIconType? iconType,
   AssetBundle? bundle,
 }) {
   Widget app = ScreenUtilInit(
@@ -63,7 +70,11 @@ Widget _app({
           child: appChild!,
         );
       },
-      home: SplashScreen(onFinished: onFinished, hold: hold),
+      home: SplashScreen(
+        onFinished: onFinished,
+        hold: hold,
+        iconType: iconType,
+      ),
     ),
   );
   if (bundle != null) {
@@ -95,6 +106,8 @@ Future<LottieComposition?> _waitForDecodedComposition(
 }
 
 void main() {
+  tearDown(() => sl.reset());
+
   for (final locale in [const Locale('ar'), const Locale('en')]) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       testWidgets(
@@ -135,9 +148,67 @@ void main() {
     }
   }
 
-  testWidgets('splash decodes local splash_icon and loading Lottie assets', (
-    tester,
-  ) async {
+  testWidgets(
+    'splash uses standard and Ramadan image icons without Lottie logo',
+    (tester) async {
+      final seasonal = _MockSeasonalIconService();
+      when(() => seasonal.resolveIcon()).thenReturn(SeasonalIconType.standard);
+      sl.registerSingleton<SeasonalIconService>(seasonal);
+
+      await tester.pumpWidget(
+        _app(
+          locale: const Locale('ar'),
+          mode: ThemeMode.light,
+          onFinished: () {},
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(SplashBranding),
+          matching: find.byType(RawLottie),
+        ),
+        findsNothing,
+      );
+      final standardImage = tester.widget<Image>(
+        find.descendant(
+          of: find.byType(SplashBranding),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(
+        (standardImage.image as AssetImage).assetName,
+        SplashBranding.standardAssetPath,
+      );
+
+      when(() => seasonal.resolveIcon()).thenReturn(SeasonalIconType.ramadan);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        _app(
+          locale: const Locale('ar'),
+          mode: ThemeMode.dark,
+          onFinished: () {},
+        ),
+      );
+      await tester.pump();
+
+      final ramadanImage = tester.widget<Image>(
+        find.descendant(
+          of: find.byType(SplashBranding),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(
+        (ramadanImage.image as AssetImage).assetName,
+        SplashBranding.ramadanAssetPath,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('splash decodes local loading Lottie asset', (tester) async {
     Lottie.cache.clear();
     await tester.pumpWidget(
       _app(
@@ -148,17 +219,11 @@ void main() {
     );
     await tester.pump();
 
-    final logoComposition = await _waitForDecodedComposition(
-      tester,
-      scope: find.byType(SplashBranding),
-    );
     final loaderComposition = await _waitForDecodedComposition(
       tester,
       scope: find.byType(DaftariLoading),
     );
 
-    expect(logoComposition, isNotNull);
-    expect(logoComposition!.durationFrames, greaterThan(0));
     expect(loaderComposition, isNotNull);
     expect(loaderComposition!.durationFrames, greaterThan(0));
     expect(tester.takeException(), isNull);
@@ -166,17 +231,13 @@ void main() {
   });
 
   testWidgets(
-    'splash shows static logo and hourglass while Lottie loads or fails',
+    'splash shows static image logo and hourglass while loader loads or fails',
     (tester) async {
       Lottie.cache.clear();
-      final pendingSplash = Completer<ByteData>();
       final pendingLoader = Completer<ByteData>();
       final bundle = _ControllableAssetBundle(
         fallback: rootBundle,
-        pendingAssets: {
-          SplashBranding.assetPath: pendingSplash,
-          DaftariLoading.assetPath: pendingLoader,
-        },
+        pendingAssets: {DaftariLoading.assetPath: pendingLoader},
       );
 
       await tester.pumpWidget(
@@ -198,16 +259,7 @@ void main() {
       );
       expect(find.byIcon(Icons.hourglass_top_rounded), findsOneWidget);
 
-      pendingSplash.complete(await rootBundle.load(SplashBranding.assetPath));
       pendingLoader.complete(await rootBundle.load(DaftariLoading.assetPath));
-
-      expect(
-        await _waitForDecodedComposition(
-          tester,
-          scope: find.byType(SplashBranding),
-        ),
-        isNotNull,
-      );
       expect(
         await _waitForDecodedComposition(
           tester,
@@ -224,7 +276,7 @@ void main() {
           mode: ThemeMode.dark,
           bundle: _ControllableAssetBundle(
             fallback: rootBundle,
-            corruptAssets: {SplashBranding.assetPath, DaftariLoading.assetPath},
+            corruptAssets: {DaftariLoading.assetPath},
           ),
           onFinished: () {},
         ),
