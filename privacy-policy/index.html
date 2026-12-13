@@ -436,9 +436,11 @@
                   موجود عند كل قراءة بعد مرور <strong>24 ساعة</strong> وتُزيله مهمة مجدولة في قاعدة البيانات تلقائيًا.
                 </li>
                 <li>
-                  <strong>تقارير الأعطال (Firebase Crashlytics):</strong> تتبع بيانات تشخيص الأعطال القياسية
-                  سياسات الاحتفاظ الخاصة بـ Firebase، بينما يزيل مسجّل التطبيق رسائل الأخطاء الخام وتتبعات المكدس
-                  وأسماء العملاء وأرقام الهواتف ومبالغ الدفتر قبل الإرسال.
+                  <strong>تقارير الأعطال (Firebase Crashlytics):</strong> تُفعَّل فقط في إصدارات
+                  النشر. تستخدم Firebase معرّف تثبيت Firebase ومعرّفًا منفصلًا لتثبيت Crashlytics
+                  لدعم تقارير الأعطال، وقد تشمل التقارير تتبّع الاستدعاءات الأصلية للأعطال وبيانات
+                  تشخيص الجلسة والجهاز والتطبيق وفق سياسات احتفاظ Firebase. يستبعد مسجّل دفتري
+                  رسالة الخطأ الأصلية وتتبّعها ولا يرفق أسماء العملاء أو أرقام هواتفهم أو مبالغ الدفتر.
                 </li>
                 <li>
                   <strong>رسائل الدعم عبر البريد الإلكتروني:</strong> تُستخدم رسائل طلب الحذف المرسلة إلى
@@ -551,10 +553,12 @@
                   as non-existent on every read and removed automatically by a scheduled database job.
                 </li>
                 <li>
-                  <strong>Crash reporting (Firebase Crashlytics):</strong> Standard Crashlytics SDK
-                  device and crash diagnostics follow Firebase's standard service retention policies.
-                  Daftari's app logger strips raw exception messages, stack traces, customer names,
-                  phone numbers, and ledger amounts before sending reports.
+                  <strong>Crash reporting (Firebase Crashlytics):</strong> Enabled only in release
+                  builds. Firebase uses a Firebase installation ID and a separate Crashlytics
+                  installation identifier to support crash reporting; reports may include native
+                  crash stack traces and session, device, and app diagnostics under Firebase's
+                  retention policies. Daftari's own logger strips the originating error message and
+                  stack trace and does not attach customer names, phone numbers, or ledger amounts.
                 </li>
                 <li>
                   <strong>Support email correspondence:</strong> Deletion emails sent to
@@ -638,10 +642,11 @@
       <section class="card">
         <h2>تقارير الأعطال (Firebase Crashlytics)</h2>
         <p>
-          تستخدم إصدارات النشر Firebase Crashlytics للإبلاغ عن الأخطاء غير المتوقعة وتحسين
-          الاستقرار. يقوم مسجّل التطبيق بإزالة رسائل الأخطاء الخام وتتبعات المكدس وأسماء العملاء
-          وأرقام الهواتف ومبالغ الدفتر قبل إرسال التقارير، بينما قد تجمع حزمة Crashlytics بيانات
-          تشخيص قياسية للجهاز والأعطال.
+          تُعطَّل تقارير الأعطال افتراضيًا وتُفعَّل فقط في إصدارات النشر لتحسين الاستقرار.
+          تستخدم Firebase معرّف تثبيت Firebase ومعرّفًا منفصلًا لتثبيت Crashlytics لدعم تقارير
+          الأعطال، وقد تشمل التقارير تتبّع الاستدعاءات الأصلية للأعطال وبيانات تشخيص الجلسة
+          والجهاز والتطبيق. يستبعد مسجّل دفتري رسالة الخطأ الأصلية وتتبّعها ولا يرفق أسماء
+          العملاء أو أرقام هواتفهم أو مبالغ الدفتر.
         </p>
       </section>
 
@@ -761,10 +766,12 @@
       <section class="card">
         <h2>Crash reporting (Firebase Crashlytics)</h2>
         <p>
-          Release builds use Firebase Crashlytics to report unexpected errors and improve stability.
-          Daftari's logger strips raw exception messages, stack traces, customer names, phone
-          numbers, and ledger amounts before sending reports, while the Crashlytics SDK may collect
-          standard device and crash diagnostics.
+          Crash reporting is disabled by default and enabled only in release builds to improve
+          stability. Firebase uses a Firebase installation ID and a separate Crashlytics
+          installation identifier to support crash reporting; reports may include native crash
+          stack traces and session, device, and app diagnostics. Daftari's own logger discards
+          the originating error message and stack trace and does not attach customer names,
+          phone numbers, or ledger amounts.
         </p>
       </section>
 

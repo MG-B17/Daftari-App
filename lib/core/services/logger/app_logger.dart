@@ -14,12 +14,20 @@ typedef CrashReporter = Future<void> Function(
 ///
 /// Raw errors (including their type, message, and stack) are discarded. A closed
 /// event vocabulary is safer than heuristic phone/amount redaction.
+///
+/// `firebase_crashlytics` substitutes `StackTrace.current` when passed
+/// `StackTrace.empty`, so a fixed non-sensitive placeholder stack is passed to
+/// prevent runtime reporting frames from being attached.
 class AppLogger {
   AppLogger({
     void Function(String)? output,
     this._crashReporter,
     this.enableCrashReporting = kReleaseMode,
   }) : _output = output ?? _debugOutput;
+
+  static final StackTrace sanitizedPlaceholderStack = StackTrace.fromString(
+    '#0      AppLogger.sanitized (package:daftariapp/sanitized.dart:1:1)',
+  );
 
   final void Function(String) _output;
   final CrashReporter? _crashReporter;
@@ -33,7 +41,7 @@ class AppLogger {
     try {
       await _crashReporter(
         const UnexpectedException(),
-        StackTrace.empty,
+        sanitizedPlaceholderStack,
         fatal: fatal,
       );
     } catch (_) {

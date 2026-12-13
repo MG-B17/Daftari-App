@@ -40,7 +40,14 @@ void main() {
       expect(reports.map((error) => error.toString()).toSet(), {
         'unexpected_error: An unexpected error occurred.',
       });
-      expect(stacks.every((stack) => stack.toString().isEmpty), isTrue);
+      expect(
+        stacks.every(
+          (stack) =>
+              stack == AppLogger.sanitizedPlaceholderStack &&
+              stack.toString().isNotEmpty,
+        ),
+        isTrue,
+      );
       expect(fatalFlags, [false, true]);
       final combined = '${output.join()}${reports.join()}${stacks.join()}';
       for (final private in [
@@ -53,9 +60,27 @@ void main() {
         'ج.م',
         'EGP',
         'PoisonError',
+        'app_logger_test.dart',
       ]) {
         expect(combined, isNot(contains(private)));
       }
+    },
+  );
+
+  test(
+    'default AppLogger never sends crash reports outside release mode',
+    () async {
+      var calls = 0;
+      final logger = AppLogger(
+        output: (_) {},
+        crashReporter: (error, stack, {required fatal}) async => calls++,
+      );
+      expect(logger.enableCrashReporting, isFalse);
+      await logger.recordError(
+        Exception('customer Mohamed 01099998888 owed 500 EGP'),
+        fatal: true,
+      );
+      expect(calls, 0);
     },
   );
 

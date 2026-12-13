@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart'
-    show PlatformDispatcher, kDebugMode, visibleForTesting;
+    show PlatformDispatcher, kDebugMode, kReleaseMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +33,10 @@ Future<void> runDaftariMain({void Function()? ensureBinding}) async {
   (ensureBinding ?? WidgetsFlutterBinding.ensureInitialized)();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await configureCrashlyticsCollection(
+    setCollectionEnabled:
+        FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled,
+  );
   await configureDependencies();
   final backupCubit = sl<BackupCubit>();
   final seasonalIconService = sl<SeasonalIconService>();
@@ -50,6 +55,14 @@ Future<void> runDaftariMain({void Function()? ensureBinding}) async {
     ),
   );
 }
+
+/// Enables Crashlytics collection strictly in release builds so debug and
+/// profile builds never transmit diagnostics.
+@visibleForTesting
+Future<void> configureCrashlyticsCollection({
+  required Future<void> Function(bool enabled) setCollectionEnabled,
+  bool isReleaseMode = kReleaseMode,
+}) => setCollectionEnabled(isReleaseMode);
 
 /// blocking the first frame, and mounts [app].
 @visibleForTesting
