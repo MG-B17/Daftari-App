@@ -368,6 +368,10 @@ class BackupChannelHandler private constructor(
             }
 
             "clearTestHooks" -> {
+                if (!BackupCoordinator.isDebuggable(context)) {
+                    result.error("FORBIDDEN", "Test hooks require a debug build", null)
+                    return
+                }
                 BackupCoordinator.clearTestHooks(
                     context = context,
                     ownerId = ownerId,
