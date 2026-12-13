@@ -195,9 +195,10 @@ class _AboutBrandCard extends StatelessWidget {
               color: context.appColors.brand,
               alignment: Alignment.center,
               child: Image.asset(
-                'assets/icons/app_icon_foreground.png',
-                width: AppSpacing.splashLogoImageSize,
-                height: AppSpacing.splashLogoImageSize,
+                'assets/icons/daftari-app-icon.png',
+                width: AppSpacing.authHeroSize,
+                height: AppSpacing.authHeroSize,
+                fit: BoxFit.cover,
                 excludeFromSemantics: true,
               ),
             ),
