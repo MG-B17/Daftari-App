@@ -1,11 +1,44 @@
 require "json"
 require "tempfile"
+require "uri"
 
 default_platform(:android)
 
 PROJECT_ROOT = File.expand_path("../..", __dir__)
 
 platform :android do
+
+  desc "Build and verify the production Play bundle registered with Shorebird"
+  lane :play_bundle do
+    url = ENV.fetch("SUPABASE_URL", "").strip
+    key = ENV.fetch("SUPABASE_ANON_KEY", "").strip
+    uri = URI.parse(url) rescue nil
+    unless uri.is_a?(URI::HTTPS) && uri.host && !uri.userinfo &&
+           !uri.query && !uri.fragment && !uri.host.include?("your-project-ref")
+      UI.user_error!("A production HTTPS SUPABASE_URL is required")
+    end
+    if key.empty? || key == "your-supabase-anon-key" || key.start_with?("sb_secret_")
+      UI.user_error!("A production Supabase client key is required")
+    end
+    unless key.match?(/\Asb_publishable_[A-Za-z0-9_-]+\z/)
+      require "base64"
+      parts = key.split(".")
+      claims = (JSON.parse(Base64.urlsafe_decode64(parts.fetch(1))) rescue {})
+      UI.user_error!("Expected an anon or publishable client key") unless parts.size == 3 && claims["role"] == "anon"
+    end
+    UI.user_error!("Play bundles require release signing") if ENV["FASTLANE_BUILD"] == "true"
+    Dir.chdir(PROJECT_ROOT) do
+      bundle = "build/app/outputs/bundle/release/app-release.aab"
+      UI.user_error!("Use a clean build directory to avoid verifying a stale bundle") if File.exist?(bundle)
+      Tempfile.create(["daftari-production-", ".json"]) do |defines|
+        defines.write(JSON.generate("SUPABASE_URL" => url, "SUPABASE_ANON_KEY" => key))
+        defines.flush
+        sh("shorebird", "release", "android", "--flutter-version=3.47.8", "--",
+           "--dart-define-from-file=#{defines.path}", log: false)
+      end
+      sh("bundle", "exec", "ruby", "tool/verify_play_bundle.rb", bundle)
+    end
+  end
 
   desc "Build APK and distribute to Firebase App Distribution and send email to testers"
   lane :firebase do
