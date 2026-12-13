@@ -332,13 +332,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الوضع الفاتح مصمم بألوان دفتر الحسابات التقليدي ليناسب ضوء الشمس';
 
   @override
-  String get settingsSeasonalIconTitle => 'أيقونة التطبيق الموسمية';
-
-  @override
-  String get settingsSeasonalIconDescription =>
-      'عرض أيقونة رمضان خلال شهر رمضان والعودة تلقائيًا للأيقونة الافتراضية بعد انتهائه.';
-
-  @override
   String get settingsLanguageTitle => 'لغة التطبيق';
 
   @override
@@ -1625,6 +1618,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteAccountErrorUnconfirmed =>
       'تعذر تأكيد حذف الحساب مع الخادم. بياناتك المحلية سليمة ولم تتغير. أعد الاتصال وحاول مرة أخرى لإكمال اختيارك المسجل.';
+
+  @override
+  String get deleteAccountErrorConfirmationExpired =>
+      'انتهت صلاحية طلب الحذف هذا بعد 24 ساعة، لذا لم يعد بإمكان التطبيق تأكيد ما إذا كان حسابك السحابي قد حُذف أم لا. لم يتم تعديل دفترك المحلي. ألغِ هذا الطلب المنتهي ثم جرّب تسجيل الدخول أو تواصل مع الدعم عند الحاجة.';
 
   @override
   String get deleteAccountUnavailableMessage =>

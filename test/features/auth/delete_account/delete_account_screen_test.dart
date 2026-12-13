@@ -315,4 +315,75 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'DeleteAccountScreen shows clear expiry message and disables retry after 24h expiry',
+    (tester) async {
+      final pending = PendingAccountDeletion(
+        requestId: 'req-expired',
+        confirmationToken: List.filled(64, 'a').join(),
+        userId: testUserA.id,
+        email: testUserA.email,
+        localChoice: AccountDeletionLocalChoice.eraseLocalLedger,
+        stage: PendingAccountDeletionStage.requestDispatched,
+        recordedAt: DateTime.utc(2026, 12, 7, 12),
+      );
+      final repo =
+          _FakeAccountDeletionRepository(
+              context: AccountDeletionContext(
+                isConfigured: true,
+                user: testUserA,
+                holdsAccountLedger: true,
+                hasLocalLedgerData: true,
+                customerCount: 1,
+                transactionCount: 1,
+                pendingChangesCount: 0,
+                hasAppLockEnabled: false,
+                pendingDeletion: pending,
+              ),
+            )
+            ..retryResult = Right(
+              AccountDeletionRequiresRetry(
+                pendingDeletion: pending,
+                reason: AccountDeletionRetryReason.confirmationExpired,
+              ),
+            );
+
+      final cubit = DeleteAccountCubit(repository: repo);
+      addTearDown(cubit.close);
+
+      await pumpAuthScreen(
+        tester,
+        const DeleteAccountScreen(),
+        providers: [BlocProvider<DeleteAccountCubit>.value(value: cubit)],
+        locale: 'en',
+      );
+
+      final retryButtonFinder = find.byKey(
+        const ValueKey('delete-account-retry-button'),
+      );
+      await tester.ensureVisible(retryButtonFinder);
+      await tester.tap(retryButtonFinder);
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(DeleteAccountScreen)),
+      )!;
+      expect(
+        find.text(l10n.deleteAccountErrorConfirmationExpired),
+        findsOneWidget,
+      );
+      expect(tester.widget<AppButton>(retryButtonFinder).onPressed, isNull);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.byKey(
+                const ValueKey('delete-account-cancel-pending-button'),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
 }

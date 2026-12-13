@@ -335,13 +335,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The light paper theme is designed to suit traditional ledgers in sunlight.';
 
   @override
-  String get settingsSeasonalIconTitle => 'Seasonal app icon';
-
-  @override
-  String get settingsSeasonalIconDescription =>
-      'Use the Ramadan icon during the Ramadan season and return to the standard icon automatically.';
-
-  @override
   String get settingsLanguageTitle => 'App language';
 
   @override
@@ -1633,6 +1626,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountErrorUnconfirmed =>
       'Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.';
+
+  @override
+  String get deleteAccountErrorConfirmationExpired =>
+      'This deletion request expired after 24 hours, so the app can no longer confirm whether your cloud account was deleted. Your local ledger was not modified. Cancel this expired request, then try signing in or contact support if needed.';
 
   @override
   String get deleteAccountUnavailableMessage =>

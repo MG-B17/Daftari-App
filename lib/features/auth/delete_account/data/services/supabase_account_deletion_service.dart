@@ -177,8 +177,14 @@ class SupabaseAccountDeletionService implements AccountDeletionCloudService {
     if (statusCode == 403 && errorCode == 'invalid_password') {
       return const CloudAccountDeletionInvalidPassword();
     }
+    if (statusCode == 403 && errorCode == 'forbidden') {
+      throw const AuthException();
+    }
     if (statusCode == 401) {
       return const CloudAccountDeletionUnauthorized();
+    }
+    if (statusCode >= 500 || statusCode == 0) {
+      throw const NetworkException();
     }
     throw const UnexpectedException();
   }
@@ -190,6 +196,9 @@ class SupabaseAccountDeletionService implements AccountDeletionCloudService {
     final errorCode = map?['error'];
     if (error.status == 403 && errorCode == 'invalid_password') {
       return const CloudAccountDeletionInvalidPassword();
+    }
+    if (error.status == 403 && errorCode == 'forbidden') {
+      throw const AuthException();
     }
     if (error.status == 401) {
       return const CloudAccountDeletionUnauthorized();

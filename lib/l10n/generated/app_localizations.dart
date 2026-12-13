@@ -710,18 +710,6 @@ abstract class AppLocalizations {
   /// **'The light paper theme is designed to suit traditional ledgers in sunlight.'**
   String get settingsAppearanceCaption;
 
-  /// No description provided for @settingsSeasonalIconTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Seasonal app icon'**
-  String get settingsSeasonalIconTitle;
-
-  /// No description provided for @settingsSeasonalIconDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Use the Ramadan icon during the Ramadan season and return to the standard icon automatically.'**
-  String get settingsSeasonalIconDescription;
-
   /// No description provided for @settingsLanguageTitle.
   ///
   /// In en, this message translates to:
@@ -2941,6 +2929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.'**
   String get deleteAccountErrorUnconfirmed;
+
+  /// No description provided for @deleteAccountErrorConfirmationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletion request expired after 24 hours, so the app can no longer confirm whether your cloud account was deleted. Your local ledger was not modified. Cancel this expired request, then try signing in or contact support if needed.'**
+  String get deleteAccountErrorConfirmationExpired;
 
   /// No description provided for @deleteAccountUnavailableMessage.
   ///
