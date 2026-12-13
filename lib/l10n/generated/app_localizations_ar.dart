@@ -1717,7 +1717,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicyCloudBullet1 =>
-      'إنشاء حساب (البريد الإلكتروني وكلمة المرور واسم المحل الاختياري) وتفعيل النسخ الاحتياطي السحابي أمر اختياري بالكامل.';
+      'يمكنك استخدام الدفتر المحلي كضيف دون إنشاء حساب. إنشاء حساب سحابي وتفعيل النسخ الاحتياطي أمر اختياري، لكن عند إنشاء حساب سحابي يتطلب التسجيل إدخال بريدك الإلكتروني وكلمة المرور واسم المحل.';
 
   @override
   String get privacyPolicyCloudBullet2 =>

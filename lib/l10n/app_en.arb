@@ -691,7 +691,7 @@
   "privacyPolicyLocalDataBullet2": "Contact access is optional and triggered only when you tap Import from contacts. Daftari reads only the single contact you pick and never scans or uploads your address book.",
   "privacyPolicyLocalDataBullet3": "Language, theme, and optional PIN/biometric lock settings stay on your device. PIN credentials are stored using Android secure storage, and biometric checks are handled by your device's operating system.",
   "privacyPolicyCloudTitle": "Optional Supabase account & cloud backups",
-  "privacyPolicyCloudBullet1": "Creating an account (email address, password, and optional shop name) and backing up your ledger are optional.",
+  "privacyPolicyCloudBullet1": "You can use the local ledger as a guest without an account. Creating a cloud account and enabling cloud backup are optional; to create a cloud account, enter your email address, password, and shop name.",
   "privacyPolicyCloudBullet2": "When signed in and linked, Daftari uploads your customers, transactions, audit history, and device-link metadata to Supabase to support backup, restore, and device transfer.",
   "privacyPolicyCloudBullet3": "Cloud records are scoped to your authenticated account using Row Level Security.",
   "privacyPolicySharingTitle": "Customer statement sharing",

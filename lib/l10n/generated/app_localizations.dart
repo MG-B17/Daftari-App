@@ -3095,7 +3095,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCloudBullet1.
   ///
   /// In en, this message translates to:
-  /// **'Creating an account (email address, password, and optional shop name) and backing up your ledger are optional.'**
+  /// **'You can use the local ledger as a guest without an account. Creating a cloud account and enabling cloud backup are optional; to create a cloud account, enter your email address, password, and shop name.'**
   String get privacyPolicyCloudBullet1;
 
   /// No description provided for @privacyPolicyCloudBullet2.

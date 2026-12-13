@@ -363,7 +363,7 @@
             </li>
             <li>
               استخدم العنوان: <strong>طلب حذف حساب دفتري</strong>، واذكر بريدك الإلكتروني المسجل
-              (ويمكنك ذكر اسم المحل المسجل في الحساب إن وُجد) للمساعدة في التحقق من ملكية الحساب.
+              (ويمكنك أيضًا ذكر اسم المحل المسجل في الحساب) للمساعدة في التحقق من ملكية الحساب.
             </li>
             <li>
               <strong>التحقق من ملكية الحساب:</strong> نتحقق من ملكية الحساب عبر البريد الإلكتروني المسجل
@@ -422,7 +422,7 @@
           <ul>
             <li>
               <strong>البيانات السحابية التي تُحذف نهائيًا:</strong> حساب المصادقة في Supabase (البريد الإلكتروني،
-              بيانات تسجيل الدخول، اسم المحل الاختياري، وإلغاء الجلسات النشطة)، وبيانات ربط الأجهزة والنسخ
+              بيانات تسجيل الدخول، اسم المحل المسجل، وإلغاء الجلسات النشطة)، وبيانات ربط الأجهزة والنسخ
               الاحتياطي ونقل الصلاحية السحابية، وجميع سجلات الدفتر المرفوعة في النسخ الاحتياطي السحابي
               (أسماء العملاء، أرقام الهواتف، الملاحظات والعناوين، حركات الآجل والمدفوعات، وسجل تدقيق التعديلات والحذف).
             </li>
@@ -430,9 +430,10 @@
               <strong>البيانات المحتفظ بها وفترات الاحتفاظ:</strong>
               <ul>
                 <li>
-                  <strong>سجل تأكيد الحذف المنقطع (في الحذف من داخل التطبيق):</strong> يُحفظ معرّف طلب عشوائي
-                  وتجزئة SHA-256 غير شخصية (بدون أي بيانات شخصية) على الخادم لمدة <strong>تصل إلى 24 ساعة</strong>
-                  فقط لإكمال تأكيد الحذف عند انقطاع الاتصال ثم يُزال تلقائيًا.
+                  <strong>سجل تأكيد الحذف المنقطع (في الحذف من داخل التطبيق):</strong> يُكتب سجل تأكيد
+                  خادمي مؤقت (معرّف طلب عشوائي وتجزئة SHA-256) قبل تنفيذ الحذف ثم يُعلَّم كمكتمل فور
+                  إزالة الحساب (دون أي معرّف حساب أو بيانات دفتر بعد الاكتمال). يُعامل هذا السجل كغير
+                  موجود عند كل قراءة بعد مرور <strong>24 ساعة</strong> وتُزيله مهمة مجدولة في قاعدة البيانات تلقائيًا.
                 </li>
                 <li>
                   <strong>تقارير الأعطال (Firebase Crashlytics):</strong> تتبع بيانات تشخيص الأعطال القياسية
@@ -474,7 +475,7 @@
             </li>
             <li>
               Use the subject <strong>Daftari Account Deletion Request</strong> and include your registered
-              email address (and optional shop name if set) so we can identify and verify your account.
+              email address (you may also include your registered shop name) so we can identify and verify your account.
             </li>
             <li>
               <strong>Ownership verification:</strong> We verify account ownership via your registered
@@ -534,7 +535,7 @@
           <ul>
             <li>
               <strong>Cloud data permanently deleted:</strong> Your Supabase authentication account
-              (email address, login credentials, optional shop name metadata, and active sessions),
+              (email address, login credentials, registered shop name metadata, and active sessions),
               cloud backup account/device-link credentials, backup batch metadata, device authority
               transfer records, and all cloud-backed ledger records (customer names, phone numbers,
               notes/addresses, credit and payment transactions, and transaction edit/delete audit logs).
@@ -543,10 +544,11 @@
               <strong>Data retained and retention periods:</strong>
               <ul>
                 <li>
-                  <strong>Interrupted in-app deletion confirmation record:</strong> A server-only,
-                  non-personal confirmation record (random request UUID and SHA-256 token hash with
-                  zero personal data) is retained for <strong>up to 24 hours</strong> solely to
-                  recover interrupted in-app deletion responses, then pruned automatically.
+                  <strong>Interrupted in-app deletion confirmation record:</strong> A server-only
+                  confirmation receipt (random request UUID and SHA-256 token hash) is written before
+                  deletion and marked completed immediately after account removal (storing no account ID
+                  or ledger data once completed). After <strong>24 hours</strong>, the receipt is treated
+                  as non-existent on every read and removed automatically by a scheduled database job.
                 </li>
                 <li>
                   <strong>Crash reporting (Firebase Crashlytics):</strong> Standard Crashlytics SDK
@@ -611,8 +613,8 @@
         <h2>حساب Supabase الاختياري والنسخ الاحتياطي السحابي</h2>
         <ul>
           <li>
-            إنشاء حساب (البريد الإلكتروني وكلمة المرور واسم المحل الاختياري) وتفعيل النسخ الاحتياطي
-            السحابي أمر اختياري بالكامل.
+            يمكنك استخدام الدفتر المحلي كضيف دون إنشاء حساب. إنشاء حساب سحابي وتفعيل النسخ الاحتياطي
+            أمر اختياري، لكن عند إنشاء حساب سحابي يتطلب التسجيل إدخال بريدك الإلكتروني وكلمة المرور واسم المحل.
           </li>
           <li>
             عند تسجيل الدخول وربط الدفتر، يرفع دفتري بيانات العملاء والحركات وسجل التدقيق
@@ -667,9 +669,9 @@
             وجميع سجلات النسخ السحابي المرتبطة به نهائيًا وفورًا.
           </li>
           <li>
-            <strong>استرداد الحذف المتوقف:</strong> يُحتفظ بتجزئة تأكيد غير شخصية (معرّف الطلب
-            وتجزئة SHA-256 بدون أي بيانات شخصية) لمدة تصل إلى 24 ساعة فقط لإكمال تأكيد الحذف
-            إذا انقطع الاتصال.
+            <strong>استرداد الحذف المتوقف:</strong> يُكتب سجل تأكيد خادمي مؤقت (معرّف طلب عشوائي
+            وتجزئة SHA-256، دون معرّف حساب أو بيانات دفتر بعد الاكتمال) قبل الحذف ويُعلَّم كمكتمل بعده؛
+            ويُعامل كغير موجود عند كل قراءة بعد 24 ساعة ثم يُحذف تلقائيًا عبر مهمة مجدولة في قاعدة البيانات.
           </li>
           <li>
             <strong>تقارير الأعطال وطلبات البريد:</strong> تخضع بيانات تشخيص Firebase Crashlytics
@@ -733,8 +735,9 @@
         <h2>Optional Supabase account &amp; cloud backups</h2>
         <ul>
           <li>
-            Creating an account (email address, password, and optional shop name) and backing up
-            your ledger are optional.
+            You can use the local ledger as a guest without an account. Creating a cloud account
+            and enabling cloud backup are optional; to create a cloud account, enter your email
+            address, password, and shop name.
           </li>
           <li>
             When signed in and linked, Daftari uploads your customers, transactions, audit history,
@@ -790,9 +793,11 @@
             account and cascaded cloud backup records are permanently deleted immediately.
           </li>
           <li>
-            <strong>Interrupted deletion recovery:</strong> A non-personal confirmation hash
-            (request ID and SHA-256 token hash with zero personal data) is retained for up to 24
-            hours solely to recover interrupted deletion responses.
+            <strong>Interrupted deletion recovery:</strong> A server-only confirmation receipt
+            (random request UUID and SHA-256 token hash, storing no account ID or ledger data once
+            completed) is written before deletion and marked completed afterward; after 24 hours it
+            is treated as non-existent on every read and deleted automatically by a scheduled
+            database job.
           </li>
           <li>
             <strong>Crash diagnostics and email requests:</strong> Firebase Crashlytics diagnostics
