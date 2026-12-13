@@ -43,6 +43,8 @@ import '../services/date/date_service.dart';
 import '../services/greeting/greeting_service.dart';
 import '../services/ledger_name/ledger_name_service.dart';
 import '../services/loacl_storage/local_storage_service.dart';
+import '../services/seasonal_icon/seasonal_icon_platform_bridge.dart';
+import '../services/seasonal_icon/seasonal_icon_service.dart';
 import '../services/session_commit_gate/session_commit_gate.dart';
 import '../services/image_exporter/widget_image_exporter.dart';
 import '../theme/theme_controller/theme_switcher_cubit.dart';
@@ -93,6 +95,21 @@ Future<void> configureDependencies() async {
   }
   if (!sl.isRegistered<ErrorHandler>()) {
     sl.registerLazySingleton<ErrorHandler>(() => ErrorHandler(sl<AppLogger>()));
+  }
+  if (!sl.isRegistered<SeasonalIconPlatformBridge>()) {
+    sl.registerLazySingleton<SeasonalIconPlatformBridge>(
+      MethodChannelSeasonalIconBridge.new,
+    );
+  }
+  if (!sl.isRegistered<SeasonalIconService>()) {
+    sl.registerLazySingleton<SeasonalIconService>(
+      () => SeasonalIconService(
+        dateService: sl<DateService>(),
+        localStorage: sl<LocalStorageService>(),
+        platformBridge: sl<SeasonalIconPlatformBridge>(),
+        errorHandler: sl<ErrorHandler>(),
+      ),
+    );
   }
   if (!sl.isRegistered<FlutterSecureStorage>()) {
     sl.registerLazySingleton<FlutterSecureStorage>(

@@ -10,6 +10,7 @@ import 'package:marionette_flutter/marionette_flutter.dart';
 import 'app.dart';
 import 'core/di/service_locator.dart';
 import 'core/services/logger/app_logger.dart';
+import 'core/services/seasonal_icon/seasonal_icon_service.dart';
 import 'core/theme/theme_controller/theme_switcher_cubit.dart';
 import 'features/auth/session/presentation/cubit/auth_session_cubit.dart';
 import 'features/backup/data/services/backup_background_worker.dart';
@@ -32,9 +33,11 @@ Future<void> main({bool useMarionetteBinding = false}) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await configureDependencies();
   final backupCubit = sl<BackupCubit>();
+  final seasonalIconService = sl<SeasonalIconService>();
   startDaftariApp(
     logger: sl<AppLogger>(),
     backupCubit: backupCubit,
+    seasonalIconService: seasonalIconService,
     app: DaftariApp(
       router: sl<GoRouter>(),
       settingsCubit: sl<SettingsCubit>(),
@@ -42,6 +45,7 @@ Future<void> main({bool useMarionetteBinding = false}) async {
       appLockCubit: sl<AppLockCubit>(),
       authSessionCubit: sl<AuthSessionCubit>(),
       backupCubit: backupCubit,
+      seasonalIconService: seasonalIconService,
     ),
   );
 }
@@ -52,6 +56,7 @@ void startDaftariApp({
   required AppLogger logger,
   required BackupCubit backupCubit,
   required Widget app,
+  SeasonalIconService? seasonalIconService,
   void Function(Widget) runAppCallback = runApp,
 }) {
   FlutterError.onError = (details) {
@@ -69,5 +74,6 @@ void startDaftariApp({
   };
 
   unawaited(backupCubit.initialize());
+  unawaited(seasonalIconService?.refresh());
   runAppCallback(app);
 }

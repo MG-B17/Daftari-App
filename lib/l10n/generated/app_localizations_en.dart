@@ -291,6 +291,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The light paper theme is designed to suit traditional ledgers in sunlight.';
 
   @override
+  String get settingsSeasonalIconTitle => 'Seasonal app icon';
+
+  @override
+  String get settingsSeasonalIconDescription =>
+      'Use the Ramadan icon during the Ramadan season and return to the standard icon automatically.';
+
+  @override
   String get settingsLanguageTitle => 'App language';
 
   @override

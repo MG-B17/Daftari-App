@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'core/constants/app_constants.dart';
 import 'core/animation/app_theme_transition.dart';
 import 'core/routing/app_router.dart';
+import 'core/services/seasonal_icon/seasonal_icon_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller/theme_switcher_cubit.dart';
 import 'core/theme/theme_controller/theme_switcher_state.dart';
@@ -30,6 +31,7 @@ class DaftariApp extends StatefulWidget {
     this.appLockCubit,
     this.authSessionCubit,
     this.backupCubit,
+    this.seasonalIconService,
   });
 
   final Locale locale;
@@ -40,6 +42,7 @@ class DaftariApp extends StatefulWidget {
   final AppLockCubit? appLockCubit;
   final AuthSessionCubit? authSessionCubit;
   final BackupCubit? backupCubit;
+  final SeasonalIconService? seasonalIconService;
 
   @override
   State<DaftariApp> createState() => _DaftariAppState();
@@ -64,6 +67,7 @@ class _DaftariAppState extends State<DaftariApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(widget.backupCubit?.onAppResumed());
+      unawaited(widget.seasonalIconService?.refresh());
     }
   }
 

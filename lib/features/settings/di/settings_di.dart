@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../core/errors/error_handler.dart';
 import '../../../core/services/loacl_storage/local_storage_service.dart';
+import '../../../core/services/seasonal_icon/seasonal_icon_service.dart';
 import '../data/repositories/settings_repository_impl.dart';
 import '../data/services/app_version_service.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -34,6 +35,7 @@ void registerSettingsDependencies(GetIt sl) {
         sl<GetSettingsUseCase>(),
         sl<ChangeLanguageUseCase>(),
         sl<ErrorHandler>(),
+        seasonalIconService: sl<SeasonalIconService>(),
       ),
       dispose: (cubit) => cubit.close(),
     );

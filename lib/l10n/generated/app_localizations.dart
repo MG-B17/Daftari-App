@@ -614,6 +614,18 @@ abstract class AppLocalizations {
   /// **'The light paper theme is designed to suit traditional ledgers in sunlight.'**
   String get settingsAppearanceCaption;
 
+  /// No description provided for @settingsSeasonalIconTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal app icon'**
+  String get settingsSeasonalIconTitle;
+
+  /// No description provided for @settingsSeasonalIconDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Ramadan icon during the Ramadan season and return to the standard icon automatically.'**
+  String get settingsSeasonalIconDescription;
+
   /// No description provided for @settingsLanguageTitle.
   ///
   /// In en, this message translates to:

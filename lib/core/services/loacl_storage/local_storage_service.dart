@@ -23,6 +23,7 @@ class LocalStorageService {
   static const _securityInitializedKey = 'securityInitialized';
   static const _autoLockKey = 'securityAutoLockTimeout';
   static const _securityRevisionKey = 'securityRevision';
+  static const _seasonalIconEnabledKey = 'seasonalIconEnabled';
 
   int get securityRevision {
     final value = _read(_securityRevisionKey);
@@ -82,6 +83,8 @@ class LocalStorageService {
 
   bool get onboardingCompleted => _read(_onboardingKey) == true;
 
+  bool get seasonalIconEnabled => _read(_seasonalIconEnabledKey) == true;
+
   Future<void> setLocaleCode(String value) async {
     if (value != 'ar' && value != 'en') throw const ValidationException();
     await _write(
@@ -101,6 +104,12 @@ class LocalStorageService {
     _onboardingKey,
     value,
     () => _preferences.setBool(_onboardingKey, value),
+  );
+
+  Future<void> setSeasonalIconEnabled(bool value) => _write(
+    _seasonalIconEnabledKey,
+    value,
+    () => _preferences.setBool(_seasonalIconEnabledKey, value),
   );
 
   Object? _read(String key) {

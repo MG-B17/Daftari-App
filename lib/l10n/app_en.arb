@@ -99,6 +99,8 @@
   "settingsThemeDark": "Dark",
   "settingsThemeSystem": "System",
   "settingsAppearanceCaption": "The light paper theme is designed to suit traditional ledgers in sunlight.",
+  "settingsSeasonalIconTitle": "Seasonal app icon",
+  "settingsSeasonalIconDescription": "Use the Ramadan icon during the Ramadan season and return to the standard icon automatically.",
   "settingsLanguageTitle": "App language",
   "settingsLanguageArabic": "Arabic",
   "settingsLanguageEnglish": "English",
