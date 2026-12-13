@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/routing/app_routes.dart';
+import '../../../../core/services/external_links/external_link_feedback.dart';
+import '../../../../core/services/external_links/external_link_service.dart';
 import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../data/services/app_version_service.dart';
@@ -19,11 +19,13 @@ class AboutScreen extends StatefulWidget {
   const AboutScreen({
     super.key,
     this.versionService,
+    this.linkService,
     this.launchExternalUrl = launchUrl,
     this.copyToClipboard,
   });
 
   final AppVersionService? versionService;
+  final ExternalLinkService? linkService;
   final ExternalUrlLauncher launchExternalUrl;
   final ClipboardWriter? copyToClipboard;
 
@@ -151,13 +153,22 @@ class _AboutScreenState extends State<AboutScreen> {
                 title: Text(l10n.settingsPrivacyPolicyTitle),
                 subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
                 trailing: Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
+                  Icons.open_in_new_rounded,
                   size: AppSpacing.iconSmall,
                   color: context.colorScheme.onSurfaceVariant,
                 ),
-                onTap: () => context.push(AppRoutes.settingsPrivacyPolicy),
+                onTap: () => unawaited(
+                  copyToClipboard == null
+                      ? openPrivacyPolicyWithFeedback(
+                          context,
+                          service: widget.linkService,
+                        )
+                      : openPrivacyPolicyWithFeedback(
+                          context,
+                          service: widget.linkService,
+                          copyToClipboard: copyToClipboard,
+                        ),
+                ),
               ),
             ),
           ),

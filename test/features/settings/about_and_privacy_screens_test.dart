@@ -1,10 +1,14 @@
 import 'package:daftariapp/app.dart';
+import 'package:daftariapp/core/config/app_links.dart';
 import 'package:daftariapp/core/constants/app_constants.dart';
 import 'package:daftariapp/core/di/service_locator.dart';
+import 'package:daftariapp/core/errors/app_exception.dart';
+import 'package:daftariapp/core/errors/app_failure.dart';
 import 'package:daftariapp/core/errors/error_handler.dart';
 import 'package:daftariapp/core/extensions/context_extensions.dart';
 import 'package:daftariapp/core/routing/app_router.dart';
 import 'package:daftariapp/core/routing/app_routes.dart';
+import 'package:daftariapp/core/services/external_links/external_link_service.dart';
 import 'package:daftariapp/core/services/loacl_storage/local_storage_service.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart';
@@ -18,12 +22,12 @@ import 'package:daftariapp/features/settings/domain/usecases/change_language_use
 import 'package:daftariapp/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:daftariapp/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:daftariapp/features/settings/presentation/screens/about_screen.dart';
-import 'package:daftariapp/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:daftariapp/features/settings/presentation/screens/settings_screen.dart';
 import 'package:daftariapp/features/settings/presentation/widgets/info_section_card.dart';
 import 'package:daftariapp/features/settings/presentation/widgets/support_email_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,6 +49,8 @@ class _StubVersionService extends AppVersionService {
 
 class _MockAuthSessionCubit extends Mock implements AuthSessionCubit {}
 
+class _MockExternalLinkService extends Mock implements ExternalLinkService {}
+
 typedef _Harness = ({
   GoRouter router,
   SettingsCubit settings,
@@ -61,6 +67,7 @@ Future<_Harness> _pumpApp(
   ThemeMode themeMode = ThemeMode.light,
   Size size = const Size(400, 900),
   AppVersionService? versionService,
+  ExternalLinkService? linkService,
   ExternalUrlLauncher? launchExternalUrl,
   AuthSessionCubit? authSessionCubit,
   String initialPath = AppRoutes.settings,
@@ -92,6 +99,13 @@ Future<_Harness> _pumpApp(
     sl.unregister<AppVersionService>();
   }
   sl.registerSingleton<AppVersionService>(resolvedVersion);
+
+  if (linkService != null) {
+    if (sl.isRegistered<ExternalLinkService>()) {
+      sl.unregister<ExternalLinkService>();
+    }
+    sl.registerSingleton<ExternalLinkService>(linkService);
+  }
 
   final router = AppRouter.create(
     localStorage: storage,
@@ -140,9 +154,16 @@ void main() {
   tearDown(() => sl.reset());
 
   testWidgets(
-    'guest can open About and Privacy Policy offline from Settings in Arabic RTL',
+    'guest can open About from Settings in Arabic RTL and launch live Privacy Policy URL',
     (tester) async {
-      final harness = await _pumpApp(tester, localeCode: 'ar');
+      final links = _MockExternalLinkService();
+      when(links.openPrivacyPolicy).thenAnswer((_) async => const Right(unit));
+
+      final harness = await _pumpApp(
+        tester,
+        localeCode: 'ar',
+        linkService: links,
+      );
 
       await _scrollTo(
         tester,
@@ -176,17 +197,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('about-privacy-policy-tile')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
-      expect(harness.router.state.uri.path, AppRoutes.settingsPrivacyPolicy);
-      final privacyContext = tester.element(find.byType(PrivacyPolicyScreen));
-      expect(Directionality.of(privacyContext), TextDirection.rtl);
-      expect(
-        find.text(privacyContext.l10n.privacyPolicyOverviewTitle),
-        findsOneWidget,
-      );
-
-      harness.router.pop();
-      await tester.pumpAndSettle();
+      verify(links.openPrivacyPolicy).called(1);
       expect(find.byType(AboutScreen), findsOneWidget);
 
       harness.router.pop();
@@ -197,7 +208,7 @@ void main() {
   );
 
   testWidgets(
-    'signed-in user can open Privacy Policy directly from Settings in English LTR dark mode',
+    'signed-in user opens live Privacy Policy from About in English LTR dark mode with copy fallback',
     (tester) async {
       final authCubit = _MockAuthSessionCubit();
       final authState = const AuthSessionState(
@@ -215,19 +226,40 @@ void main() {
       when(() => authCubit.stream)
           .thenAnswer((_) => const Stream<AuthSessionState>.empty());
 
-      final harness = await _pumpApp(
-        tester,
-        localeCode: 'en',
-        themeMode: ThemeMode.dark,
-        authSessionCubit: authCubit,
+      final links = _MockExternalLinkService();
+      when(links.openPrivacyPolicy).thenAnswer(
+        (_) async => const Left(AppFailure(AppErrorCode.unexpected)),
       );
+      final copiedTexts = <String>[];
 
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('settings-about-tile')),
+      await tester.pumpWidget(
+        DaftariApp(
+          locale: const Locale('en'),
+          themeMode: ThemeMode.dark,
+          router: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => AboutScreen(
+                  versionService: _StubVersionService(
+                    const AppVersionInfo(
+                      versionName: '1.3.0',
+                      buildNumber: '17',
+                    ),
+                  ),
+                  linkService: links,
+                  copyToClipboard: (text) async => copiedTexts.add(text),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
-      await tester.tap(find.byKey(const ValueKey('settings-about-tile')));
       await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(AboutScreen));
+      expect(Directionality.of(context), TextDirection.ltr);
+      expect(Theme.of(context).brightness, Brightness.dark);
 
       await _scrollTo(
         tester,
@@ -236,30 +268,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('about-privacy-policy-tile')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
-      final context = tester.element(find.byType(PrivacyPolicyScreen));
-      expect(Directionality.of(context), TextDirection.ltr);
-      expect(Theme.of(context).brightness, Brightness.dark);
-
-      final l10n = context.l10n;
-      for (final sectionKey in const [
-        'privacy-overview-card',
-        'privacy-local-data-card',
-        'privacy-cloud-card',
-        'privacy-sharing-card',
-        'privacy-crashlytics-card',
-        'privacy-shorebird-card',
-        'privacy-retention-card',
-        'privacy-deletion-card',
-        'privacy-contact-card',
-      ]) {
-        await _scrollTo(tester, find.byKey(ValueKey(sectionKey)));
-        expect(find.byKey(ValueKey(sectionKey)), findsOneWidget);
-      }
-      expect(find.text(l10n.privacyPolicyDeletionTitle), findsOneWidget);
-      expect(find.text(AppConstants.supportEmail), findsOneWidget);
-
-      await _dispose(tester, harness);
+      verify(links.openPrivacyPolicy).called(1);
+      expect(find.text(context.l10n.externalLinkOpenError), findsOneWidget);
+      await tester.tap(find.byType(SnackBarAction));
+      await tester.pumpAndSettle();
+      expect(copiedTexts, [AppLinks.privacyPolicy]);
     },
   );
 
@@ -332,80 +345,32 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Privacy Policy email fallback handles thrown launcher exception gracefully',
-    (tester) async {
-      final copiedTexts = <String>[];
+  testWidgets('About fits narrow RTL screen with enlarged text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await tester.pumpWidget(
-        DaftariApp(
-          locale: const Locale('ar'),
-          router: GoRouter(
-            routes: [
-              GoRoute(
-                path: '/',
-                builder: (_, _) => PrivacyPolicyScreen(
-                  launchExternalUrl: (_) async =>
-                      throw Exception('no mail app'),
-                  copyToClipboard: (text) async => copiedTexts.add(text),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+    final harness = await _pumpApp(
+      tester,
+      localeCode: 'ar',
+      size: const Size(320, 640),
+      initialPath: AppRoutes.settingsAbout,
+    );
+    expect(find.byType(AboutScreen), findsOneWidget);
+    await _scrollTo(
+      tester,
+      find.byKey(const ValueKey('about-privacy-policy-tile')),
+    );
+    expect(tester.takeException(), isNull);
 
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('privacy-send-email-button')),
-      );
-      await tester.tap(find.byKey(const ValueKey('privacy-send-email-button')));
-      await tester.pumpAndSettle();
-
-      final l10n = tester.element(find.byType(PrivacyPolicyScreen)).l10n;
-      expect(
-        find.text(l10n.aboutEmailLaunchError(AppConstants.supportEmail)),
-        findsOneWidget,
-      );
-      await tester.tap(find.byType(SnackBarAction));
-      await tester.pumpAndSettle();
-      expect(copiedTexts, [AppConstants.supportEmail]);
-    },
-  );
-
-  testWidgets(
-    'About and Privacy Policy fit narrow RTL screen with enlarged text',
-    (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-      final harness = await _pumpApp(
-        tester,
-        localeCode: 'ar',
-        size: const Size(320, 640),
-        initialPath: AppRoutes.settingsAbout,
-      );
-      expect(find.byType(AboutScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      harness.router.go(AppRoutes.settingsPrivacyPolicy);
-      await tester.pumpAndSettle();
-      expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('privacy-contact-card')),
-      );
-      expect(tester.takeException(), isNull);
-
-      await _dispose(tester, harness);
-    },
-  );
+    await _dispose(tester, harness);
+  });
 
   for (final size in const [Size(800, 1280), Size(1280, 800)]) {
     for (final locale in const ['ar', 'en']) {
       testWidgets(
-        'tablet ${size.width.toInt()}x${size.height.toInt()} $locale: About and Privacy Policy align symmetrically',
+        'tablet ${size.width.toInt()}x${size.height.toInt()} $locale: About aligns symmetrically',
         (tester) async {
           final harness = await _pumpApp(
             tester,
@@ -419,17 +384,6 @@ void main() {
           expect(
             aboutCardRect.left,
             closeTo(size.width - aboutCardRect.right, 0.1),
-          );
-          expect(tester.takeException(), isNull);
-
-          harness.router.go(AppRoutes.settingsPrivacyPolicy);
-          await tester.pumpAndSettle();
-          final privacyCardRect = tester.getRect(
-            find.byType(InfoSectionCard).first,
-          );
-          expect(
-            privacyCardRect.left,
-            closeTo(size.width - privacyCardRect.right, 0.1),
           );
           expect(tester.takeException(), isNull);
 
