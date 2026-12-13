@@ -44,6 +44,7 @@ import '../services/external_links/external_link_service.dart';
 import '../services/greeting/greeting_service.dart';
 import '../services/ledger_name/ledger_name_service.dart';
 import '../services/loacl_storage/local_storage_service.dart';
+import '../services/seasonal_icon/ramadan_calendar_service.dart';
 import '../services/seasonal_icon/seasonal_icon_platform_bridge.dart';
 import '../services/seasonal_icon/seasonal_icon_service.dart';
 import '../services/session_commit_gate/session_commit_gate.dart';
@@ -97,6 +98,11 @@ Future<void> configureDependencies() async {
   if (!sl.isRegistered<ErrorHandler>()) {
     sl.registerLazySingleton<ErrorHandler>(() => ErrorHandler(sl<AppLogger>()));
   }
+  if (!sl.isRegistered<RamadanCalendarService>()) {
+    sl.registerLazySingleton<RamadanCalendarService>(
+      () => RamadanCalendarService(now: sl<DateService>().now),
+    );
+  }
   if (!sl.isRegistered<SeasonalIconPlatformBridge>()) {
     sl.registerLazySingleton<SeasonalIconPlatformBridge>(
       MethodChannelSeasonalIconBridge.new,
@@ -105,7 +111,7 @@ Future<void> configureDependencies() async {
   if (!sl.isRegistered<SeasonalIconService>()) {
     sl.registerLazySingleton<SeasonalIconService>(
       () => SeasonalIconService(
-        dateService: sl<DateService>(),
+        calendar: sl<RamadanCalendarService>(),
         localStorage: sl<LocalStorageService>(),
         platformBridge: sl<SeasonalIconPlatformBridge>(),
         errorHandler: sl<ErrorHandler>(),
