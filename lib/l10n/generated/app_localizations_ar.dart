@@ -10,9 +10,6 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get securityTitle => 'الأمان';
-
-  @override
   String get securityBrandCaption => 'دفتري • حماية الدفتر';
 
   @override
@@ -20,10 +17,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get securityClearAll => 'مسح الكل';
-
-  @override
-  String get securityPreview =>
-      'معاينة للواجهة فقط — التطبيق غير مقفل. رمز التجربة: 1234.';
 
   @override
   String get securityPin => 'رمز قفل التطبيق';
@@ -100,14 +93,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتطلب الاستعادة قفل شاشة الجهاز. بدونه، لا يمكن إعادة تعيين الوصول إلا بإعادة تثبيت التطبيق، وقد يؤدي ذلك إلى فقدان دفتر الديون المحلي نهائيًا. لم تتغير أي بيانات.';
 
   @override
-  String get securityRecoveryPreview =>
-      'معاينة الاستعادة بقفل الجهاز؟ لن تُجرى مصادقة فعلية ولن يتغير أي رمز حقيقي.';
-
-  @override
-  String get securityBiometricPreview =>
-      'معاينة الفتح بالبصمة؟ لن تُجرى مصادقة فعلية.';
-
-  @override
   String get securityComplete => 'تم تحديث رمز القفل';
 
   @override
@@ -150,9 +135,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get securityDone => 'تم';
-
-  @override
   String get securityDeleteDigit => 'حذف آخر رقم';
 
   @override
@@ -165,13 +147,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashTagline => 'دفتر الآجل لمحلك';
-
-  @override
-  String get foundationReady => 'دفترك يبدأ من هنا';
-
-  @override
-  String get foundationDescription =>
-      'الأساس جاهز. سيظهر عملاؤك ومعاملاتك هنا في مرحلة لاحقة.';
 
   @override
   String get loading => 'جارٍ التحميل';
@@ -434,10 +409,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerImport => 'سحب من جهات الاتصال';
 
   @override
-  String get customerImportDescription =>
-      'اختيار سريع من سجل هاتفك لتوفير وقت الكتابة';
-
-  @override
   String get customerName => 'اسم العميل';
 
   @override
@@ -537,30 +508,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get customersSample1 => 'محمد عبد الفتاح';
-
-  @override
-  String get customersSample2 => 'أحمد الشناوي (ورشة)';
-
-  @override
-  String get customersSample3 => 'سامح البقال';
-
-  @override
-  String get customersSample4 => 'حسين النجار';
-
-  @override
-  String get customersSample5 => 'أم كريم (الخضار)';
-
-  @override
-  String get customersSample6 => 'إبراهيم الحداد';
-
-  @override
-  String get customersSample7 => 'علي السباك';
-
-  @override
-  String get customersComingSoon => 'قريباً في المهمة القادمة';
-
-  @override
   String get customerErrorDatabase =>
       'تعذر الوصول إلى بيانات العملاء. حاول مرة أخرى.';
 
@@ -642,9 +589,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionPayment => 'سدد (قبض / سداد)';
 
   @override
-  String get transactionCustomer => 'العميل';
-
-  @override
   String get transactionChooseCustomer => 'اختر العميل';
 
   @override
@@ -666,19 +610,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionSave => 'حفظ الحركة في الدفتر';
 
   @override
-  String get transactionMockNotice => 'للمعاينة فقط — لن تُحفظ الحركات.';
-
-  @override
-  String get transactionMockHistory => 'سجل تجريبي — ليس معاملات هذا العميل';
-
-  @override
   String get transactionHistory => 'سجل المعاملات';
-
-  @override
-  String get transactionSampleCredit => 'مشتريات بقالة';
-
-  @override
-  String get transactionSamplePayment => 'دفعة نقدية';
 
   @override
   String get transactionBalance => 'الرصيد';
@@ -748,11 +680,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'هل تريد حذف هذه الحركة؟ ستُحفظ قيمها السابقة في سجل التدقيق.';
 
   @override
-  String transactionHistoryCount(int count) {
-    return '$count حركات تجريبية';
-  }
-
-  @override
   String get transactionCreditBadge => 'عليه';
 
   @override
@@ -763,12 +690,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionDeleteAction => 'حذف';
-
-  @override
-  String get transactionSampleCreditNote => 'مشتريات بقالة';
-
-  @override
-  String get transactionSamplePaymentNote => 'مقبوضات كاش';
 
   @override
   String get dashboardTitle => 'دفتر الحسابات';
@@ -892,10 +813,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنك مراجعة البنود والمبالغ قبل مشاركتها مع العميل.';
 
   @override
-  String get statementMockNotice =>
-      'كشف تجريبي — ليس من بيانات هذا العميل. التصفية والمشاركة والنسخ غير متاحة في هذه المعاينة.';
-
-  @override
   String statementGeneratedAt(String date, String time) {
     return 'بتاريخ: $date • $time';
   }
@@ -925,9 +842,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statementFooter => 'شكرًا لتعاملكم معنا، نسعد بخدمتكم دائمًا.';
 
   @override
-  String get statementWhatsApp => 'إرسال عبر واتساب';
-
-  @override
   String get statementCopy => 'نسخ النص';
 
   @override
@@ -950,24 +864,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statementShareWithCustomer => 'مشاركة كشف الحساب مع العميل';
-
-  @override
-  String get statementSampleCustomer => 'الحاج محمود الشناوي';
-
-  @override
-  String get statementSampleCredit1 => 'سكر وزيت كرتونة';
-
-  @override
-  String get statementSampleCredit2 => 'جبنة بيضاء 2 كجم';
-
-  @override
-  String get statementSampleCredit3 => 'طلبات تموين منزلية';
-
-  @override
-  String get statementSamplePayment1 => 'دفعة نقدية باليد';
-
-  @override
-  String get statementSamplePayment2 => 'تحويل فودافون كاش';
 
   @override
   String get authLoginTitle => 'تسجيل الدخول';
@@ -1096,13 +992,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنك متابعة استخدام الدفتر محليًا والنسخ لاحقًا.';
 
   @override
-  String get authLoginMockNotice => 'معاينة فقط — تسجيل الدخول غير متاح بعد.';
-
-  @override
-  String get authRegisterMockNotice =>
-      'معاينة فقط — إنشاء الحساب غير متاح بعد.';
-
-  @override
   String get authSendResetLink => 'إرسال رابط الاستعادة';
 
   @override
@@ -1117,9 +1006,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authBackToLogin => 'العودة لتسجيل الدخول';
 
   @override
-  String get authForgotMockNotice => 'معاينة فقط — لن يُرسل أي بريد.';
-
-  @override
   String get authResendVerification => 'إعادة إرسال رابط التأكيد';
 
   @override
@@ -1129,17 +1015,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authVerifiedAction => 'تحققت من بريدي';
 
   @override
-  String get authVerifyMockNotice => 'معاينة فقط — تأكيد البريد غير متاح بعد.';
-
-  @override
   String get authNewPassword => 'كلمة المرور الجديدة';
 
   @override
   String get authUpdatePasswordAction => 'حفظ كلمة المرور';
-
-  @override
-  String get authUpdateMockNotice =>
-      'معاينة فقط — تحديث كلمة المرور غير متاح بعد.';
 
   @override
   String get authPasswordMismatch => 'كلمتا المرور غير متطابقتين';
@@ -1192,9 +1071,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authAccountLocalOnly => 'بياناتك محلية على هذا الجهاز';
-
-  @override
-  String get authAccountMockNotice => 'معاينة فقط — الحساب غير متصل بعد.';
 
   @override
   String get authAccountSignOutMessage =>
@@ -1756,10 +1632,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAboutAppTitle => 'عن دفتري';
-
-  @override
-  String get settingsAboutAppSubtitle =>
-      'نبذة عن التطبيق والإصدار والتواصل مع الدعم';
 
   @override
   String get settingsPrivacyPolicyTitle => 'سياسة الخصوصية';

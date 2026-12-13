@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/animation/staggered_list_item.dart';
@@ -13,6 +12,7 @@ import '../../domain/entities/customer_entity.dart';
 import '../cubit/customers_list_cubit.dart';
 import '../customer_error_message.dart';
 import 'customer_list_card.dart';
+import 'customers_empty_illustration.dart';
 
 class CustomersListBody extends StatelessWidget {
   const CustomersListBody({super.key});
@@ -345,11 +345,8 @@ class _EmptyCustomers extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: AppSpacing.xl),
-            SvgPicture.asset(
-              'assets/svgs/empty_icon.svg',
-              width: AppSpacing.customersIllustrationSize,
-              height: AppSpacing.customersIllustrationSize,
-              excludeFromSemantics: true,
+            CustomersEmptyIllustration(
+              size: AppSpacing.customersIllustrationSize,
             ),
             SizedBox(height: AppSpacing.lg),
             Text(context.l10n.customersEmptyBadge),

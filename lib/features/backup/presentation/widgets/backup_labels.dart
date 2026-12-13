@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -97,6 +98,15 @@ class BackupViewStateBuilder extends StatelessWidget {
         child: BlocBuilder<BackupCubit, BackupViewState>(builder: builder),
       );
     }
+    if (!kDebugMode) {
+      return builder(
+        context,
+        const BackupViewState(
+          status: BackupStatus.neverBackedUp,
+          pendingChanges: 0,
+        ),
+      );
+    }
     final authCubit = context.read<AuthSessionCubit?>();
     if (authCubit == null) {
       return builder(context, BackupViewState.preview());
@@ -117,6 +127,7 @@ class BackupPreviewBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!kDebugMode) return const SizedBox.shrink();
     final colors = context.colorScheme;
     return Container(
       key: const ValueKey('backup-preview-banner'),
@@ -149,6 +160,9 @@ class BackupPreviewBanner extends StatelessWidget {
   }
 }
 
-void showBackupMockNotice(BuildContext context) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(context.l10n.backupMockNotice)));
+void showBackupMockNotice(BuildContext context) {
+  if (!kDebugMode) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(context.l10n.backupMockNotice)));
+}

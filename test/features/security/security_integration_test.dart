@@ -127,7 +127,6 @@ void main() {
               : lessThan(tester.getTopLeft(find.text('3')).dx),
         );
         expect(find.byType(AppBar), findsNothing);
-        expect(find.text(context.l10n.securityPreview), findsNothing);
         expect(find.text(context.l10n.securityBrandCaption), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();

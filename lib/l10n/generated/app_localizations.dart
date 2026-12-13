@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// No description provided for @securityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Security'**
-  String get securityTitle;
-
   /// No description provided for @securityBrandCaption.
   ///
   /// In en, this message translates to:
@@ -121,12 +115,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear all'**
   String get securityClearAll;
-
-  /// No description provided for @securityPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'UI preview only — your app is not locked. Demo PIN: 1234.'**
-  String get securityPreview;
 
   /// No description provided for @securityPin.
   ///
@@ -272,18 +260,6 @@ abstract class AppLocalizations {
   /// **'Recovery requires a device screen lock. Without one, reinstalling the app is the only way to reset access and may permanently remove your local ledger. No data has been changed.'**
   String get securityRecoveryGuidance;
 
-  /// No description provided for @securityRecoveryPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview device-credential recovery? No OS authentication will run and no real PIN will be reset.'**
-  String get securityRecoveryPreview;
-
-  /// No description provided for @securityBiometricPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview biometric unlock? No OS authentication will run.'**
-  String get securityBiometricPreview;
-
   /// No description provided for @securityComplete.
   ///
   /// In en, this message translates to:
@@ -356,12 +332,6 @@ abstract class AppLocalizations {
   /// **'Too many attempts. Try again in {seconds} seconds.'**
   String securityCooldown(int seconds);
 
-  /// No description provided for @securityDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get securityDone;
-
   /// No description provided for @securityDeleteDigit.
   ///
   /// In en, this message translates to:
@@ -385,18 +355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your shop’s credit ledger'**
   String get splashTagline;
-
-  /// No description provided for @foundationReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Your ledger starts here'**
-  String get foundationReady;
-
-  /// No description provided for @foundationDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The foundation is ready. Your customers and transactions will appear here in a later phase.'**
-  String get foundationDescription;
 
   /// No description provided for @loading.
   ///
@@ -902,12 +860,6 @@ abstract class AppLocalizations {
   /// **'Import from contacts'**
   String get customerImport;
 
-  /// No description provided for @customerImportDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a contact to save time'**
-  String get customerImportDescription;
-
   /// No description provided for @customerName.
   ///
   /// In en, this message translates to:
@@ -1094,54 +1046,6 @@ abstract class AppLocalizations {
   /// **'{count} customers • {owing} owe a balance'**
   String customersCount(int count, int owing);
 
-  /// No description provided for @customersSample1.
-  ///
-  /// In en, this message translates to:
-  /// **'Mohamed Abdel Fattah'**
-  String get customersSample1;
-
-  /// No description provided for @customersSample2.
-  ///
-  /// In en, this message translates to:
-  /// **'Ahmed El Shenawy'**
-  String get customersSample2;
-
-  /// No description provided for @customersSample3.
-  ///
-  /// In en, this message translates to:
-  /// **'Sameh the grocer'**
-  String get customersSample3;
-
-  /// No description provided for @customersSample4.
-  ///
-  /// In en, this message translates to:
-  /// **'Hussein the carpenter'**
-  String get customersSample4;
-
-  /// No description provided for @customersSample5.
-  ///
-  /// In en, this message translates to:
-  /// **'Umm Karim'**
-  String get customersSample5;
-
-  /// No description provided for @customersSample6.
-  ///
-  /// In en, this message translates to:
-  /// **'Ibrahim the blacksmith'**
-  String get customersSample6;
-
-  /// No description provided for @customersSample7.
-  ///
-  /// In en, this message translates to:
-  /// **'Ali the plumber'**
-  String get customersSample7;
-
-  /// No description provided for @customersComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming in the next task'**
-  String get customersComingSoon;
-
   /// No description provided for @customerErrorDatabase.
   ///
   /// In en, this message translates to:
@@ -1292,12 +1196,6 @@ abstract class AppLocalizations {
   /// **'Paid (payment)'**
   String get transactionPayment;
 
-  /// No description provided for @transactionCustomer.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer'**
-  String get transactionCustomer;
-
   /// No description provided for @transactionChooseCustomer.
   ///
   /// In en, this message translates to:
@@ -1340,35 +1238,11 @@ abstract class AppLocalizations {
   /// **'Save transaction'**
   String get transactionSave;
 
-  /// No description provided for @transactionMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — transactions are not saved.'**
-  String get transactionMockNotice;
-
-  /// No description provided for @transactionMockHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample history — not this customer\'s transactions'**
-  String get transactionMockHistory;
-
   /// No description provided for @transactionHistory.
   ///
   /// In en, this message translates to:
   /// **'Transaction history'**
   String get transactionHistory;
-
-  /// No description provided for @transactionSampleCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Groceries'**
-  String get transactionSampleCredit;
-
-  /// No description provided for @transactionSamplePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash payment'**
-  String get transactionSamplePayment;
 
   /// No description provided for @transactionBalance.
   ///
@@ -1490,12 +1364,6 @@ abstract class AppLocalizations {
   /// **'Delete this transaction? Its previous values will be retained in the audit history.'**
   String get transactionDeleteMessage;
 
-  /// No description provided for @transactionHistoryCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} sample transactions'**
-  String transactionHistoryCount(int count);
-
   /// No description provided for @transactionCreditBadge.
   ///
   /// In en, this message translates to:
@@ -1519,18 +1387,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get transactionDeleteAction;
-
-  /// No description provided for @transactionSampleCreditNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Grocery purchase'**
-  String get transactionSampleCreditNote;
-
-  /// No description provided for @transactionSamplePaymentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash received'**
-  String get transactionSamplePaymentNote;
 
   /// No description provided for @dashboardTitle.
   ///
@@ -1748,12 +1604,6 @@ abstract class AppLocalizations {
   /// **'Review the entries before sharing with your customer.'**
   String get statementPreviewSubtitle;
 
-  /// No description provided for @statementMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample statement — not this customer\'s data. Filters, sharing, and copying are not available in this preview.'**
-  String get statementMockNotice;
-
   /// No description provided for @statementGeneratedAt.
   ///
   /// In en, this message translates to:
@@ -1808,12 +1658,6 @@ abstract class AppLocalizations {
   /// **'Thank you for shopping with us. We\'re always happy to help.'**
   String get statementFooter;
 
-  /// No description provided for @statementWhatsApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Send via WhatsApp'**
-  String get statementWhatsApp;
-
   /// No description provided for @statementCopy.
   ///
   /// In en, this message translates to:
@@ -1855,42 +1699,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share statement with customer'**
   String get statementShareWithCustomer;
-
-  /// No description provided for @statementSampleCustomer.
-  ///
-  /// In en, this message translates to:
-  /// **'Mahmoud El Shenawy'**
-  String get statementSampleCustomer;
-
-  /// No description provided for @statementSampleCredit1.
-  ///
-  /// In en, this message translates to:
-  /// **'Sugar and a carton of oil'**
-  String get statementSampleCredit1;
-
-  /// No description provided for @statementSampleCredit2.
-  ///
-  /// In en, this message translates to:
-  /// **'2 kg of cheese'**
-  String get statementSampleCredit2;
-
-  /// No description provided for @statementSampleCredit3.
-  ///
-  /// In en, this message translates to:
-  /// **'Household groceries'**
-  String get statementSampleCredit3;
-
-  /// No description provided for @statementSamplePayment1.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash payment'**
-  String get statementSamplePayment1;
-
-  /// No description provided for @statementSamplePayment2.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash wallet transfer'**
-  String get statementSamplePayment2;
 
   /// No description provided for @authLoginTitle.
   ///
@@ -2126,18 +1934,6 @@ abstract class AppLocalizations {
   /// **'You can keep using the ledger locally and back up later.'**
   String get authContinueOfflineHint;
 
-  /// No description provided for @authLoginMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — sign-in isn\'t available yet.'**
-  String get authLoginMockNotice;
-
-  /// No description provided for @authRegisterMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — account creation isn\'t available yet.'**
-  String get authRegisterMockNotice;
-
   /// No description provided for @authSendResetLink.
   ///
   /// In en, this message translates to:
@@ -2162,12 +1958,6 @@ abstract class AppLocalizations {
   /// **'Back to sign in'**
   String get authBackToLogin;
 
-  /// No description provided for @authForgotMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — no email will be sent.'**
-  String get authForgotMockNotice;
-
   /// No description provided for @authResendVerification.
   ///
   /// In en, this message translates to:
@@ -2186,12 +1976,6 @@ abstract class AppLocalizations {
   /// **'I\'ve verified my email'**
   String get authVerifiedAction;
 
-  /// No description provided for @authVerifyMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — email verification isn\'t available yet.'**
-  String get authVerifyMockNotice;
-
   /// No description provided for @authNewPassword.
   ///
   /// In en, this message translates to:
@@ -2203,12 +1987,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save password'**
   String get authUpdatePasswordAction;
-
-  /// No description provided for @authUpdateMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — password update isn\'t available yet.'**
-  String get authUpdateMockNotice;
 
   /// No description provided for @authPasswordMismatch.
   ///
@@ -2305,12 +2083,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data is stored on this device'**
   String get authAccountLocalOnly;
-
-  /// No description provided for @authAccountMockNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview only — account is not connected yet.'**
-  String get authAccountMockNotice;
 
   /// No description provided for @authAccountSignOutMessage.
   ///
@@ -3181,12 +2953,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About Daftari'**
   String get settingsAboutAppTitle;
-
-  /// No description provided for @settingsAboutAppSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App purpose, version, and support contact'**
-  String get settingsAboutAppSubtitle;
 
   /// No description provided for @settingsPrivacyPolicyTitle.
   ///
