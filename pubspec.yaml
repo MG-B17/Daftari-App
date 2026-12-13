@@ -67,7 +67,9 @@ flutter:
   generate: true
   assets:
     - assets/images/
-    - assets/icons/
+    - assets/icons/app_icon_foreground.png
+    - assets/icons/daftari-app-icon.png
+    - assets/icons/ramadan-app-icon.png
     - assets/svgs/
     - assets/lottie/loading.json
     - assets/lottie/success animation.json
