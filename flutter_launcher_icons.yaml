@@ -1,6 +1,6 @@
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: assets/icons/daftari-app-icon.png
+  image_path: tool/launcher_icons/daftari-app-icon.png
   adaptive_icon_background: "#10746E"
-  adaptive_icon_foreground: assets/icons/daftari-app-icon-foreground.png
+  adaptive_icon_foreground: tool/launcher_icons/daftari-app-icon-foreground.png

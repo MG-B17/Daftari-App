@@ -153,12 +153,11 @@ Future<void> runBackupBackgroundWorker(List<String> args) async {
     final AuthService authService;
     BackupCloudPublisher cloudPublisher;
 
-    final useRealSupabase = await _shouldUseRealSupabase(
-      isDebugTestMode: isDebugTestMode,
-      persistedSessionStorage: persistedSessionStorage,
-    );
-
-    if (!useRealSupabase) {
+    if (kDebugMode &&
+        !await _shouldUseRealSupabase(
+          isDebugTestMode: isDebugTestMode,
+          persistedSessionStorage: persistedSessionStorage,
+        )) {
       authService = _DebugPersistedSessionAuthService(persistedSessionStorage);
       cloudPublisher = _DebugDeterministicCloudPublisher(dateService);
     } else {

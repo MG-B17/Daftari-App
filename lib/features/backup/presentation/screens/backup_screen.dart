@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
@@ -22,7 +23,7 @@ class BackupScreen extends StatelessWidget {
       state: state,
       builder: (context, view) => ListView(
         children: [
-          if (view.isPreview) ...[
+          if (kDebugMode && view.isPreview) ...[
             const BackupPreviewBanner(),
             SizedBox(height: AppSpacing.settingsSectionGap),
           ],

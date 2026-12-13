@@ -1094,7 +1094,16 @@ void main() {
 
           // Tap Manage backup -> pushes BackupScreen with SlideTransition.
           final manageTile = find.byKey(const ValueKey('backup-manage-tile'));
-          await tester.ensureVisible(manageTile);
+          await tester.scrollUntilVisible(
+            manageTile,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await Scrollable.ensureVisible(
+            tester.element(manageTile),
+            alignment: 0.5,
+          );
+          await tester.pump();
           await tester.tap(manageTile);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
@@ -1168,7 +1177,16 @@ void main() {
             tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
           );
           await tester.pump();
-          await tester.ensureVisible(manageTile);
+          await tester.scrollUntilVisible(
+            manageTile,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await Scrollable.ensureVisible(
+            tester.element(manageTile),
+            alignment: 0.5,
+          );
+          await tester.pump();
           await tester.tap(manageTile);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
@@ -1320,7 +1338,16 @@ void main() {
 
           // Start manual backup on Settings.
           final backupButton = find.byKey(const ValueKey('backup-now'));
-          await tester.ensureVisible(backupButton);
+          await tester.scrollUntilVisible(
+            backupButton,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await Scrollable.ensureVisible(
+            tester.element(backupButton),
+            alignment: 0.5,
+          );
+          await tester.pump();
           await tester.tap(backupButton);
           await tester.pump();
           await uploadStarted.future;
@@ -1333,7 +1360,11 @@ void main() {
             200,
             scrollable: find.byType(Scrollable).first,
           );
-          await tester.ensureVisible(languageTile);
+          await Scrollable.ensureVisible(
+            tester.element(languageTile),
+            alignment: 0.5,
+          );
+          await tester.pump();
           await tester.tap(languageTile);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));

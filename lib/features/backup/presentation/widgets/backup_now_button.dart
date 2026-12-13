@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,9 +31,9 @@ class BackupNowButton extends StatelessWidget {
       isLoading: state.isRunning,
       onPressed: state.canBackUpNow
           ? () {
-              if (backupCubit != null && !state.isPreview) {
+              if (backupCubit != null && (!kDebugMode || !state.isPreview)) {
                 unawaited(backupCubit.backUpNow());
-              } else {
+              } else if (kDebugMode) {
                 showBackupMockNotice(context);
               }
             }
