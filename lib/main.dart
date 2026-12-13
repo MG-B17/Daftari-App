@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart'
     show PlatformDispatcher, kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:marionette_flutter/marionette_flutter.dart';
 
 import 'app.dart';
 import 'core/di/service_locator.dart';
@@ -23,12 +22,14 @@ import 'firebase_options.dart';
 Future<void> backupWorkerMain(List<String> args) =>
     runBackupBackgroundWorker(args);
 
-Future<void> main({bool useMarionetteBinding = false}) async {
-  if (kDebugMode && useMarionetteBinding) {
-    MarionetteBinding.ensureInitialized();
-  } else {
-    WidgetsFlutterBinding.ensureInitialized();
-  }
+Future<void> main() => runDaftariMain();
+
+/// Bootstraps the application using [ensureBinding] (defaults to
+/// [WidgetsFlutterBinding.ensureInitialized]). Development-only entrypoints
+/// under `tool/` may inject an alternate binding in debug mode without pulling
+/// dev dependencies into production `lib/`.
+Future<void> runDaftariMain({void Function()? ensureBinding}) async {
+  (ensureBinding ?? WidgetsFlutterBinding.ensureInitialized)();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await configureDependencies();

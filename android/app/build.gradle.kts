@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -12,10 +13,48 @@ plugins {
 }
 
 val isFastlaneBuild = providers.environmentVariable("FASTLANE_BUILD").orNull == "true"
+val requestedTasks = gradle.startParameter.taskNames.map { it.lowercase() }
+val isReleaseBundleRequested = requestedTasks.any {
+    it.contains("bundlerelease") || it.contains("signreleasebundle")
+}
+val isReleaseBuildRequested = isReleaseBundleRequested || requestedTasks.any {
+    it.contains("assemblerelease") || it.contains("packagerelease")
+}
+
+if (isFastlaneBuild && isReleaseBundleRequested) {
+    throw GradleException(
+        "FASTLANE_BUILD=true (debug signing) is forbidden for Android App Bundle release builds. " +
+            "Unset FASTLANE_BUILD and configure android/key.properties for Google Play release signing.",
+    )
+}
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (!isFastlaneBuild && keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+if (!isFastlaneBuild && isReleaseBuildRequested) {
+    if (!keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "Missing android/key.properties required for release signing.",
+        )
+    }
+    val requiredKeys = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+    val missingKeys = requiredKeys.filter {
+        (keystoreProperties[it] as String?).isNullOrBlank()
+    }
+    if (missingKeys.isNotEmpty()) {
+        throw GradleException(
+            "Incomplete android/key.properties for release signing. Missing entries: ${missingKeys.joinToString(", ")}.",
+        )
+    }
+    val configuredStoreFile = file(keystoreProperties["storeFile"] as String)
+    if (!configuredStoreFile.exists()) {
+        throw GradleException(
+            "Configured release keystore file does not exist. Check storeFile in android/key.properties.",
+        )
+    }
 }
 
 android {

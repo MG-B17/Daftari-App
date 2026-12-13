@@ -5,6 +5,7 @@
         android:label="Daftari"
         android:name="${applicationName}"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher">
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
