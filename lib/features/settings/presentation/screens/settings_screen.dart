@@ -6,15 +6,13 @@ import '../../../../core/theme/spacing/app_spacing.dart';
 import '../../../../core/theme/theme_controller/theme_switcher_cubit.dart';
 import '../../../../core/theme/theme_controller/theme_switcher_state.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../backup/presentation/widgets/backup_settings_section.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
-import '../widgets/about_section.dart';
 import '../widgets/language_tile.dart';
+import '../widgets/settings_nav_card.dart';
 import '../widgets/settings_section_card.dart';
 import '../widgets/theme_mode_selector.dart';
-import '../../../auth/widgets/account_settings_section.dart';
-import '../../../backup/presentation/widgets/backup_settings_section.dart';
-import '../../../security/presentation/widgets/security_settings_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -44,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
       title: context.l10n.settingsTitle,
       body: ListView(
         children: [
-          const AccountSettingsSection(),
+          const SettingsAccountCard(),
           SizedBox(height: AppSpacing.settingsSectionGap),
           const BackupSettingsSection(),
           SizedBox(height: AppSpacing.settingsSectionGap),
@@ -58,9 +56,9 @@ class SettingsScreen extends StatelessWidget {
             child: const LanguageTile(),
           ),
           SizedBox(height: AppSpacing.settingsSectionGap),
-          const SecuritySettingsSection(),
+          const SettingsSecurityCard(),
           SizedBox(height: AppSpacing.settingsSectionGap),
-          const AboutSection(),
+          const SettingsAboutCard(),
         ],
       ),
     ),

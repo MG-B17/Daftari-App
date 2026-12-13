@@ -140,7 +140,18 @@
   "settingsLanguageHint": "يمكنك دائماً تغيير اللغة من الإعدادات لاحقاً",
   "settingsLanguageBadgeArabic": "ع",
   "settingsLanguageBadgeEnglish": "En",
-  "settingsAboutTitle": "عن التطبيق",
+  "settingsAccountGuestSubtitle": "وضع الضيف",
+  "settingsAppLockTitle": "قفل التطبيق",
+  "settingsAppLockOff": "متوقف",
+  "settingsAppLockOn": "مفعّل • {timeout}",
+  "@settingsAppLockOn": {
+    "placeholders": {
+      "timeout": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutAndSupportTitle": "حول التطبيق والدعم",
   "settingsVersionLabel": "إصدار التطبيق",
   "settingsVersionStable": "مستقر",
   "settingsStorageError": "تعذر حفظ تفضيلك. حاول مرة أخرى.",
@@ -652,14 +663,13 @@
   "deleteAccountErrorUnconfirmed": "تعذر تأكيد حذف الحساب مع الخادم. بياناتك المحلية سليمة ولم تتغير. أعد الاتصال وحاول مرة أخرى لإكمال اختيارك المسجل.",
   "deleteAccountErrorConfirmationExpired": "انتهت صلاحية طلب الحذف هذا بعد 24 ساعة، لذا لم يعد بإمكان التطبيق تأكيد ما إذا كان حسابك السحابي قد حُذف أم لا. لم يتم تعديل دفترك المحلي. ألغِ هذا الطلب المنتهي ثم جرّب تسجيل الدخول أو تواصل مع الدعم عند الحاجة.",
   "deleteAccountUnavailableMessage": "سجّل الدخول إلى حساب مهيأ لحذفه.",
-  "settingsAboutAppTitle": "عن دفتري",
   "settingsPrivacyPolicyTitle": "سياسة الخصوصية",
   "settingsPrivacyPolicySubtitle": "كيف يتعامل دفتري مع بياناتك ويحتفظ بها ويحذفها",
-  "aboutTitle": "عن دفتري",
   "aboutPurposeTitle": "نبذة عن دفتري",
   "aboutPurposeBody": "دفتري هو دفتر حسابات رقمي يعمل بدون إنترنت في المقام الأول، مصمم لأصحاب المحلات الصغيرة لتسجيل الآجل والمدفوعات في ثوانٍ، ومتابعة الأرصدة بدقة، ومشاركة كشوف الحساب بوضوح، وحماية السجلات على الهاتف، مع نسخ احتياطي سحابي اختياري متى شئت.",
   "aboutDetailsTitle": "معلومات التطبيق",
   "aboutInstalledVersion": "الإصدار المثبّت",
+  "aboutChannelLabel": "قناة الإصدار",
   "aboutSupportTitle": "الدعم والتواصل",
   "aboutSupportDescription": "هل تحتاج إلى مساعدة أو لديك ملاحظات أو ترغب في طلب حذف حساب؟ تواصل معنا عبر البريد الإلكتروني.",
   "aboutEmailAction": "إرسال بريد إلكتروني",
@@ -675,10 +685,8 @@
   },
   "aboutEmailSubject": "دعم تطبيق دفتري",
   "aboutLegalTitle": "الخصوصية والبيانات",
-  "settingsPrivacyAndSecurityTitle": "الخصوصية والأمان",
   "settingsRequestDeletionOnWeb": "طلب الحذف عبر الويب",
   "settingsRequestDeletionOnWebSubtitle": "فتح صفحة طلب حذف الحساب في المتصفح",
-  "settingsContactSupportTitle": "تواصل مع الدعم",
   "settingsOpenSourceLicensesTitle": "تراخيص المصادر المفتوحة",
   "settingsOpenSourceLicensesSubtitle": "عرض تراخيص المكتبات مفتوحة المصدر",
   "supportEmailSubject": "دعم تطبيق دفتري",

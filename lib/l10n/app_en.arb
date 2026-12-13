@@ -140,7 +140,18 @@
   "settingsLanguageHint": "You can always change the language later from Settings.",
   "settingsLanguageBadgeArabic": "ع",
   "settingsLanguageBadgeEnglish": "En",
-  "settingsAboutTitle": "About",
+  "settingsAccountGuestSubtitle": "Guest mode",
+  "settingsAppLockTitle": "App lock",
+  "settingsAppLockOff": "Off",
+  "settingsAppLockOn": "On • {timeout}",
+  "@settingsAppLockOn": {
+    "placeholders": {
+      "timeout": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutAndSupportTitle": "About and support",
   "settingsVersionLabel": "App version",
   "settingsVersionStable": "Stable",
   "settingsStorageError": "Couldn't save your preference. Please try again.",
@@ -652,14 +663,13 @@
   "deleteAccountErrorUnconfirmed": "Could not confirm account deletion with the server. Your local data is untouched. Reconnect and retry to complete your selected choice.",
   "deleteAccountErrorConfirmationExpired": "This deletion request expired after 24 hours, so the app can no longer confirm whether your cloud account was deleted. Your local ledger was not modified. Cancel this expired request, then try signing in or contact support if needed.",
   "deleteAccountUnavailableMessage": "Sign in to a configured account to delete it.",
-  "settingsAboutAppTitle": "About Daftari",
   "settingsPrivacyPolicyTitle": "Privacy Policy",
   "settingsPrivacyPolicySubtitle": "How Daftari handles, retains, and deletes your data",
-  "aboutTitle": "About Daftari",
   "aboutPurposeTitle": "Why Daftari",
   "aboutPurposeBody": "Daftari is an offline-first digital credit ledger built for small shopkeepers to record customer credit and payments in seconds, track balances accurately, share clear account statements, and protect records on their phone—with optional cloud backup whenever they choose.",
   "aboutDetailsTitle": "App details",
   "aboutInstalledVersion": "Installed version",
+  "aboutChannelLabel": "Release channel",
   "aboutSupportTitle": "Support & contact",
   "aboutSupportDescription": "Need help, have feedback, or want to request account deletion? Contact us by email.",
   "aboutEmailAction": "Send email",
@@ -675,10 +685,8 @@
   },
   "aboutEmailSubject": "Daftari Support",
   "aboutLegalTitle": "Privacy & data",
-  "settingsPrivacyAndSecurityTitle": "Privacy & security",
   "settingsRequestDeletionOnWeb": "Request deletion on the web",
   "settingsRequestDeletionOnWebSubtitle": "Open the account deletion page in your browser",
-  "settingsContactSupportTitle": "Contact support",
   "settingsOpenSourceLicensesTitle": "Open source licenses",
   "settingsOpenSourceLicensesSubtitle": "View third-party software licenses",
   "supportEmailSubject": "Daftari support",

@@ -776,11 +776,35 @@ abstract class AppLocalizations {
   /// **'En'**
   String get settingsLanguageBadgeEnglish;
 
-  /// No description provided for @settingsAboutTitle.
+  /// No description provided for @settingsAccountGuestSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'About'**
-  String get settingsAboutTitle;
+  /// **'Guest mode'**
+  String get settingsAccountGuestSubtitle;
+
+  /// No description provided for @settingsAppLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsAppLockTitle;
+
+  /// No description provided for @settingsAppLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsAppLockOff;
+
+  /// No description provided for @settingsAppLockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On • {timeout}'**
+  String settingsAppLockOn(String timeout);
+
+  /// No description provided for @settingsAboutAndSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About and support'**
+  String get settingsAboutAndSupportTitle;
 
   /// No description provided for @settingsVersionLabel.
   ///
@@ -2942,12 +2966,6 @@ abstract class AppLocalizations {
   /// **'Sign in to a configured account to delete it.'**
   String get deleteAccountUnavailableMessage;
 
-  /// No description provided for @settingsAboutAppTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'About Daftari'**
-  String get settingsAboutAppTitle;
-
   /// No description provided for @settingsPrivacyPolicyTitle.
   ///
   /// In en, this message translates to:
@@ -2959,12 +2977,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How Daftari handles, retains, and deletes your data'**
   String get settingsPrivacyPolicySubtitle;
-
-  /// No description provided for @aboutTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'About Daftari'**
-  String get aboutTitle;
 
   /// No description provided for @aboutPurposeTitle.
   ///
@@ -2989,6 +3001,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed version'**
   String get aboutInstalledVersion;
+
+  /// No description provided for @aboutChannelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Release channel'**
+  String get aboutChannelLabel;
 
   /// No description provided for @aboutSupportTitle.
   ///
@@ -3038,12 +3056,6 @@ abstract class AppLocalizations {
   /// **'Privacy & data'**
   String get aboutLegalTitle;
 
-  /// No description provided for @settingsPrivacyAndSecurityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy & security'**
-  String get settingsPrivacyAndSecurityTitle;
-
   /// No description provided for @settingsRequestDeletionOnWeb.
   ///
   /// In en, this message translates to:
@@ -3055,12 +3067,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the account deletion page in your browser'**
   String get settingsRequestDeletionOnWebSubtitle;
-
-  /// No description provided for @settingsContactSupportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact support'**
-  String get settingsContactSupportTitle;
 
   /// No description provided for @settingsOpenSourceLicensesTitle.
   ///

@@ -370,7 +370,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageBadgeEnglish => 'En';
 
   @override
-  String get settingsAboutTitle => 'About';
+  String get settingsAccountGuestSubtitle => 'Guest mode';
+
+  @override
+  String get settingsAppLockTitle => 'App lock';
+
+  @override
+  String get settingsAppLockOff => 'Off';
+
+  @override
+  String settingsAppLockOn(String timeout) {
+    return 'On • $timeout';
+  }
+
+  @override
+  String get settingsAboutAndSupportTitle => 'About and support';
 
   @override
   String get settingsVersionLabel => 'App version';
@@ -1636,17 +1650,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to a configured account to delete it.';
 
   @override
-  String get settingsAboutAppTitle => 'About Daftari';
-
-  @override
   String get settingsPrivacyPolicyTitle => 'Privacy Policy';
 
   @override
   String get settingsPrivacyPolicySubtitle =>
       'How Daftari handles, retains, and deletes your data';
-
-  @override
-  String get aboutTitle => 'About Daftari';
 
   @override
   String get aboutPurposeTitle => 'Why Daftari';
@@ -1660,6 +1668,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutInstalledVersion => 'Installed version';
+
+  @override
+  String get aboutChannelLabel => 'Release channel';
 
   @override
   String get aboutSupportTitle => 'Support & contact';
@@ -1689,17 +1700,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLegalTitle => 'Privacy & data';
 
   @override
-  String get settingsPrivacyAndSecurityTitle => 'Privacy & security';
-
-  @override
   String get settingsRequestDeletionOnWeb => 'Request deletion on the web';
 
   @override
   String get settingsRequestDeletionOnWebSubtitle =>
       'Open the account deletion page in your browser';
-
-  @override
-  String get settingsContactSupportTitle => 'Contact support';
 
   @override
   String get settingsOpenSourceLicensesTitle => 'Open source licenses';

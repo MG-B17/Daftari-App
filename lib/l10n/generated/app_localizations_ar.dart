@@ -366,7 +366,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageBadgeEnglish => 'En';
 
   @override
-  String get settingsAboutTitle => 'عن التطبيق';
+  String get settingsAccountGuestSubtitle => 'وضع الضيف';
+
+  @override
+  String get settingsAppLockTitle => 'قفل التطبيق';
+
+  @override
+  String get settingsAppLockOff => 'متوقف';
+
+  @override
+  String settingsAppLockOn(String timeout) {
+    return 'مفعّل • $timeout';
+  }
+
+  @override
+  String get settingsAboutAndSupportTitle => 'حول التطبيق والدعم';
 
   @override
   String get settingsVersionLabel => 'إصدار التطبيق';
@@ -1628,17 +1642,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل الدخول إلى حساب مهيأ لحذفه.';
 
   @override
-  String get settingsAboutAppTitle => 'عن دفتري';
-
-  @override
   String get settingsPrivacyPolicyTitle => 'سياسة الخصوصية';
 
   @override
   String get settingsPrivacyPolicySubtitle =>
       'كيف يتعامل دفتري مع بياناتك ويحتفظ بها ويحذفها';
-
-  @override
-  String get aboutTitle => 'عن دفتري';
 
   @override
   String get aboutPurposeTitle => 'نبذة عن دفتري';
@@ -1652,6 +1660,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutInstalledVersion => 'الإصدار المثبّت';
+
+  @override
+  String get aboutChannelLabel => 'قناة الإصدار';
 
   @override
   String get aboutSupportTitle => 'الدعم والتواصل';
@@ -1681,17 +1692,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutLegalTitle => 'الخصوصية والبيانات';
 
   @override
-  String get settingsPrivacyAndSecurityTitle => 'الخصوصية والأمان';
-
-  @override
   String get settingsRequestDeletionOnWeb => 'طلب الحذف عبر الويب';
 
   @override
   String get settingsRequestDeletionOnWebSubtitle =>
       'فتح صفحة طلب حذف الحساب في المتصفح';
-
-  @override
-  String get settingsContactSupportTitle => 'تواصل مع الدعم';
 
   @override
   String get settingsOpenSourceLicensesTitle => 'تراخيص المصادر المفتوحة';

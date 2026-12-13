@@ -60,8 +60,12 @@ class _AboutScreenState extends State<AboutScreen> {
     final l10n = context.l10n;
     final copyToClipboard = widget.copyToClipboard;
 
+    final chevron = Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
+
     return AppScaffold(
-      title: l10n.aboutTitle,
+      title: l10n.settingsAboutAndSupportTitle,
       body: ListView(
         children: [
           _AboutBrandCard(version: _version),
@@ -78,40 +82,19 @@ class _AboutScreenState extends State<AboutScreen> {
             icon: Icons.info_outline_rounded,
             title: l10n.aboutDetailsTitle,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.aboutInstalledVersion,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.sm),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Container(
-                        padding: AppSpacing.badgePadding,
-                        decoration: BoxDecoration(
-                          color: context.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.pillRadius,
-                          ),
-                        ),
-                        child: Text(
-                          _version.displayVersion,
-                          key: const ValueKey('about-installed-version'),
-                          style: context.textTheme.labelMedium?.copyWith(
-                            color: context.colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                _AboutDetailRow(
+                  label: l10n.aboutInstalledVersion,
+                  value: _version.displayVersion,
+                  valueKey: const ValueKey('about-installed-version'),
+                  forceLtrValue: true,
+                ),
+                Divider(height: AppSpacing.md),
+                _AboutDetailRow(
+                  label: l10n.aboutChannelLabel,
+                  value: l10n.settingsVersionStable,
+                  valueKey: const ValueKey('about-release-channel'),
                 ),
               ],
             ),
@@ -146,35 +129,110 @@ class _AboutScreenState extends State<AboutScreen> {
             title: l10n.aboutLegalTitle,
             child: Material(
               type: MaterialType.transparency,
-              child: ListTile(
-                key: const ValueKey('about-privacy-policy-tile'),
-                contentPadding: EdgeInsets.zero,
-                leading: const SettingsIconBox(icon: Icons.shield_outlined),
-                title: Text(l10n.settingsPrivacyPolicyTitle),
-                subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
-                trailing: Icon(
-                  Icons.open_in_new_rounded,
-                  size: AppSpacing.iconSmall,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-                onTap: () => unawaited(
-                  copyToClipboard == null
-                      ? openPrivacyPolicyWithFeedback(
-                          context,
-                          service: widget.linkService,
-                        )
-                      : openPrivacyPolicyWithFeedback(
-                          context,
-                          service: widget.linkService,
-                          copyToClipboard: copyToClipboard,
-                        ),
-                ),
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const ValueKey('about-privacy-policy-tile'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const SettingsIconBox(icon: Icons.shield_outlined),
+                    title: Text(l10n.settingsPrivacyPolicyTitle),
+                    subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+                    trailing: Icon(
+                      Icons.open_in_new_rounded,
+                      size: AppSpacing.iconSmall,
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                    onTap: () => unawaited(
+                      copyToClipboard == null
+                          ? openPrivacyPolicyWithFeedback(
+                              context,
+                              service: widget.linkService,
+                            )
+                          : openPrivacyPolicyWithFeedback(
+                              context,
+                              service: widget.linkService,
+                              copyToClipboard: copyToClipboard,
+                            ),
+                    ),
+                  ),
+                  Divider(height: AppSpacing.md),
+                  ListTile(
+                    key: const ValueKey('settings-licenses-tile'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const SettingsIconBox(
+                      icon: Icons.description_outlined,
+                    ),
+                    title: Text(l10n.settingsOpenSourceLicensesTitle),
+                    subtitle: Text(l10n.settingsOpenSourceLicensesSubtitle),
+                    trailing: Icon(
+                      chevron,
+                      size: AppSpacing.iconSmall,
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: l10n.appTitle,
+                      applicationVersion: _version.versionName,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
           SizedBox(height: AppSpacing.lg),
         ],
       ),
+    );
+  }
+}
+
+class _AboutDetailRow extends StatelessWidget {
+  const _AboutDetailRow({
+    required this.label,
+    required this.value,
+    required this.valueKey,
+    this.forceLtrValue = false,
+  });
+
+  final String label;
+  final String value;
+  final Key valueKey;
+  final bool forceLtrValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final valueText = Text(
+      value,
+      key: valueKey,
+      style: context.textTheme.labelMedium?.copyWith(
+        color: context.colorScheme.onPrimaryContainer,
+      ),
+    );
+    final badge = Container(
+      padding: AppSpacing.badgePadding,
+      decoration: BoxDecoration(
+        color: context.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+      ),
+      child: forceLtrValue
+          ? Directionality(textDirection: TextDirection.ltr, child: valueText)
+          : valueText,
+    );
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          label,
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        badge,
+      ],
     );
   }
 }

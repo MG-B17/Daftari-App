@@ -15,6 +15,7 @@ import 'package:daftariapp/core/theme/theme_controller/theme_switcher_cubit.dart
 import 'package:daftariapp/features/auth/session/domain/entities/auth_user.dart';
 import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_cubit.dart';
 import 'package:daftariapp/features/auth/session/presentation/cubit/auth_session_state.dart';
+import 'package:daftariapp/features/layout/presentation/widgets/liquid_navigation_bar.dart';
 import 'package:daftariapp/features/security/presentation/cubit/app_lock_cubit.dart';
 import 'package:daftariapp/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:daftariapp/features/settings/data/services/app_version_service.dart';
@@ -167,27 +168,26 @@ void main() {
 
       await _scrollTo(
         tester,
-        find.byKey(const ValueKey('settings-privacy-policy-tile')),
+        find.byKey(const ValueKey('settings-about-card')),
       );
-      expect(
-        find.byKey(const ValueKey('settings-privacy-policy-tile')),
-        findsOneWidget,
-      );
-      await _scrollTo(
-        tester,
-        find.byKey(const ValueKey('settings-about-tile')),
-      );
-      expect(find.byKey(const ValueKey('settings-about-tile')), findsOneWidget);
+      expect(find.byKey(const ValueKey('settings-about-card')), findsOneWidget);
+      expect(find.byType(LiquidNavigationBar), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('settings-about-tile')));
+      await tester.tap(find.byKey(const ValueKey('settings-about-card')));
       await tester.pumpAndSettle();
 
       expect(find.byType(AboutScreen), findsOneWidget);
+      expect(find.byType(LiquidNavigationBar), findsNothing);
       expect(harness.router.state.uri.path, AppRoutes.settingsAbout);
       final aboutContext = tester.element(find.byType(AboutScreen));
       expect(Directionality.of(aboutContext), TextDirection.rtl);
       expect(find.text(aboutContext.l10n.aboutPurposeBody), findsOneWidget);
       expect(find.text('1.3.0 (17)'), findsOneWidget);
+      expect(
+        find.text(aboutContext.l10n.settingsVersionStable),
+        findsOneWidget,
+      );
+      await _scrollTo(tester, find.byKey(const ValueKey('about-support-card')));
       expect(find.text(AppConstants.supportEmail), findsOneWidget);
 
       await _scrollTo(
@@ -200,9 +200,19 @@ void main() {
       verify(links.openPrivacyPolicy).called(1);
       expect(find.byType(AboutScreen), findsOneWidget);
 
+      await _scrollTo(
+        tester,
+        find.byKey(const ValueKey('settings-licenses-tile')),
+      );
+      expect(
+        find.byKey(const ValueKey('settings-licenses-tile')),
+        findsOneWidget,
+      );
+
       harness.router.pop();
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(LiquidNavigationBar), findsOneWidget);
       await _dispose(tester, harness);
     },
   );

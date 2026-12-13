@@ -15,6 +15,10 @@ abstract final class AppRoutes {
   static const settingsBackupName = 'settings-backup';
   static const settingsRestore = '/settings/backup/restore';
   static const settingsRestoreName = 'settings-restore';
+  static const settingsAccount = '/settings/account';
+  static const settingsAccountName = 'settings-account';
+  static const settingsSecurity = '/settings/security';
+  static const settingsSecurityName = 'settings-security';
   static const settingsAbout = '/settings/about';
   static const settingsAboutName = 'settings-about';
   static const customers = '/customers';
