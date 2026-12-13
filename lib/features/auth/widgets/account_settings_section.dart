@@ -19,7 +19,9 @@ import '../session/presentation/cubit/auth_session_state.dart';
 import 'auth_feedback_mapper.dart';
 
 class AccountSettingsSection extends StatelessWidget {
-  const AccountSettingsSection({super.key});
+  const AccountSettingsSection({super.key, this.showSectionTitle = true});
+
+  final bool showSectionTitle;
 
   Future<void> _signOut(BuildContext context) async {
     final cubit = context.read<AuthSessionCubit?>();
@@ -43,6 +45,7 @@ class AccountSettingsSection extends StatelessWidget {
         user: null,
         busy: false,
         hasPendingDeletion: false,
+        showSectionTitle: showSectionTitle,
         onSignOut: () => _signOut(context),
       );
     }
@@ -54,6 +57,7 @@ class AccountSettingsSection extends StatelessWidget {
           user: state.isAuthenticated ? state.user : null,
           busy: state.busy,
           hasPendingDeletion: state.hasPendingAccountDeletion,
+          showSectionTitle: showSectionTitle,
           onSignOut: () => _signOut(context),
         ),
       ),
@@ -66,12 +70,14 @@ class _AccountSectionBody extends StatelessWidget {
     required this.user,
     required this.busy,
     required this.hasPendingDeletion,
+    required this.showSectionTitle,
     required this.onSignOut,
   });
 
   final AuthUser? user;
   final bool busy;
   final bool hasPendingDeletion;
+  final bool showSectionTitle;
   final VoidCallback onSignOut;
 
   @override
@@ -82,7 +88,7 @@ class _AccountSectionBody extends StatelessWidget {
     final shopName = user?.shopName?.trim();
     final emailVerified = user?.emailVerified ?? false;
     return SettingsSectionCard(
-      title: l10n.authAccountTitle,
+      title: showSectionTitle ? l10n.authAccountTitle : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -99,11 +105,40 @@ class _AccountSectionBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      signedIn
-                          ? l10n.authAccountLinkedTitle
-                          : l10n.authAccountSignedOutTitle,
-                      style: context.textTheme.titleMedium,
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          signedIn
+                              ? l10n.authAccountLinkedTitle
+                              : l10n.authAccountSignedOutTitle,
+                          style: context.textTheme.titleMedium,
+                        ),
+                        if (signedIn)
+                          Container(
+                            padding: AppSpacing.badgePadding,
+                            decoration: BoxDecoration(
+                              color: emailVerified
+                                  ? context.appColors.paymentSurface
+                                  : context.appColors.creditSurface,
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.pillRadius,
+                              ),
+                            ),
+                            child: Text(
+                              emailVerified
+                                  ? l10n.authAccountVerified
+                                  : l10n.authAccountEmailUnverified,
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: emailVerified
+                                    ? context.appColors.paymentColor
+                                    : context.appColors.creditColor,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     SizedBox(height: AppSpacing.xxs),
                     Text(
@@ -123,26 +158,6 @@ class _AccountSectionBody extends StatelessWidget {
                   ],
                 ),
               ),
-              if (signedIn)
-                Container(
-                  padding: AppSpacing.badgePadding,
-                  decoration: BoxDecoration(
-                    color: emailVerified
-                        ? context.appColors.paymentSurface
-                        : context.appColors.creditSurface,
-                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-                  ),
-                  child: Text(
-                    emailVerified
-                        ? l10n.authAccountVerified
-                        : l10n.authAccountEmailUnverified,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: emailVerified
-                          ? context.appColors.paymentColor
-                          : context.appColors.creditColor,
-                    ),
-                  ),
-                ),
             ],
           ),
           SizedBox(height: AppSpacing.md),

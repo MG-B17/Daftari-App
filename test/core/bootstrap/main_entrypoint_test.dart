@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:daftariapp/core/errors/app_exception.dart';
 import 'package:daftariapp/core/services/logger/app_logger.dart';
 import 'package:daftariapp/features/backup/presentation/cubit/backup_cubit.dart';
-import 'package:daftariapp/main.dart' show startDaftariApp;
+import 'package:daftariapp/main.dart'
+    show configureCrashlyticsCollection, startDaftariApp;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,8 +77,42 @@ void main() {
       expect(logTags, ['unexpected_error']);
       expect(reportedErrors, hasLength(1));
       expect(reportedErrors.single.$1, const UnexpectedException());
-      expect(reportedErrors.single.$2, StackTrace.empty);
+      expect(reportedErrors.single.$2, AppLogger.sanitizedPlaceholderStack);
       expect(reportedErrors.single.$3, isTrue);
     },
   );
+
+  test(
+    'configureCrashlyticsCollection enables collection only in release mode',
+    () async {
+      final recorded = <bool>[];
+      await configureCrashlyticsCollection(
+        setCollectionEnabled: (enabled) async => recorded.add(enabled),
+      );
+      await configureCrashlyticsCollection(
+        setCollectionEnabled: (enabled) async => recorded.add(enabled),
+        isReleaseMode: false,
+      );
+      await configureCrashlyticsCollection(
+        setCollectionEnabled: (enabled) async => recorded.add(enabled),
+        isReleaseMode: true,
+      );
+      expect(recorded, [false, false, true]);
+    },
+  );
+
+  test('AndroidManifest disables firebase_crashlytics_collection_enabled by default', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      manifest,
+      contains('android:name="firebase_crashlytics_collection_enabled"'),
+    );
+    expect(
+      RegExp(
+        r'android:name="firebase_crashlytics_collection_enabled"\s+android:value="false"',
+      ).hasMatch(manifest),
+      isTrue,
+    );
+  });
 }

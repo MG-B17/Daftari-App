@@ -67,7 +67,7 @@ class _DaftariAppState extends State<DaftariApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(widget.backupCubit?.onAppResumed());
-      unawaited(widget.seasonalIconService?.refresh());
+      unawaited(widget.seasonalIconService?.reconcile());
     }
   }
 

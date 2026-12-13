@@ -1,75 +1,80 @@
 import 'dart:async';
 
 import '../../errors/error_handler.dart';
-import '../date/date_service.dart';
 import '../loacl_storage/local_storage_service.dart';
+import 'ramadan_calendar_service.dart';
 import 'seasonal_icon_platform_bridge.dart';
 import 'seasonal_icon_type.dart';
-import 'seasonal_icon_window.dart';
 
-/// Owns the seasonal launcher icon preference and decides whether the standard
-/// or Ramadan launcher icon should be active based on [DateService].
+/// Automatically reconciles the Android launcher icon alias from the local
+/// calendar date via [RamadanCalendarService].
+///
+/// The launcher icon is never controlled by a user setting. Any legacy stored
+/// preference key from earlier versions is removed on the first reconcile.
 class SeasonalIconService {
   SeasonalIconService({
-    required this._dateService,
-    required this._localStorage,
+    required this._calendar,
     required this._platformBridge,
-    this._window = SeasonalIconWindow.ramadan2027Egypt,
+    this._localStorage,
     this._errorHandler,
   });
 
-  final DateService _dateService;
-  final LocalStorageService _localStorage;
+  final RamadanCalendarService _calendar;
   final SeasonalIconPlatformBridge _platformBridge;
-  final SeasonalIconWindow _window;
+  final LocalStorageService? _localStorage;
   final ErrorHandler? _errorHandler;
 
   Future<void> _serialQueue = Future<void>.value();
+  SeasonalIconType? _reconciledIcon;
+  bool _legacyKeyCleaned = false;
 
-  /// Whether the user has opted into the seasonal app icon. Defaults to `false`.
-  bool get isEnabled => _localStorage.seasonalIconEnabled;
+  /// Pure date-only decision returning the launcher icon that should be active.
+  SeasonalIconType resolveIcon({DateTime? now}) => _calendar.isRamadan(now)
+      ? SeasonalIconType.ramadan
+      : SeasonalIconType.standard;
 
-  /// Pure decision returning the launcher icon that should be active.
-  SeasonalIconType resolveIcon({bool? enabled, DateTime? now}) {
-    final isOptedIn = enabled ?? _readEnabledSafely();
-    if (!isOptedIn) return SeasonalIconType.standard;
-    final current = now ?? _dateService.now();
-    return _window.contains(current)
-        ? SeasonalIconType.ramadan
-        : SeasonalIconType.standard;
-  }
-
-  /// Refreshes the native launcher icon from persisted consent and current date.
+  /// Reconciles the native launcher icon with the current local date.
   ///
-  /// Safe to call on launch and foreground resume; errors are reported without
-  /// throwing so startup and lifecycle transitions stay uninterrupted.
-  Future<SeasonalIconType> refresh() => _enqueue(() async {
+  /// On cold start (before [_reconciledIcon] is known), calls the native bridge
+  /// once so the Android handler checks the actual `PackageManager` alias state
+  /// and mutates components only if needed. On subsequent app resumes within
+  /// the same process, skips calling the native bridge whenever the desired
+  /// icon already matches [_reconciledIcon].
+  ///
+  /// Errors are silently routed through [ErrorHandler] / `AppLogger` and never
+  /// throw so startup and lifecycle transitions stay uninterrupted.
+  Future<SeasonalIconType> reconcile() => _enqueue(() async {
+    await _cleanLegacyPreferenceOnce();
     final target = resolveIcon();
-    await _applyIconSafely(target);
+    if (_reconciledIcon == target) {
+      return target;
+    }
+    final succeeded = await _applyIconSafely(target);
+    if (succeeded) {
+      _reconciledIcon = target;
+    }
     return target;
   });
 
-  /// Persists the seasonal icon opt-in preference and refreshes the launcher
-  /// icon immediately. Turning the preference off restores the standard icon.
-  Future<SeasonalIconType> setEnabled(bool enabled) async {
-    await _localStorage.setSeasonalIconEnabled(enabled);
-    return refresh();
-  }
-
-  bool _readEnabledSafely() {
+  Future<void> _cleanLegacyPreferenceOnce() async {
+    if (_legacyKeyCleaned) return;
+    _legacyKeyCleaned = true;
+    final storage = _localStorage;
+    if (storage == null) return;
     try {
-      return _localStorage.seasonalIconEnabled;
+      await storage.removeLegacySeasonalIconPreference();
     } catch (error) {
-      unawaited(_errorHandler?.handle(error));
-      return false;
+      await _errorHandler?.handle(error);
     }
   }
 
-  Future<void> _applyIconSafely(SeasonalIconType target) async {
+  Future<bool> _applyIconSafely(SeasonalIconType target) async {
     try {
       await _platformBridge.setIcon(target);
+      return true;
     } catch (error) {
       await _errorHandler?.handle(error);
+      return false;
     }
   }
 

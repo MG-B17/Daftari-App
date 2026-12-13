@@ -17,43 +17,87 @@ const handler = createDeleteAccountHandler({
     await adminClient
       .from('deleted_account_confirmations')
       .delete()
-      .lt('expires_at', nowIso);
+      .lte('expires_at', nowIso);
   },
 
-  async findConfirmation(requestId: string) {
+  async findConfirmation(requestId: string, nowIso: string) {
     const { data, error } = await adminClient
       .from('deleted_account_confirmations')
-      .select('request_id, token_hash, deleted_at')
+      .select(
+        'request_id, token_hash, status, target_user_id, created_at, deleted_at, expires_at',
+      )
       .eq('request_id', requestId)
+      .gt('expires_at', nowIso)
       .maybeSingle();
     if (error) throw error;
     return data;
   },
 
-  async recordConfirmation({
+  async beginConfirmation({
     requestId,
     tokenHash,
-    deletedAt,
+    targetUserId,
+    createdAt,
+    expiresAt,
   }: {
     requestId: string;
     tokenHash: string;
-    deletedAt: string;
+    targetUserId: string;
+    createdAt: string;
+    expiresAt: string;
   }) {
-    const expiresAt = new Date(
-      Date.parse(deletedAt) + 24 * 60 * 60 * 1000,
-    ).toISOString();
     const { error } = await adminClient
       .from('deleted_account_confirmations')
-      .upsert(
-        {
-          request_id: requestId,
-          token_hash: tokenHash,
-          deleted_at: deletedAt,
-          expires_at: expiresAt,
-        },
-        { onConflict: 'request_id' },
-      );
+      .insert({
+        request_id: requestId,
+        token_hash: tokenHash,
+        status: 'pending',
+        target_user_id: targetUserId,
+        created_at: createdAt,
+        deleted_at: null,
+        expires_at: expiresAt,
+      });
     if (error) throw error;
+  },
+
+  async completeConfirmation({
+    requestId,
+    deletedAt,
+    expiresAt,
+  }: {
+    requestId: string;
+    deletedAt: string;
+    expiresAt: string;
+  }) {
+    const { error } = await adminClient
+      .from('deleted_account_confirmations')
+      .update({
+        status: 'completed',
+        deleted_at: deletedAt,
+        expires_at: expiresAt,
+        target_user_id: null,
+      })
+      .eq('request_id', requestId);
+    if (error) throw error;
+  },
+
+  async cancelPendingConfirmation(requestId: string) {
+    await adminClient
+      .from('deleted_account_confirmations')
+      .delete()
+      .eq('request_id', requestId)
+      .eq('status', 'pending');
+  },
+
+  async userExists(userId: string) {
+    const { data, error } = await adminClient.auth.admin.getUserById(userId);
+    if (!error && data?.user) return true;
+    const code = (error as { code?: string; status?: number } | null)?.code;
+    const status = (error as { code?: string; status?: number } | null)?.status;
+    if (status === 404 || code === 'user_not_found') {
+      return false;
+    }
+    throw error ?? new Error('Unable to verify user existence');
   },
 
   async getUserByJwt(jwt: string) {

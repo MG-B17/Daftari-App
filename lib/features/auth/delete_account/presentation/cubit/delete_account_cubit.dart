@@ -259,6 +259,8 @@ class DeleteAccountCubit extends Cubit<DeleteAccountState> {
                     DeleteAccountError.invalidPassword,
                   AccountDeletionRetryReason.sessionExpired =>
                     DeleteAccountError.auth,
+                  AccountDeletionRetryReason.confirmationExpired =>
+                    DeleteAccountError.confirmationExpired,
                   AccountDeletionRetryReason.unconfirmedNetworkOrServer =>
                     DeleteAccountError.network,
                 },

@@ -356,6 +356,8 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
         requestId: pending.requestId,
         confirmationToken: pending.confirmationToken,
       );
+    } on AuthException catch (error) {
+      return Left(await _errorHandler.handle(error));
     } catch (_) {
       return Right(
         AccountDeletionRequiresRetry(
@@ -375,6 +377,18 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
       }
       final completed = await _finalizeLocalCleanup(confirmed);
       return Right(completed);
+    }
+
+    // Expired recovery receipts (>24h) are treated as non-existent on every
+    // server read, so once the window has elapsed we must fail safely without
+    // modifying local data or assuming the account was never deleted.
+    if (pending.isRecoveryWindowExpired(_dateService.now().toUtc())) {
+      return Right(
+        AccountDeletionRequiresRetry(
+          pendingDeletion: pending,
+          reason: AccountDeletionRetryReason.confirmationExpired,
+        ),
+      );
     }
 
     // Server confirmed the account is NOT deleted yet. Require password to
@@ -487,6 +501,8 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
         requestId: pending.requestId,
         confirmationToken: pending.confirmationToken,
       );
+    } on AuthException catch (error) {
+      return Left(await _errorHandler.handle(error));
     } catch (_) {
       // Unconfirmed server result: preserve local ledger, session, and
       // recorded choice so retry can safely reconcile.

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete your Daftari account and data</title>
+  <meta
+    name="description"
+    content="How to permanently delete your Daftari cloud account and data inside the app or by email without reinstalling."
+  />
+  <link rel="canonical" href="https://daftari-privacy.vercel.app/delete-account" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/site.js" defer></script>
+</head>
+<body data-page="delete">
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <strong>Daftari • دفتري</strong>
+        <span data-i18n="brand.subtitle">Policy v1.0 • App v1.0.0</span>
+      </div>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a
+            class="pill-link"
+            href="/"
+            data-page-link="/"
+            data-i18n="nav.policy"
+          >
+            Privacy Policy
+          </a>
+          <a
+            class="pill-link danger-link"
+            href="/delete-account"
+            data-page-link="/delete-account"
+            aria-current="page"
+            data-i18n="nav.delete"
+          >
+            Delete account
+          </a>
+        </nav>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="pill-btn" id="btn-ar" aria-pressed="false">العربية</button>
+          <button type="button" class="pill-btn" id="btn-en" aria-pressed="true">English</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-card deletion-hero">
+      <h1 data-i18n="delete.hero.title">Delete your Daftari account and data</h1>
+      <div class="hero-meta">
+        <span data-i18n="delete.hero.meta">Daftari (دفتري) • Team Daftari</span>
+      </div>
+      <p class="hero-lead" data-i18n="delete.hero.lead">
+        You can permanently delete your Daftari cloud account and associated cloud backup data
+        either inside the app or by emailing support—without reinstalling or opening the app.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="delete.inapp.title">1. Delete your account inside the Daftari app</h2>
+      <ol>
+        <li data-i18n="delete.inapp.step1">
+          Open Daftari and go to Settings → Account → Delete account.
+        </li>
+        <li data-i18n="delete.inapp.step2">
+          Verify your account password inside the app.
+        </li>
+        <li data-i18n="delete.inapp.step3">
+          If the phone holds your account's linked ledger, choose either Keep an offline copy on
+          this phone or Erase the ledger from this phone.
+        </li>
+        <li data-i18n="delete.inapp.step4">
+          Confirm deletion to permanently remove your cloud account and cloud backups immediately.
+        </li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="delete.email.title">2. Request deletion by email (without reinstalling the app)</h2>
+      <ol>
+        <li>
+          <span data-i18n="delete.email.step1">
+            Send an email to Daftari support from the email address registered to your Daftari
+            account:
+          </span>
+          <span class="email-code">teamdaftari@gmail.com</span>
+        </li>
+        <li data-i18n="delete.email.step2">
+          Use the subject "Daftari Account Deletion Request" and include your registered email
+          address (you may also include your registered shop name) so we can identify and verify
+          your account.
+        </li>
+        <li>
+          <strong data-i18n="delete.email.step3.label">Ownership verification:</strong>
+          <span data-i18n="delete.email.step3.text">
+            We verify account ownership through the email address registered to your account before
+            executing any deletion request.
+          </span>
+        </li>
+        <li>
+          <strong data-i18n="delete.email.step4.label">Processing timeframe:</strong>
+          <span data-i18n="delete.email.step4.text">
+            In-app deletion removes your cloud account and cloud backup records immediately upon
+            confirmation. We complete email deletion requests within 7 calendar days after
+            verifying ownership through the email address registered to the account, and we email
+            you when the deletion is complete.
+          </span>
+        </li>
+      </ol>
+
+      <div class="security-notice" role="note" data-i18n="delete.email.warning">
+        Security notice: Never send your password, app lock PIN, verification/OTP codes, or other
+        sensitive credentials by email. Team Daftari will never ask for them.
+      </div>
+
+      <div class="email-box">
+        <span>
+          <span data-i18n="delete.email.boxLabel">Support email:</span>
+          <span class="email-code">teamdaftari@gmail.com</span>
+        </span>
+        <button
+          type="button"
+          class="cta secondary"
+          data-copy-email="teamdaftari@gmail.com"
+          data-copied-key="delete.email.copied"
+          data-copied-label="Email address copied"
+          data-i18n="delete.email.copyBtn"
+        >
+          Copy email address
+        </button>
+      </div>
+
+      <div class="cta-row">
+        <a
+          class="cta danger"
+          href="mailto:teamdaftari@gmail.com?subject=Daftari%20Account%20Deletion%20Request"
+          data-mailto-subject-key="delete.email.mailtoSubject"
+          data-i18n="delete.email.mailtoBtn"
+        >
+          Request account deletion by email
+        </a>
+        <span class="copy-status" data-copy-status aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="delete.data.title">3. What data is deleted, retained, or stays on your device</h2>
+      <ul>
+        <li>
+          <strong data-i18n="delete.data.deleted.label">Cloud data permanently deleted:</strong>
+          <span data-i18n="delete.data.deleted.text">
+            Your Supabase authentication account (email address, login credentials, registered shop
+            name metadata, and active sessions), cloud backup account/device-link credentials,
+            backup batch metadata, device authority transfer records, and all cloud-backed ledger
+            records (customer names, phone numbers, notes/addresses, credit and payment
+            transactions, and transaction edit/delete audit logs).
+          </span>
+        </li>
+        <li>
+          <strong data-i18n="delete.data.retained.title">Data retained and retention periods:</strong>
+          <ul>
+            <li>
+              <strong data-i18n="delete.data.retained.receipt.label">
+                Interrupted in-app deletion recovery receipt (up to 24 hours):
+              </strong>
+              <span data-i18n="delete.data.retained.receipt.text">
+                A server-only confirmation receipt (random request UUID and SHA-256 token hash) is
+                written before deletion and marked completed immediately after account removal
+                (storing no account ID or ledger data once completed). After 24 hours, the receipt
+                is treated as non-existent on every read and removed automatically by a scheduled
+                database job.
+              </span>
+            </li>
+            <li>
+              <strong data-i18n="delete.data.retained.crashlytics.label">
+                Crash reporting (Firebase Crashlytics):
+              </strong>
+              <span data-i18n="delete.data.retained.crashlytics.text">
+                Enabled only in release builds. Firebase uses a Firebase installation ID and a
+                separate Crashlytics installation identifier to support crash reporting; reports
+                may include native crash stack traces and session, device, and app diagnostics
+                under Firebase's retention policies. Daftari's own logger strips the originating
+                error message and stack trace and does not attach customer names, phone numbers, or
+                ledger amounts.
+              </span>
+            </li>
+            <li>
+              <strong data-i18n="delete.data.retained.shorebird.label">
+                App update telemetry (Shorebird):
+              </strong>
+              <span data-i18n="delete.data.retained.shorebird.text">
+                Install-level patch checks and results contain no ledger records and are not linked
+                to your Daftari account, so deleting your account does not remove them.
+              </span>
+            </li>
+            <li>
+              <strong data-i18n="delete.data.retained.mail.label">
+                Support email correspondence:
+              </strong>
+              <span data-i18n="delete.data.retained.mail.text">
+                Deletion emails sent to teamdaftari@gmail.com are used to verify ownership and
+                process your request.
+              </span>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong data-i18n="delete.data.local.label">
+            What stays on your device and previously shared statements:
+          </strong>
+          <span data-i18n="delete.data.local.text">
+            When deleting by email (or when choosing to keep an offline copy in-app), offline
+            SQLite ledger copies remain on those devices until you erase them, clear app data, or
+            uninstall Daftari. During in-app deletion, your local session, device backup
+            credentials, and scheduled background backups are cleared, while optional app lock
+            settings (PIN/biometric) and language/theme preferences remain on the phone. Customer
+            statements previously shared via WhatsApp or your device's share sheet remain with
+            recipients or messaging apps.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <p data-i18n="delete.back.text">Looking for full details on how Daftari handles data?</p>
+      <div class="cta-row">
+        <a
+          class="cta secondary"
+          href="/"
+          data-page-link="/"
+          data-i18n="delete.back.btn"
+        >
+          Read the Privacy Policy
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span data-i18n="footer.publisher">Daftari (دفتري) • Published by Team Daftari • Support:</span>
+      <span class="email-code">teamdaftari@gmail.com</span>
+    </footer>
+  </main>
+</body>
+</html>
