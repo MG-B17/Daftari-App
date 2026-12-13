@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +29,7 @@ class BackupSettingsSection extends StatelessWidget {
           color: context.appColors.cardPaperSurface,
           child: Column(
             children: [
-              if (view.isPreview) ...[
+              if (kDebugMode && view.isPreview) ...[
                 const BackupPreviewBanner(),
                 SizedBox(height: AppSpacing.compact),
               ],
