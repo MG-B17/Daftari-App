@@ -185,6 +185,58 @@ function run() {
     }
   }
 
+  // Verify both pages include a matching "Last updated" line and a
+  // not-for-children statement in both EN and AR.
+  for (const [prefix, file] of [
+    ['policy', 'index.html'],
+    ['delete', 'delete-account.html'],
+  ]) {
+    const html = readFile(file);
+    const updatedKey = `${prefix}.hero.meta.updated`;
+    const childrenKey = `${prefix}.children.body`;
+
+    assert.ok(
+      html.includes(`data-i18n="${updatedKey}"`),
+      `${file} must render ${updatedKey}`,
+    );
+    assert.ok(
+      html.includes(`data-i18n="${childrenKey}"`),
+      `${file} must render ${childrenKey}`,
+    );
+
+    assert.match(
+      I18N.en[updatedKey] ?? '',
+      /^Last updated:\s+\S+/,
+      `${file} EN missing Last updated date (${updatedKey})`,
+    );
+    assert.match(
+      I18N.ar[updatedKey] ?? '',
+      /^آخر تحديث:\s+\S+/,
+      `${file} AR missing Last updated date (${updatedKey})`,
+    );
+
+    assert.match(
+      I18N.en[childrenKey] ?? '',
+      /not directed to children/i,
+      `${file} EN missing not-for-children statement (${childrenKey})`,
+    );
+    assert.match(
+      I18N.ar[childrenKey] ?? '',
+      /غير موجّه إلى الأطفال/,
+      `${file} AR missing not-for-children statement (${childrenKey})`,
+    );
+  }
+  assert.equal(
+    I18N.en['policy.hero.meta.updated'],
+    I18N.en['delete.hero.meta.updated'],
+    'EN Last updated date must match across index.html and delete-account.html',
+  );
+  assert.equal(
+    I18N.ar['policy.hero.meta.updated'],
+    I18N.ar['delete.hero.meta.updated'],
+    'AR Last updated date must match across index.html and delete-account.html',
+  );
+
   // Deletion page required Play disclosures in both EN and AR.
   const deleteHtml = readFile('delete-account.html');
   const deleteEnText = Object.entries(I18N.en)
