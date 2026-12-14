@@ -89,6 +89,8 @@ void startDaftariApp({
   };
 
   unawaited(backupCubit.initialize());
-  unawaited(seasonalIconService?.reconcile());
+  if (kAutoSeasonalIconEnabled) {
+    unawaited(seasonalIconService?.reconcile());
+  }
   runAppCallback(app);
 }

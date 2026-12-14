@@ -6,6 +6,11 @@ import 'ramadan_calendar_service.dart';
 import 'seasonal_icon_platform_bridge.dart';
 import 'seasonal_icon_type.dart';
 
+/// Compile-time flag controlling automatic Ramadan launcher icon switching on
+/// cold start and app resume. Disabled for v1 to avoid OEM launcher shortcut
+/// loss and mid-session process kills when toggling activity-aliases.
+const bool kAutoSeasonalIconEnabled = false;
+
 /// Automatically reconciles the Android launcher icon alias from the local
 /// calendar date via [RamadanCalendarService].
 ///
