@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:daftariapp/core/errors/app_exception.dart';
@@ -81,6 +82,77 @@ void main() {
       expect(reportedErrors.single.$3, isTrue);
     },
   );
+
+  test('startDaftariApp prints nothing to console in non-debug path while still forwarding sanitized errors', () async {
+    final backupCubit = _MockBackupCubit();
+    when(backupCubit.initialize).thenAnswer((_) async {});
+
+    final reportedErrors = <(UnexpectedException, StackTrace, bool)>[];
+    final logTags = <String>[];
+    final logger = AppLogger(
+      output: logTags.add,
+      enableCrashReporting: true,
+      crashReporter: (error, stack, {required fatal}) async {
+        reportedErrors.add((error, stack, fatal));
+      },
+    );
+
+    final consoleLines = <String>[];
+    final previousDebugPrint = debugPrint;
+    final previousPresentError = FlutterError.presentError;
+    final previousFlutterOnError = FlutterError.onError;
+    final previousPlatformOnError = PlatformDispatcher.instance.onError;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) consoleLines.add(message);
+    };
+    FlutterError.presentError = (details) {
+      consoleLines.add(details.exceptionAsString());
+    };
+    addTearDown(() {
+      debugPrint = previousDebugPrint;
+      FlutterError.presentError = previousPresentError;
+      FlutterError.onError = previousFlutterOnError;
+      PlatformDispatcher.instance.onError = previousPlatformOnError;
+    });
+
+    await runZoned(
+      () async {
+        startDaftariApp(
+          logger: logger,
+          backupCubit: backupCubit,
+          app: const SizedBox.shrink(),
+          runAppCallback: (_) {},
+          isDebugMode: false,
+        );
+
+        final handled = PlatformDispatcher.instance.onError!(
+          Exception('sensitive customer 01012345678 amount 9999'),
+          StackTrace.current,
+        );
+        FlutterError.onError!(
+          FlutterErrorDetails(
+            exception: Exception('sensitive customer 01099999999 amount 500'),
+            stack: StackTrace.current,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(handled, isTrue);
+      },
+      zoneSpecification: ZoneSpecification(
+        print: (_, _, _, line) => consoleLines.add(line),
+      ),
+    );
+
+    expect(consoleLines, isEmpty);
+    expect(logTags, ['unexpected_error', 'unexpected_error']);
+    expect(reportedErrors, hasLength(2));
+    for (final (error, stack, fatal) in reportedErrors) {
+      expect(error, const UnexpectedException());
+      expect(stack, AppLogger.sanitizedPlaceholderStack);
+      expect(fatal, isTrue);
+    }
+  });
 
   test(
     'configureCrashlyticsCollection enables collection only in release mode',
