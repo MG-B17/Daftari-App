@@ -16,7 +16,7 @@
         'Daftari (دفتري) Privacy Policy in Arabic and English: offline-first ledger, optional Supabase backup, Firebase Crashlytics, Shorebird updates, and data retention.',
       'policy.hero.title': 'Privacy Policy',
       'policy.hero.meta.versions': 'Policy v1.0 • Matched to App v1.0.0',
-      'policy.hero.meta.updated': 'Last updated: December 13, 2026',
+      'policy.hero.meta.updated': 'Last updated: December 14, 2026',
       'policy.hero.meta.publisher': 'Published by Team Daftari',
       'policy.hero.lead':
         'Daftari works completely offline as a guest without creating an account. This policy explains what information Daftari actually handles on your phone and through optional services.',
@@ -87,6 +87,7 @@
         'How to permanently delete your Daftari cloud account and data inside the app or by email without reinstalling.',
       'delete.hero.title': 'Delete your Daftari account and data',
       'delete.hero.meta': 'Daftari (دفتري) • Team Daftari',
+      'delete.hero.meta.updated': 'Last updated: December 14, 2026',
       'delete.hero.lead':
         'You can permanently delete your Daftari cloud account and associated cloud backup data either inside the app or by emailing support—without reinstalling or opening the app.',
 
@@ -101,7 +102,7 @@
 
       'delete.email.title': '2. Request deletion by email (without reinstalling the app)',
       'delete.email.step1':
-        'Send an email to Daftari support from the email address registered to your Daftari account:',
+        'From the email address registered to your Daftari account, send your deletion request to Daftari support at',
       'delete.email.step2':
         'Use the subject "Daftari Account Deletion Request" and include your registered email address (you may also include your registered shop name) so we can identify and verify your account.',
       'delete.email.step3.label': 'Ownership verification:',
@@ -139,6 +140,10 @@
       'delete.data.local.text':
         "When deleting by email (or when choosing to keep an offline copy in-app), offline SQLite ledger copies remain on those devices until you erase them, clear app data, or uninstall Daftari. During in-app deletion, your local session, device backup credentials, and scheduled background backups are cleared, while optional app lock settings (PIN/biometric) and language/theme preferences remain on the phone. Customer statements previously shared via WhatsApp or your device's share sheet remain with recipients or messaging apps.",
 
+      'delete.children.title': 'Intended audience',
+      'delete.children.body':
+        'Daftari is designed for merchants managing customer ledgers. It is not directed to children.',
+
       'delete.back.text': 'Looking for full details on how Daftari handles data?',
       'delete.back.btn': 'Read the Privacy Policy',
     },
@@ -156,7 +161,7 @@
         'سياسة الخصوصية لتطبيق دفتري (Daftari) بالعربية والإنجليزية: الدفتر المحلي بدون إنترنت، النسخ الاحتياطي الاختياري عبر Supabase، تقارير الأعطال وتحديثات التطبيق.',
       'policy.hero.title': 'سياسة الخصوصية',
       'policy.hero.meta.versions': 'إصدار السياسة 1.0 • متوافقة مع إصدار التطبيق 1.0.0',
-      'policy.hero.meta.updated': 'آخر تحديث: 13 ديسمبر 2026',
+      'policy.hero.meta.updated': 'آخر تحديث: 14 ديسمبر 2026',
       'policy.hero.meta.publisher': 'ينشره فريق دفتري',
       'policy.hero.lead':
         'يعمل دفتري بالكامل بدون إنترنت كضيف دون الحاجة إلى إنشاء حساب. توضح هذه السياسة البيانات التي يتعامل معها التطبيق فعليًا على هاتفك ومن خلال الخدمات الاختيارية.',
@@ -227,6 +232,7 @@
         'كيفية حذف حسابك السحابي وبياناتك في تطبيق دفتري (Daftari) نهائيًا من داخل التطبيق أو عبر البريد الإلكتروني دون إعادة تثبيت التطبيق.',
       'delete.hero.title': 'حذف حساب دفتري والبيانات',
       'delete.hero.meta': 'دفتري (Daftari) • فريق دفتري',
+      'delete.hero.meta.updated': 'آخر تحديث: 14 ديسمبر 2026',
       'delete.hero.lead':
         'يمكنك حذف حسابك السحابي في تطبيق دفتري (Daftari) والبيانات المرتبطة به إما من داخل التطبيق مباشرةً، أو عبر البريد الإلكتروني للدعم دون الحاجة إلى إعادة تثبيت التطبيق أو فتحه.',
 
@@ -241,7 +247,7 @@
 
       'delete.email.title': '2. طلب حذف الحساب عبر البريد الإلكتروني (دون إعادة تثبيت التطبيق)',
       'delete.email.step1':
-        'أرسل رسالة بريد إلكتروني إلى فريق دعم دفتري من نفس البريد الإلكتروني المسجل في حسابك في دفتري:',
+        'من نفس البريد الإلكتروني المسجّل في حسابك في دفتري، أرسل طلب الحذف إلى دعم دفتري على العنوان:',
       'delete.email.step2':
         'استخدم العنوان «طلب حذف حساب دفتري» واذكر بريدك الإلكتروني المسجل (ويمكنك أيضًا ذكر اسم المحل المسجل في الحساب) للمساعدة في التحقق من ملكية الحساب.',
       'delete.email.step3.label': 'التحقق من ملكية الحساب:',
@@ -278,6 +284,10 @@
       'delete.data.local.label': 'البيانات التي تبقى على جهازك وكشوف الحساب المشتركة سابقًا:',
       'delete.data.local.text':
         'عند الحذف عبر البريد الإلكتروني (أو عند اختيار الاحتفاظ بنسخة محلية داخل التطبيق)، تبقى النسخ المحلية في قاعدة بيانات SQLite على الهواتف التي حُفظت عليها حتى تقوم بمسحها أو مسح بيانات التطبيق أو إلغاء تثبيته. عند الحذف من داخل التطبيق، يُزال تسجيل الدخول المحلي وارتباط الجهاز والنسخ المجدول، بينما يبقى قفل التطبيق (الرمز أو البصمة) وتفضيلات اللغة والمظهر على جهازك. كما تبقى كشوف الحساب التي شاركتها سابقًا عبر واتساب أو تطبيقات المشاركة لدى المستلمين.',
+
+      'delete.children.title': 'الفئة المستهدفة',
+      'delete.children.body':
+        'صُمّم دفتري للتجّار لإدارة حسابات عملائهم، وهو غير موجّه إلى الأطفال.',
 
       'delete.back.text': 'هل تبحث عن التفاصيل الكاملة لكيفية تعامل دفتري مع البيانات؟',
       'delete.back.btn': 'اقرأ سياسة الخصوصية',
