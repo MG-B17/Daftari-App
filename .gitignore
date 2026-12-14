@@ -78,3 +78,5 @@ vendor/bundle/
 
 # Supabase migration test Node dependencies
 supabase/tests/node_modules/
+
+supabase/.temp/
