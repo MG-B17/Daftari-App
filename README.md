@@ -3,7 +3,6 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart)
-![License](https://img.shields.io/badge/license-MIT-green)
 ![Platform](https://img.shields.io/badge/platform-Android-blue)
 
 ## 📜 Description
@@ -42,9 +41,9 @@ The project follows a **Feature-first Clean Architecture** organized into a shar
 ```text
 lib/
 ├── core/                          # Shared infrastructure
-│   ├── database/                  # Drift SQLite DB, 6 tables, 3 DAOs, migrations
+│   ├── database/                  # Drift SQLite DB, 7 Drift tables, 4 DAOs, migrations
 │   ├── di/                        # Dependency injection (GetIt)
-│   ├── routing/                   # GoRouter (22 routes) + lock/auth redirect guards
+│   ├── routing/                   # GoRouter (25 routes) + lock/auth redirect guards
 │   ├── theme/                     # Material 3 colors, typography, spacing, theme switcher
 │   ├── services/                  # Storage, connectivity, contacts, logger, image exporter
 │   ├── errors/                    # AppException, AppFailure & centralized ErrorHandler
@@ -83,17 +82,17 @@ State management is handled by **flutter_bloc Cubits** registered modularly in *
 | **Language** | Dart 3.x |
 | **State Management** | flutter_bloc (Cubits) + equatable |
 | **Architecture** | Feature-first Clean Architecture (Data, Domain, Presentation) |
-| **Navigation** | GoRouter (`StatefulShellRoute.indexedStack` — 3 persistent bottom tabs, 22 routes) |
+| **Navigation** | GoRouter (`StatefulShellRoute.indexedStack` — 3 persistent bottom tabs, 25 routes) |
 | **Dependency Injection** | GetIt (modular per-feature DI registration) |
-| **Local Database** | Drift + drift_flutter + sqlite3_flutter_libs (SQLite, 6 tables, 3 DAOs) |
+| **Local Database** | Drift + drift_flutter (SQLite, 7 Drift tables, 4 DAOs) |
 | **Cloud Backend & Auth** | Supabase (`supabase_flutter` PKCE Auth + PostgreSQL with RLS) |
 | **Security & Storage** | flutter_secure_storage, local_auth, shared_preferences, PBKDF2-SHA256 |
 | **Crash Reporting** | Firebase Core + Firebase Crashlytics (privacy-safe logging) |
 | **Localization** | flutter_localizations + intl (`gen-l10n`, Arabic RTL & English LTR) |
-| **UI & Animation** | flutter_screenutil, animated_theme_switcher, flutter_animate, lottie, flutter_svg, Cairo font |
-| **Functional & Codegen** | fpdart (`Either` / `AppFailure`), freezed, json_serializable, drift_dev, build_runner, uuid |
+| **UI & Animation** | flutter_screenutil, animated_theme_switcher, flutter_animate, lottie, Cairo font |
+| **Functional & Codegen** | fpdart (`Either` / `AppFailure`), drift_dev, build_runner, uuid |
 | **Device & Sharing** | share_plus, url_launcher, flutter_native_contact_picker, connectivity_plus |
-| **CI/CD** | GitHub Actions + Fastlane (Firebase App Distribution) |
+| **CI/CD** | GitHub Actions + Fastlane + Shorebird (Firebase App Distribution & Play Store AAB) |
 | **Testing** | flutter_test, bloc_test, mocktail, integration_test, marionette_flutter, embedded-postgres |
 
 ## 📁 Project Structure
@@ -101,7 +100,6 @@ State management is handled by **flutter_bloc Cubits** registered modularly in *
 lib/
 ├── app.dart                       # Root DaftariApp widget, theme & lock guard
 ├── main.dart                      # Entry point, Firebase init & backup worker entrypoint
-├── main_marionette.dart           # Debug Marionette binding entry point
 ├── firebase_options.dart          # FlutterFire configuration
 ├── l10n/                          # app_ar.arb, app_en.arb & generated localizations
 ├── core/
@@ -111,7 +109,7 @@ lib/
 │   ├── di/                        # GetIt service locator wiring
 │   ├── errors/                    # AppException, AppFailure & ErrorHandler
 │   ├── extensions/                # BuildContext, theme & l10n helpers
-│   ├── routing/                   # GoRouter config (22 routes) & redirect guards
+│   ├── routing/                   # GoRouter config (25 routes) & redirect guards
 │   ├── services/                  # Connectivity, contact picker, date, image exporter, storage, logger, session gate
 │   ├── theme/                     # Colors, gradients, spacing, text theme & ThemeSwitcherCubit
 │   ├── utils/                     # Integer-piaster money, date & validation utilities
@@ -130,6 +128,8 @@ lib/
     ├── splash/                    # Animated splash screen
     ├── statements/                # Statement preview, date range filter & image sharing
     └── transactions/              # Credit/payment form, edit/soft-delete & audit logging
+tool/
+└── main_marionette.dart           # Debug-only Marionette binding entry point
 ```
 
 ## 🧗 Challenges Solved
@@ -151,7 +151,7 @@ cd Daftari-App
 # Install dependencies
 flutter pub get
 
-# Generate Drift, Freezed, JSON, and localization files
+# Generate Drift and localization files
 dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 
@@ -206,4 +206,6 @@ Testing tools: `flutter_test`, `bloc_test`, `mocktail`, `integration_test`, `mar
 - [ ] Soft-deleted customer recovery UI
 
 ## 📄 License
-This project is licensed under the MIT License.
+Copyright © 2026 Team Daftari. All rights reserved.
+
+Daftari is proprietary software owned by Team Daftari. No license is granted to copy, modify, distribute, sublicense, or use this source code or application for any purpose without prior written permission from Team Daftari. See [LICENSE](LICENSE) for details.
