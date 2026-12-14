@@ -307,8 +307,10 @@ void main() {
     tearDown(() => sl.reset());
 
     testWidgets(
-      'reconciles on cold start, skips redundant resume calls, and flips on boundary resume',
+      'makes no native launcher icon call on cold start or resume while kAutoSeasonalIconEnabled is false',
       (tester) async {
+        expect(kAutoSeasonalIconEnabled, isFalse);
+
         SharedPreferences.setMockInitialValues({
           'localeCode': 'en',
           'onboardingCompleted': true,
@@ -342,30 +344,23 @@ void main() {
         await tester.pumpWidget(mountedApp!);
         await tester.pumpAndSettle();
 
-        // Cold start applied Ramadan icon and deleted legacy preference key.
-        expect(bridge.appliedIcons, [SeasonalIconType.ramadan]);
-        expect(
-          prefs.containsKey(LocalStorageService.legacySeasonalIconEnabledKey),
-          isFalse,
-        );
+        // Cold start inside Ramadan makes no native alias call when disabled.
+        expect(bridge.appliedIcons, isEmpty);
 
-        // Resume on the same season -> no redundant native call.
+        // Resume inside Ramadan makes no native alias call.
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
         );
         await tester.pumpAndSettle();
-        expect(bridge.appliedIcons, [SeasonalIconType.ramadan]);
+        expect(bridge.appliedIcons, isEmpty);
 
-        // Advance past Ramadan end date (2027-03-09 local) and resume -> flips back.
+        // Resume after Ramadan end date (2027-03-09 local) also makes no native call.
         currentNow = DateTime(2027, 3, 9, 0, 5);
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
         );
         await tester.pumpAndSettle();
-        expect(bridge.appliedIcons, [
-          SeasonalIconType.ramadan,
-          SeasonalIconType.standard,
-        ]);
+        expect(bridge.appliedIcons, isEmpty);
 
         await tester.pumpWidget(const SizedBox());
         router.dispose();

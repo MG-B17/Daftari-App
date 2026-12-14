@@ -72,15 +72,16 @@ void startDaftariApp({
   required Widget app,
   SeasonalIconService? seasonalIconService,
   void Function(Widget) runAppCallback = runApp,
+  bool isDebugMode = kDebugMode,
 }) {
   FlutterError.onError = (details) {
-    if (kDebugMode) {
+    if (kDebugMode && isDebugMode) {
       FlutterError.presentError(details);
     }
     unawaited(logger.recordError(details.exception, fatal: true));
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    if (kDebugMode) {
+    if (kDebugMode && isDebugMode) {
       debugPrint('Uncaught platform error: $error\n$stack');
     }
     unawaited(logger.recordError(error, fatal: true));
@@ -88,6 +89,8 @@ void startDaftariApp({
   };
 
   unawaited(backupCubit.initialize());
-  unawaited(seasonalIconService?.reconcile());
+  if (kAutoSeasonalIconEnabled) {
+    unawaited(seasonalIconService?.reconcile());
+  }
   runAppCallback(app);
 }
