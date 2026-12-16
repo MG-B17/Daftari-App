@@ -1,5 +1,7 @@
 # Daftari (دفتري)
-<img width="1024" height="500" alt="feature_graphic" src="https://github.com/user-attachments/assets/9a455d3d-0dbb-4c95-a24f-e1362c4a9b01" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9a455d3d-0dbb-4c95-a24f-e1362c4a9b01" width="100%" alt="Daftari feature graphic" />
+</p>
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart)
@@ -8,15 +10,37 @@
 ## 📜 Description
 **Daftari (دفتري)** is an offline-first digital credit ledger built for Egyptian small-shop owners to replace traditional paper credit notebooks. Designed for speed and reliability, Daftari lets shopkeepers record a customer credit or payment in **under 10 seconds** without requiring an account or an internet connection. **Drift / SQLite** serves as the local source of truth with exact integer-piaster arithmetic and append-only audit trails, while optional **Supabase** integration provides single-device cloud backup, safe cloud restore, and device transfer. Built Arabic-first (RTL) with full English (LTR) support, adaptive light/dark themes, PIN & biometric security, and shareable customer statements.
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9a455d3d-0dbb-4c95-a24f-e1362c4a9b01" width="100%" alt="Daftari feature graphic" />
+</p>
+
 ## 📱 Screenshots
-<img width="540" height="1204" alt="daftari-1" src="https://github.com/user-attachments/assets/ca72610d-8ba8-40a6-befd-e84fcd306b52" />
-<img width="540" height="1204" alt="daftari-8" src="https://github.com/user-attachments/assets/42bf62a1-029c-482e-9ac4-c93c2ef99648" />
-<img width="540" height="1204" alt="daftari-2" src="https://github.com/user-attachments/assets/f73123b7-2930-4b11-8268-0cc6fec8c37e" />
-<img width="540" height="1204" alt="daftari-5" src="https://github.com/user-attachments/assets/e70991cd-2958-4ebf-ae54-9b99e2415582" />
-<img width="540" height="1204" alt="daftari-11" src="https://github.com/user-attachments/assets/434a54a8-5be0-4afa-a56f-738dae31b1ee" />
-<img width="540" height="1204" alt="daftari-17" src="https://github.com/user-attachments/assets/e946f087-87b3-407b-bdec-0ca18e38b320" />
-<img width="540" height="1204" alt="daftari-19" src="https://github.com/user-attachments/assets/166e637b-8a16-4388-a6f8-68c0d065283f" />
-<img width="540" height="1204" alt="daftari-20" src="https://github.com/user-attachments/assets/251d9bb5-3870-47a6-8607-f88f01d983fe" />
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/e5bbcf87-b57e-4e40-adf1-906c843b552a" width="23%" alt="Daftari dashboard overview" />
+  <img src="https://github.com/user-attachments/assets/bf9d9fd4-155e-497d-8632-ff097e1c0297" width="23%" alt="All customers list" />
+  <img src="https://github.com/user-attachments/assets/027bd4ac-b25f-41f1-a2f4-19161687d02a" width="23%" alt="Customer details" />
+  <img src="https://github.com/user-attachments/assets/4580a997-d88d-4159-bba0-c44e845c9521" width="23%" alt="Transaction history" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1b67de2a-1cd6-42ef-bf72-5d70461a1cd2" width="23%" alt="Customer search" />
+  <img src="https://github.com/user-attachments/assets/d05da033-5c6e-4741-a891-bc9aaa3ba226" width="23%" alt="Customer statement" />
+  <img src="https://github.com/user-attachments/assets/e94d6f9d-7b04-44f7-98d2-2bea6b1c2aae" width="23%" alt="Share statement" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2895ffa7-7178-44bc-8fd9-e4c8469b88f0" width="23%" alt="Cloud backup" />
+  <img src="https://github.com/user-attachments/assets/3a63e612-e700-4561-a75a-0c395864745e" width="23%" alt="PIN and biometric app lock" />
+  <img src="https://github.com/user-attachments/assets/560ad26f-1842-4951-aae6-493a03ae3af8" width="23%" alt="Settings" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0f98c746-f990-412c-9fda-c1398a83edd6" width="23%" alt="Onboarding" />
+  <img src="https://github.com/user-attachments/assets/2f9031e8-8062-4eac-8043-51006f34fcd2" width="23%" alt="Login" />
+  <img src="https://github.com/user-attachments/assets/0d7746bd-dc2b-4127-b7e3-4df55eba44cb" width="23%" alt="Sign up" />
+</p>
+
 
 ## 🎦 Video Demonstration
 <!-- 🎥 [Watch App Demo](YOUR_VIDEO_URL) -->
