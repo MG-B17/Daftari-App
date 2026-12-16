@@ -1,10 +1,4 @@
 # Daftari (دفتري)
-<p align="center">
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart)
-![Platform](https://img.shields.io/badge/platform-Android-blue)
-</p>
-
 ## 📜 Description
 **Daftari (دفتري)** is an offline-first digital credit ledger built for Egyptian small-shop owners to replace traditional paper credit notebooks. Designed for speed and reliability, Daftari lets shopkeepers record a customer credit or payment in **under 10 seconds** without requiring an account or an internet connection. **Drift / SQLite** serves as the local source of truth with exact integer-piaster arithmetic and append-only audit trails, while optional **Supabase** integration provides single-device cloud backup, safe cloud restore, and device transfer. Built Arabic-first (RTL) with full English (LTR) support, adaptive light/dark themes, PIN & biometric security, and shareable customer statements.
 
